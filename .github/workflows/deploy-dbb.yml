@@ -1,0 +1,140 @@
+name: DHALUA BIG BAZAR — Auto-Deploy (Drive ZIP + GAS + Pages)
+
+on:
+  workflow_dispatch:
+    inputs:
+      drive_link:
+        description: "Google Drive Share Link or File ID of dhalua-big-bazar-v5.1-3level-drive.zip"
+        required: true
+        type: string
+      force_gas_deploy:
+        description: "Force Code.gs deploy even if unchanged"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  actions: write
+  pages: write
+
+concurrency:
+  group: dbb-drive-deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy-store:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Download & Extract V5.1 ZIP from Google Drive
+        run: |
+          INPUT="${{ github.event.inputs.drive_link }}"
+          FILE_ID=$(echo "$INPUT" | sed -nE 's|.*/d/([^/?#]+).*|\1|p')
+          if [ -z "$FILE_ID" ]; then
+            FILE_ID=$(echo "$INPUT" | sed -nE 's|.*[?&]id=([^&#]+).*|\1|p')
+          fi
+          FILE_ID="${FILE_ID:-$INPUT}"
+          echo "Downloading ZIP (File ID: $FILE_ID)..."
+          curl -fSL "https://drive.usercontent.google.com/download?id=${FILE_ID}&export=download&confirm=t" -o project.zip
+          unzip -t project.zip >/dev/null || { echo "❌ Invalid ZIP! Check Drive sharing (Anyone with the link)."; exit 1; }
+
+          unzip -o project.zip -x ".github/*"
+          rm -f project.zip *.zip
+
+          mkdir -p gas
+          if [ -f "Code.gs" ]; then
+            mv -f Code.gs gas/Code.gs
+          fi
+          if [ ! -f "gas/appsscript.json" ]; then
+            cat << 'EOF' > gas/appsscript.json
+          {
+            "timeZone": "Asia/Dhaka",
+            "dependencies": {},
+            "exceptionLogging": "STACKDRIVER",
+            "runtimeVersion": "V8",
+            "webapp": {
+              "executeAs": "USER_DEPLOYING",
+              "access": "ANYONE_ANONYMOUS"
+            }
+          }
+          EOF
+          fi
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Auto-Deploy Code.gs via clasp (200-Version Quota Protected)
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+          GAS_SCRIPT_ID: ${{ secrets.GAS_SCRIPT_ID }}
+          GAS_DEPLOYMENT_ID: ${{ secrets.GAS_DEPLOYMENT_ID }}
+          FORCE_GAS: ${{ github.event.inputs.force_gas_deploy }}
+        run: |
+          if [ ! -f "gas/Code.gs" ]; then
+            echo "ℹ️ No gas/Code.gs found — skipping."
+            exit 0
+          fi
+
+          CUR_GAS_HASH=$(find gas -type f | sort | xargs sha256sum | sha256sum | awk '{print $1}')
+          HASH_FILE=".github/gas-deploy-hash.txt"
+          PREV_HASH=$(cat "$HASH_FILE" 2>/dev/null || echo "")
+
+          if [ "$FORCE_GAS" != "true" ] && [ "$CUR_GAS_HASH" = "$PREV_HASH" ]; then
+            echo "ℹ️ No changes in gas/ — skipping to protect 200-version Apps Script quota."
+            exit 0
+          fi
+
+          if [ -z "$CLASPRC_JSON" ] || [ -z "$GAS_SCRIPT_ID" ] || [ -z "$GAS_DEPLOYMENT_ID" ]; then
+            echo "❌ Missing CLASPRC_JSON, GAS_SCRIPT_ID or GAS_DEPLOYMENT_ID secret!"
+            exit 1
+          fi
+
+          echo "🚀 Pushing gas/Code.gs to Apps Script..."
+          npm install -g @google/clasp --prefer-online || npm install -g @google/clasp --registry=https://registry.npmjs.org/
+          printf '%s' "$CLASPRC_JSON" > ~/.clasprc.json
+          printf '{"scriptId":"%s","rootDir":"gas"}\n' "$GAS_SCRIPT_ID" > .clasp.json
+          clasp push --force
+          clasp update-deployment "$GAS_DEPLOYMENT_ID" --description "Auto-deploy DHALUA BIG BAZAR V5.1" \
+            || clasp deploy -i "$GAS_DEPLOYMENT_ID" -d "Auto-deploy DHALUA BIG BAZAR V5.1"
+          mkdir -p .github
+          printf '%s\n' "$CUR_GAS_HASH" > "$HASH_FILE"
+          echo "✅ Code.gs deployed live successfully!"
+
+      - name: Clean Up Temporary clasp Credentials
+        if: always()
+        run: rm -f .clasp.json ~/.clasprc.json
+
+      - name: Commit Store Files & Refresh GitHub Pages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          rm -f .clasp.json *.zip
+          git config user.name "DHALUA Auto Bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Deploy DHALUA BIG BAZAR V5.1 from Drive ZIP"
+            git pull --rebase origin HEAD || true
+            git push origin HEAD
+          else
+            echo "Repository is already up to date."
+          fi
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" >/dev/null 2>&1 || true
+
+      - name: Keep Latest 10 Completed Workflow Runs
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api "repos/${{ github.repository }}/actions/runs?per_page=100" \
+            --jq '[.workflow_runs[] | select(.status == "completed")] | sort_by(.created_at) | reverse | .[10:] | .[].id' 2>/dev/null | \
+            while read -r run_id; do
+              [ -n "$run_id" ] && gh api -X DELETE "repos/${{ github.repository }}/actions/runs/$run_id" >/dev/null 2>&1 || true
+            done
