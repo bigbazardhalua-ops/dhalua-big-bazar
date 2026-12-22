@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Admin Studio V6.3.1 — DHALUA BIG BAZAR</title>
+  <title>Admin Studio V6.3.3 — DHALUA BIG BAZAR</title>
   <meta name="theme-color" content="#4A1221" />
   <link rel="icon" href="icon-192.png" />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -277,7 +277,7 @@
   </div>
   <header>
     <div>
-      <h1>DHALUA ADMIN V6.3.1</h1>
+      <h1>DHALUA ADMIN V6.3.3</h1>
       <div style="font-size:10px;color:var(--gold-soft);">Secure Portal • Batch ZIP • Voice • CRM • Profit</div>
     </div>
     <div class="hdr-actions">
@@ -630,7 +630,7 @@
           </div>
           <div class="mode-seg">
             <button class="mode-seg-btn active" id="pmode-batch" onclick="setPromptMode('batch')">📦 ১০-ড্রেস ব্যাচ ZIP</button>
-            <button class="mode-seg-btn" id="pmode-pro" onclick="setPromptMode('pro')">⭐ আলাদা ৪ শট (৩:৪)</button>
+            <button class="mode-seg-btn" id="pmode-pro" onclick="setPromptMode('pro')">⭐ আলাদা ৪–৫ শট (৩:৪)</button>
             <button class="mode-seg-btn" id="pmode-grid" onclick="setPromptMode('grid')">⚡ ফাস্ট 4-in-1 গ্রিড</button>
           </div>
           <div class="cat-pills" id="promptCats"></div>
@@ -806,136 +806,321 @@ const TAXONOMY = {
   }
 };
 
+const FLAT_WHITE_RULE =
+  "Pure flat solid #FFFFFF white background — ZERO floor shadow, ZERO cast shadow, ZERO studio horizon line, ZERO grey ground gradient, ZERO borders, ZERO text, ZERO watermarks. Keep the entire subject cleanly centered with generous #FFFFFF margin on all 4 sides so nothing is clipped.";
+
+const RUNWAY_ALIGN_RULE =
+  "Full head-to-toe 3:4 vertical framing occupying 85–90% of frame height with equal clean #FFFFFF margin above head and below shoes, crisp 4K 85mm studio focus, locked camera distance and scale.";
+
 const GEMINI_PRO_PROMPTS = {
   "Three-Piece": {
-    batchLabel: "থ্রি-পিস (একসাথে ১০টি ড্রেস → নাম অনুযায়ী ফোল্ডার ZIP)",
+    batchLabel: "থ্রি-পিস (একসাথে ১০টি ড্রেস → ফোল্ডার ZIP + ColorHex)",
     itemNoun: "ladies three-piece outfits",
     zipName: "dhalua-threepiece-batch.zip",
     shotSpec:
-      "1. main.png — The exact kameez cleanly steamed and hanging straight symmetrically on a slim matte walnut wooden hanger with a small brass hook, straight front view, generous clean white margin.\n" +
-      "2. folded.png — The exact kameez, matching trouser, and matching dupatta neatly boutique-folded into a crisp retail stack showing the neckline embroidery clearly, tied with a thin champagne-gold (#C8A24A) silk ribbon, 20-degree elevated studio angle.\n" +
-      "3. runway.png — Full-body head-to-toe luxury South Asian fashion editorial runway shot of a graceful female model walking forward mid-stride wearing this exact kameez, matching trouser, draped matching dupatta, and minimalist champagne heels. Comfortable white margin above head and below shoes.\n" +
-      "4. runway_back.png — The EXACT same model, identical hairstyle, heels, and exact same three-piece outfit turned 180 degrees walking away (full head-to-toe back view) clearly showing back tailoring, hem border, and dupatta drape.",
-    gridTitle: "থ্রি-পিস — ফাস্ট 4-in-1 গ্রিড (একবারে ৪ শট)",
+      "1. main.png — The exact kameez cleanly steamed and hanging straight symmetrically on a slim matte walnut wooden hanger with a small brass hook, straight front view. " + FLAT_WHITE_RULE + "\n" +
+      "2. folded.png — The exact kameez, matching trouser, and matching dupatta neatly boutique-folded into a crisp stack showing the neckline embroidery clearly, tied with a thin champagne-gold (#C8A24A) silk ribbon, 18-degree elevated angle, floating cleanly with zero cast shadow. " + FLAT_WHITE_RULE + "\n" +
+      "3. runway.png — Graceful South Asian female model (natural editorial makeup, sleek soft waves) walking straight forward wearing this exact kameez, matching trouser, draped matching dupatta, and minimalist champagne heels. " + RUNWAY_ALIGN_RULE + " " + FLAT_WHITE_RULE + "\n" +
+      "4. runway_back.png — The EXACT same female model, identical hairstyle, heels, camera distance, and 85–90% height scale turned 180 degrees walking away (full back view) clearly showing back tailoring, hem border, and dupatta drape. " + FLAT_WHITE_RULE + "\n" +
+      "5. detail.png (optional macro) — Ultra-sharp 3:4 macro close-up of the exact neckline embroidery, thread texture, and fabric print under soft natural studio light, zero text.",
+    gridTitle: "থ্রি-পিস — ফ্লোর-শ্যাডো মুক্ত 4-in-1 গ্রিড",
     quads: ["উপরে-বামে: হ্যাঙ্গার ফ্রন্ট", "উপরে-ডানে: বুটিক ফোল্ডেড", "নিচে-বামে: মডেল সামনে", "নিচে-ডানে: মডেল ১৮০° ব্যাক"],
-    gridPrompt: "Create an ultra-sharp 4K @dhalua_big_bazar luxury boutique 2x2 photo sheet (4 equal panels on a pure seamless #FFFFFF white background, generous white margin around every subject, zero borders, zero text, zero watermarks) featuring the EXACT ladies three-piece outfit from my photo — preserve 100% of embroidery, neckline motif, floral print, hem border, fabric weave, and colors across every panel:\n• Top-Left: Kameez steamed and hanging straight on a slim matte walnut hanger with brass hook.\n• Top-Right: Kameez, trouser, and dupatta boutique-folded into a crisp stack tied with a thin champagne-gold (#C8A24A) silk ribbon, 20-degree angle.\n• Bottom-Left: Full-body editorial runway photo of a graceful South Asian female model walking forward wearing this exact three-piece outfit and champagne heels.\n• Bottom-Right: Exact same model and three-piece outfit turned 180 degrees walking away (full back view).\nPure solid #FFFFFF white background in all 4 panels.",
+    gridPrompt:
+      "Create an ultra-sharp 4K @dhalua_big_bazar luxury boutique 2x2 photo sheet (4 equal seamless panels on a flat pure solid #FFFFFF white background — ZERO floor shadow, ZERO cast shadow, ZERO horizon line, ZERO grey gradient, ZERO borders, ZERO text, ZERO watermarks). Keep every subject strictly centered inside its quadrant with generous #FFFFFF white padding on all 4 sides so hanger hook, head, or shoes never touch panel edges. Preserve 100% of embroidery, neckline motif, floral print, hem border, fabric weave, and exact colors from my attached photo across every panel:\n" +
+      "• Top-Left: Kameez freshly steamed hanging symmetrically on a slim matte walnut hanger with brass hook.\n" +
+      "• Top-Right: Kameez, trouser, and dupatta boutique-folded into a crisp stack showing neckline embroidery, tied with a thin champagne-gold (#C8A24A) silk ribbon, 18-degree angle, zero shadow.\n" +
+      "• Bottom-Left: Full-body head-to-toe editorial runway shot (85–90% quadrant height, crisp 85mm focus) of a graceful South Asian female model walking straight forward wearing this exact three-piece outfit and minimalist champagne heels.\n" +
+      "• Bottom-Right: The EXACT same female model, identical hair, heels, camera distance, and scale turned 180 degrees walking away (full back view).\n" +
+      "Flat pure solid #FFFFFF background everywhere with zero floor shadow.",
     shots: [
-      { slot: "main", title: "১. হ্যাঙ্গার ফ্রন্ট (৩:৪ • main)", prompt: "High-fashion 3:4 vertical luxury e-commerce photograph following @dhalua_big_bazar style of the EXACT ladies three-piece kameez from my attached photo. Preserve 100% of original embroidery, neckline motif, floral prints, hem border, sleeve trim, and exact color tones. Present it freshly steamed, symmetrical, hanging on a slim matte walnut wooden hanger with a small brass hook. Soft diffused studio light, generous clean margin, pure seamless solid #FFFFFF white background. Zero floor shadow, zero cast shadow, zero ground patches, clean cutout silhouette. Zero text or watermark." },
-      { slot: "folded", title: "২. বুটিক ফোল্ডেড প্যাকিং (৩:৪ • folded)", prompt: "Luxury 3:4 vertical boutique packaging photograph following @dhalua_big_bazar style of the EXACT three-piece outfit (kameez, matching trouser, and dupatta) from my photo, neatly folded into a crisp rectangular stack showing the embroidered neckline on top and tied with a thin champagne-gold (#C8A24A) silk ribbon. 20-degree elevated studio angle, soft natural shadow, pure seamless solid #FFFFFF white background. Zero floor shadow, zero cast shadow, zero ground patches, clean cutout silhouette. Zero text." },
-      { slot: "runway", title: "৩. রানওয়ে মডেল — সামনে (৩:৪ • runway)", prompt: "Full-body 3:4 vertical luxury South Asian fashion editorial runway photograph following @dhalua_big_bazar style of a graceful Bangladeshi/South Asian female model (natural editorial makeup, sleek soft waves, warm poised expression) walking forward mid-stride. Wearing the EXACT three-piece kameez from my photo (100% accurate embroidery, print, colors) with matching straight trouser, draped matching dupatta, and minimalist champagne heels. Full head-to-toe framing with comfortable white margin, 85mm studio lighting, pure seamless #FFFFFF white background." },
-      { slot: "runway_back", title: "৪. একই মডেল — ১৮০° ব্যাক (৩:৪ • runway_back)", prompt: "Keep the EXACT same female model, hairstyle, champagne heels, lighting, and EXACT same three-piece outfit from the previous image in 3:4 vertical ratio, now turned 180 degrees walking away (full head-to-toe back view). Clearly display back kameez tailoring, hem border, trouser drape, and flowing dupatta on a pure seamless solid #FFFFFF white background. Zero floor shadow, zero cast shadow, zero ground patches, clean cutout silhouette." }
+      { slot: "main", title: "১. হ্যাঙ্গার ফ্রন্ট (৩:৪ • main)", prompt: "High-fashion 3:4 vertical luxury e-commerce photograph following @dhalua_big_bazar style of the EXACT ladies three-piece kameez from my attached photo. Preserve 100% of original embroidery, neckline motif, floral prints, hem border, sleeve trim, and exact color tones. Freshly steamed, symmetrical, hanging on a slim matte walnut wooden hanger with small brass hook. Soft diffused studio light. " + FLAT_WHITE_RULE },
+      { slot: "folded", title: "২. বুটিক ফোল্ডেড প্যাকিং (৩:৪ • folded)", prompt: "Luxury 3:4 vertical boutique packaging photograph following @dhalua_big_bazar style of the EXACT three-piece outfit (kameez, matching trouser, and dupatta) from my photo, neatly folded into a crisp rectangular stack showing the embroidered neckline on top and tied with a thin champagne-gold (#C8A24A) silk ribbon. 18-degree elevated studio angle, floating cleanly. " + FLAT_WHITE_RULE },
+      { slot: "runway", title: "৩. রানওয়ে মডেল — সামনে (৩:৪ • runway)", prompt: "Full-body 3:4 vertical luxury South Asian fashion editorial runway photograph following @dhalua_big_bazar style of a graceful Bangladeshi/South Asian female model (natural editorial makeup, sleek soft waves, warm poised expression) walking straight forward mid-stride wearing the EXACT three-piece kameez from my photo (100% accurate embroidery, print, colors) with matching straight trouser, draped matching dupatta, and minimalist champagne heels. " + RUNWAY_ALIGN_RULE + " " + FLAT_WHITE_RULE },
+      { slot: "runway_back", title: "৪. একই মডেল — ১৮০° ব্যাক (৩:৪ • runway_back)", prompt: "Keep the EXACT same female model, hairstyle, champagne heels, studio lighting, camera distance, and identical 85–90% body height scale from the previous image in 3:4 vertical ratio, now turned 180 degrees walking away (full head-to-toe back view). Clearly display back kameez tailoring, hem border, trouser drape, and flowing dupatta. " + FLAT_WHITE_RULE },
+      { slot: "detail", title: "৫. বুক ও গলার ম্যাক্রো ক্লোজ-আপ (৩:৪ • detail)", prompt: "Ultra-sharp 3:4 vertical macro luxury fabric close-up photograph following @dhalua_big_bazar style of the EXACT neckline embroidery, chest motif, and authentic fabric weave from my attached three-piece kameez photo. Preserve 100% true-to-life thread texture, stitches, and exact color tones under soft natural studio light. Edge-to-edge crisp detail, zero text, zero watermark." }
     ]
   },
   "Shirt": {
-    batchLabel: "শার্ট (একসাথে ১০টি শার্ট → নাম অনুযায়ী ফোল্ডার ZIP)",
+    batchLabel: "শার্ট (একসাথে ১০টি শার্ট → ফোল্ডার ZIP + ColorHex)",
     itemNoun: "premium menswear shirts",
     zipName: "dhalua-shirt-batch.zip",
     shotSpec:
-      "1. main.png — The exact shirt neatly buttoned and steamed hanging straight on a slim matte walnut wooden hanger with brass hook, symmetrical front view.\n" +
-      "2. folded.png — The exact shirt neatly boutique-folded into a crisp retail rectangle showing structured collar, buttons, and fabric weave at a 15-degree elevated angle.\n" +
-      "3. runway.png — Full-body head-to-toe luxury menswear editorial runway shot of a well-groomed South Asian male model walking forward wearing this exact shirt with tailored dark trousers and minimalist leather loafers.\n" +
-      "4. runway_back.png — The EXACT same male model, hairstyle, trousers, shoes, and exact same shirt turned 180 degrees walking away (full back view) clearly showing shoulder yoke and back fit.",
-    gridTitle: "শার্ট — ফাস্ট 4-in-1 গ্রিড (একবারে ৪ শট)",
+      "1. main.png — The exact shirt neatly buttoned and steamed hanging straight on a slim matte walnut wooden hanger with brass hook, symmetrical front view. " + FLAT_WHITE_RULE + "\n" +
+      "2. folded.png — The exact shirt neatly boutique-folded into a crisp retail rectangle showing structured collar, buttons, and fabric weave at a 15-degree elevated angle. " + FLAT_WHITE_RULE + "\n" +
+      "3. runway.png — Well-groomed South Asian male model walking straight forward wearing this exact shirt with tailored dark trousers and minimalist leather loafers. " + RUNWAY_ALIGN_RULE + " " + FLAT_WHITE_RULE + "\n" +
+      "4. runway_back.png — The EXACT same male model, hairstyle, trousers, shoes, camera distance, and 85–90% height scale turned 180 degrees walking away (full back view) clearly showing shoulder yoke and back fit. " + FLAT_WHITE_RULE + "\n" +
+      "5. detail.png (optional macro) — Ultra-sharp 3:4 macro close-up of collar stitching, placket buttons, and cotton fabric weave, zero text.",
+    gridTitle: "শার্ট — ফ্লোর-শ্যাডো মুক্ত 4-in-1 গ্রিড",
     quads: ["উপরে-বামে: হ্যাঙ্গার ফ্রন্ট", "উপরে-ডানে: ফোল্ডেড প্যাকিং", "নিচে-বামে: মডেল সামনে", "নিচে-ডানে: মডেল ১৮০° ব্যাক"],
-    gridPrompt: "Create an ultra-sharp 4K @dhalua_big_bazar luxury menswear 2x2 photo sheet (4 equal panels on pure solid #FFFFFF white background, zero borders, zero text) featuring the EXACT shirt from my attached photo (100% faithful fabric pattern, color, collar, buttons, and logo): Top-Left: neatly buttoned hanging on a matte walnut hanger. Top-Right: boutique-folded showing collar and buttons at 15-degree angle. Bottom-Left: full-body South Asian male model walking forward wearing this exact shirt with tailored dark trousers and loafers. Bottom-Right: exact same male model turned 180 degrees (full back view). Pure #FFFFFF background.",
+    gridPrompt:
+      "Create an ultra-sharp 4K @dhalua_big_bazar luxury menswear 2x2 photo sheet (4 equal seamless panels on a flat pure solid #FFFFFF white background — ZERO floor shadow, ZERO cast shadow, ZERO horizon line, ZERO grey gradient, ZERO borders, ZERO text, ZERO watermarks). Keep every subject strictly centered with generous #FFFFFF white padding on all 4 sides inside each quadrant. Preserve 100% of fabric pattern, color, collar, buttons, cuffs, and logo from my attached shirt photo:\n" +
+      "• Top-Left: Neatly buttoned and steamed hanging on a matte walnut hanger with brass hook.\n" +
+      "• Top-Right: Boutique-folded rectangle showing collar, placket buttons, and weave at 15-degree angle, zero shadow.\n" +
+      "• Bottom-Left: Full-body head-to-toe editorial runway shot (85–90% quadrant height, crisp 85mm focus) of a well-groomed South Asian male model walking straight forward wearing this exact shirt with tailored dark trousers and loafers.\n" +
+      "• Bottom-Right: Exact same male model, identical hair, trousers, shoes, camera distance, and scale turned 180 degrees (full back view).\n" +
+      "Flat pure solid #FFFFFF background everywhere with zero floor shadow.",
     shots: [
-      { slot: "main", title: "১. হ্যাঙ্গার ফ্রন্ট (৩:৪ • main)", prompt: "Luxury 3:4 vertical menswear studio photograph following @dhalua_big_bazar style of the EXACT shirt from my attached photo (100% original fabric weave, pattern, color, collar, buttons, logo). Neatly buttoned and steamed on a slim matte walnut hanger with brass hook, straight front view, pure seamless #FFFFFF white background." },
-      { slot: "folded", title: "২. বুটিক ফোল্ডেড (৩:৪ • folded)", prompt: "High-end 3:4 vertical menswear retail photograph of the EXACT shirt neatly boutique-folded into a sharp rectangle highlighting collar, placket buttons, and cotton weave at a 15-degree angle on pure seamless #FFFFFF white background." },
-      { slot: "runway", title: "৩. রানওয়ে মডেল — সামনে (৩:৪ • runway)", prompt: "Full-body 3:4 vertical luxury menswear editorial photograph of a well-groomed South Asian male model walking forward mid-stride wearing the EXACT shirt from my photo with tailored slate-navy trousers and leather loafers. Full head-to-toe framing, 85mm studio lighting, pure seamless #FFFFFF white background." },
-      { slot: "runway_back", title: "৪. একই মডেল — ১৮০° ব্যাক (৩:৪ • runway_back)", prompt: "Keep the EXACT same male model, hairstyle, trousers, loafers, and exact same shirt from the previous image in 3:4 vertical ratio, turned 180 degrees walking away (full back view) showing back yoke and tailored fit on pure seamless #FFFFFF white background." }
-    ]
-  },
-  "Pant": {
-    batchLabel: "প্যান্ট (একসাথে ১০টি প্যান্ট → নাম অনুযায়ী ফোল্ডার ZIP)",
-    itemNoun: "tailored menswear trousers/pants",
-    zipName: "dhalua-pant-batch.zip",
-    shotSpec:
-      "1. main.png — Full-length trousers hanging straight and pressed on a slim matte walnut wooden clip hanger, front view.\n" +
-      "2. folded.png — The exact trousers neatly boutique-folded into a compact stack showing waistband button and twill weave at 20-degree angle.\n" +
-      "3. runway.png — Full-body luxury editorial shot of a stylish South Asian male model walking forward wearing these exact trousers with a tucked-in pearl-ivory shirt and minimalist loafers.\n" +
-      "4. runway_back.png — Exact same male model and outfit turned 180 degrees (full back view) clearly displaying rear pockets and leg taper.",
-    gridTitle: "প্যান্ট — ফাস্ট 4-in-1 গ্রিড",
-    quads: ["উপরে-বামে: ক্লিপ হ্যাঙ্গার", "উপরে-ডানে: ফোল্ডেড স্ট্যাক", "নিচে-বামে: মডেল সামনে", "নিচে-ডানে: মডেল ১৮০° ব্যাক"],
-    gridPrompt: "Create an ultra-sharp 4K @dhalua_big_bazar menswear 2x2 grid on pure solid #FFFFFF white background (zero borders, zero text) featuring the EXACT pant from my photo: Top-Left: hanging straight on walnut clip hanger. Top-Right: retail-folded stack showing waistband. Bottom-Left: full-body South Asian male model walking forward wearing these exact trousers with pearl-ivory shirt and loafers. Bottom-Right: exact same model turned 180 degrees (full back view). Pure #FFFFFF background.",
-    shots: [
-      { slot: "main", title: "১. ক্লিপ হ্যাঙ্গার (৩:৪ • main)", prompt: "Luxury 3:4 vertical studio photograph of the EXACT trousers/pant from my photo hanging straight and pressed on a matte walnut wooden clip hanger, symmetrical front view, pure seamless #FFFFFF white background." },
-      { slot: "folded", title: "২. ফোল্ডেড স্ট্যাক (৩:৪ • folded)", prompt: "Luxury 3:4 vertical boutique photograph of the EXACT trousers neatly retail-folded into a compact crisp stack highlighting waistband button and twill weave, 20-degree angle, pure seamless #FFFFFF white background." },
-      { slot: "runway", title: "৩. রানওয়ে মডেল — সামনে (৩:৪ • runway)", prompt: "Full-body 3:4 vertical luxury menswear editorial photograph of a stylish South Asian male model walking forward wearing the EXACT trousers from my photo with a tucked-in pearl-ivory shirt and clean loafers, pure seamless #FFFFFF white background." },
-      { slot: "runway_back", title: "৪. একই মডেল — ১৮০° ব্যাক (৩:৪ • runway_back)", prompt: "Keep the EXACT same male model, ivory shirt, loafers, and exact same trousers from the previous image in 3:4 vertical ratio, turned 180 degrees (full back view) showing rear pockets and tapered silhouette on pure seamless #FFFFFF white background." }
+      { slot: "main", title: "১. হ্যাঙ্গার ফ্রন্ট (৩:৪ • main)", prompt: "Luxury 3:4 vertical menswear studio photograph following @dhalua_big_bazar style of the EXACT shirt from my attached photo (100% original fabric weave, pattern, color, collar, buttons, cuffs, logo). Neatly buttoned and steamed on a slim matte walnut hanger with brass hook, straight front view. " + FLAT_WHITE_RULE },
+      { slot: "folded", title: "২. বুটিক ফোল্ডেড (৩:৪ • folded)", prompt: "High-end 3:4 vertical menswear retail photograph of the EXACT shirt neatly boutique-folded into a sharp rectangle highlighting collar, placket buttons, and cotton weave at a 15-degree elevated angle. " + FLAT_WHITE_RULE },
+      { slot: "runway", title: "৩. রানওয়ে মডেল — সামনে (৩:৪ • runway)", prompt: "Full-body 3:4 vertical luxury menswear editorial photograph of a well-groomed South Asian male model walking straight forward mid-stride wearing the EXACT shirt from my photo with tailored slate-navy trousers and minimalist leather loafers. " + RUNWAY_ALIGN_RULE + " " + FLAT_WHITE_RULE },
+      { slot: "runway_back", title: "৪. একই মডেল — ১৮০° ব্যাক (৩:৪ • runway_back)", prompt: "Keep the EXACT same male model, hairstyle, trousers, loafers, camera distance, and identical 85–90% body height scale from the previous image in 3:4 vertical ratio, turned 180 degrees walking away (full back view) showing back yoke and tailored fit. " + FLAT_WHITE_RULE },
+      { slot: "detail", title: "৫. কলার ও বোতাম ম্যাক্রো ক্লোজ-আপ (৩:৪ • detail)", prompt: "Ultra-sharp 3:4 vertical macro menswear fabric close-up photograph following @dhalua_big_bazar style of the EXACT shirt collar, front placket buttons, stitching, and authentic fabric weave from my attached photo. True-to-life texture and colors under soft studio light, zero text, zero watermark." }
     ]
   },
   "Panjabi": {
-    batchLabel: "পাঞ্জাবি (একসাথে ১০টি পাঞ্জাবি → নাম অনুযায়ী ফোল্ডার ZIP)",
+    batchLabel: "পাঞ্জাবি (একসাথে ১০টি পাঞ্জাবি → ফোল্ডার ZIP + ColorHex)",
     itemNoun: "luxury festive Panjabis/Kurtas",
     zipName: "dhalua-panjabi-batch.zip",
     shotSpec:
-      "1. main.png — Freshly steamed Panjabi hanging straight on a slim matte walnut wooden hanger with brass hook, symmetrical front view.\n" +
-      "2. folded.png — Neatly boutique-folded Panjabi showing embroidered mandarin collar and placket buttons clearly at 15-degree angle.\n" +
-      "3. runway.png — Full-body luxury festive editorial shot of a dignified South Asian male model walking forward wearing this exact Panjabi with crisp ivory pajama and tan leather sandals.\n" +
-      "4. runway_back.png — Exact same model and outfit turned 180 degrees (full back view) showing crisp shoulder tailoring and back drape.",
-    gridTitle: "পাঞ্জাবি — ফাস্ট 4-in-1 গ্রিড",
+      "1. main.png — Freshly steamed Panjabi hanging straight on a slim matte walnut wooden hanger with brass hook, symmetrical front view. " + FLAT_WHITE_RULE + "\n" +
+      "2. folded.png — Neatly boutique-folded Panjabi showing embroidered mandarin collar and placket buttons clearly at 15-degree angle. " + FLAT_WHITE_RULE + "\n" +
+      "3. runway.png — Dignified South Asian male model walking straight forward wearing this exact Panjabi with crisp pearl-ivory pajama and tan leather sandals. " + RUNWAY_ALIGN_RULE + " " + FLAT_WHITE_RULE + "\n" +
+      "4. runway_back.png — Exact same male model, hairstyle, pajama, sandals, camera distance, and 85–90% height scale turned 180 degrees (full back view). " + FLAT_WHITE_RULE + "\n" +
+      "5. detail.png (optional macro) — Ultra-sharp 3:4 macro close-up of mandarin collar embroidery, buttons, and fabric weave, zero text.",
+    gridTitle: "পাঞ্জাবি — ফ্লোর-শ্যাডো মুক্ত 4-in-1 গ্রিড",
     quads: ["উপরে-বামে: হ্যাঙ্গার ফ্রন্ট", "উপরে-ডানে: ফোল্ডেড প্যাকিং", "নিচে-বামে: মডেল সামনে", "নিচে-ডানে: মডেল ১৮০° ব্যাক"],
-    gridPrompt: "Create an ultra-sharp 4K @dhalua_big_bazar festive menswear 2x2 grid on pure solid #FFFFFF white background (zero borders, zero text) featuring the EXACT Panjabi from my photo: Top-Left: steamed on walnut hanger. Top-Right: boutique-folded showing collar embroidery. Bottom-Left: full-body South Asian male model walking forward wearing this exact Panjabi with ivory pajama and leather sandals. Bottom-Right: exact same model turned 180 degrees (full back view). Pure #FFFFFF background.",
+    gridPrompt:
+      "Create an ultra-sharp 4K @dhalua_big_bazar festive menswear 2x2 grid (4 equal seamless panels on a flat pure solid #FFFFFF white background — ZERO floor shadow, ZERO cast shadow, ZERO horizon line, ZERO grey gradient, ZERO borders, ZERO text, ZERO watermarks). Keep every subject strictly centered with generous #FFFFFF padding inside each quadrant. Preserve 100% of collar embroidery, buttons, weave, and color from my attached Panjabi photo:\n" +
+      "• Top-Left: Steamed straight on matte walnut hanger with brass hook.\n" +
+      "• Top-Right: Boutique-folded showing mandarin collar embroidery and placket buttons at 15-degree angle, zero shadow.\n" +
+      "• Bottom-Left: Full-body head-to-toe editorial runway shot (85–90% quadrant height, 85mm crisp focus) of a dignified South Asian male model walking straight forward wearing this exact Panjabi with pearl-ivory pajama and tan leather sandals.\n" +
+      "• Bottom-Right: Exact same model, identical scale and camera distance turned 180 degrees (full back view).\n" +
+      "Flat pure solid #FFFFFF background everywhere with zero floor shadow.",
     shots: [
-      { slot: "main", title: "১. হ্যাঙ্গার ফ্রন্ট (৩:৪ • main)", prompt: "Luxury 3:4 vertical studio photograph following @dhalua_big_bazar style of the EXACT Panjabi/Kurta from my photo (100% original collar embroidery, buttons, fabric weave, color) hanging straight on a slim matte walnut hanger, pure seamless #FFFFFF white background." },
-      { slot: "folded", title: "২. বুটিক ফোল্ডেড (৩:৪ • folded)", prompt: "Luxury 3:4 vertical retail photograph of the EXACT Panjabi neatly folded with embroidered mandarin collar and placket prominently centered on top, 15-degree angle, pure seamless #FFFFFF white background." },
-      { slot: "runway", title: "৩. রানওয়ে মডেল — সামনে (৩:৪ • runway)", prompt: "Full-body 3:4 vertical luxury South Asian editorial photograph of a handsome male model walking smoothly forward wearing the EXACT Panjabi from my photo with crisp pearl-ivory pajama and artisanal leather sandals, pure seamless #FFFFFF white background." },
-      { slot: "runway_back", title: "৪. একই মডেল — ১৮০° ব্যাক (৩:৪ • runway_back)", prompt: "Keep the EXACT same male model, ivory pajama, leather sandals, and exact same Panjabi from the previous image in 3:4 vertical ratio, turned 180 degrees (full back view) on pure seamless #FFFFFF white background." }
+      { slot: "main", title: "১. হ্যাঙ্গার ফ্রন্ট (৩:৪ • main)", prompt: "Luxury 3:4 vertical studio photograph following @dhalua_big_bazar style of the EXACT Panjabi/Kurta from my photo (100% original collar embroidery, buttons, fabric weave, color) hanging straight on a slim matte walnut hanger with brass hook. " + FLAT_WHITE_RULE },
+      { slot: "folded", title: "২. বুটিক ফোল্ডেড (৩:৪ • folded)", prompt: "Luxury 3:4 vertical retail photograph of the EXACT Panjabi neatly folded with embroidered mandarin collar and placket prominently centered on top, 15-degree angle. " + FLAT_WHITE_RULE },
+      { slot: "runway", title: "৩. রানওয়ে মডেল — সামনে (৩:৪ • runway)", prompt: "Full-body 3:4 vertical luxury South Asian editorial photograph of a handsome male model walking straight forward wearing the EXACT Panjabi from my photo with crisp pearl-ivory pajama and artisanal tan leather sandals. " + RUNWAY_ALIGN_RULE + " " + FLAT_WHITE_RULE },
+      { slot: "runway_back", title: "৪. একই মডেল — ১৮০° ব্যাক (৩:৪ • runway_back)", prompt: "Keep the EXACT same male model, ivory pajama, leather sandals, camera distance, and identical 85–90% body height scale from the previous image in 3:4 vertical ratio, turned 180 degrees walking away (full back view). " + FLAT_WHITE_RULE },
+      { slot: "detail", title: "৫. গলা ও প্ল্যাকেট ম্যাক্রো ক্লোজ-আপ (৩:৪ • detail)", prompt: "Ultra-sharp 3:4 vertical macro close-up photograph following @dhalua_big_bazar style of the EXACT Panjabi mandarin collar embroidery, placket buttons, and fabric weave from my attached photo. True-to-life thread texture and colors under soft studio light, zero text, zero watermark." }
+    ]
+  },
+  "Pant": {
+    batchLabel: "প্যান্ট (একসাথে ১০টি প্যান্ট → ফোল্ডার ZIP + ColorHex)",
+    itemNoun: "tailored menswear trousers/pants",
+    zipName: "dhalua-pant-batch.zip",
+    shotSpec:
+      "1. main.png — Full-length trousers hanging straight and pressed on a slim matte walnut wooden clip hanger, front view. " + FLAT_WHITE_RULE + "\n" +
+      "2. folded.png — The exact trousers neatly boutique-folded into a compact stack showing waistband button and twill weave at 18-degree angle. " + FLAT_WHITE_RULE + "\n" +
+      "3. runway.png — Stylish South Asian male model walking straight forward wearing these exact trousers with a tucked-in pearl-ivory shirt and minimalist loafers. " + RUNWAY_ALIGN_RULE + " " + FLAT_WHITE_RULE + "\n" +
+      "4. runway_back.png — Exact same male model, outfit, camera distance, and 85–90% height scale turned 180 degrees (full back view) clearly displaying rear pockets and leg taper. " + FLAT_WHITE_RULE + "\n" +
+      "5. detail.png (optional macro) — Ultra-sharp 3:4 macro close-up of waistband button, pocket stitching, and fabric twill weave, zero text.",
+    gridTitle: "প্যান্ট — ফ্লোর-শ্যাডো মুক্ত 4-in-1 গ্রিড",
+    quads: ["উপরে-বামে: ক্লিপ হ্যাঙ্গার", "উপরে-ডানে: ফোল্ডেড স্ট্যাক", "নিচে-বামে: মডেল সামনে", "নিচে-ডানে: মডেল ১৮০° ব্যাক"],
+    gridPrompt:
+      "Create an ultra-sharp 4K @dhalua_big_bazar menswear 2x2 grid (4 equal seamless panels on flat pure solid #FFFFFF white background — ZERO floor shadow, ZERO cast shadow, ZERO horizon line, ZERO grey gradient, ZERO borders, ZERO text). Keep every subject strictly centered with generous #FFFFFF white padding inside each quadrant. Preserve 100% of fabric color, weave, pockets, and tailoring from my attached pant photo:\n" +
+      "• Top-Left: Full-length trousers hanging straight on matte walnut clip hanger.\n" +
+      "• Top-Right: Retail-folded compact stack showing waistband button and twill weave at 18-degree angle, zero shadow.\n" +
+      "• Bottom-Left: Full-body head-to-toe editorial runway shot (85–90% quadrant height, 85mm crisp focus) of a stylish South Asian male model walking forward wearing these exact trousers with pearl-ivory shirt and loafers.\n" +
+      "• Bottom-Right: Exact same model, identical camera distance and scale turned 180 degrees (full back view).\n" +
+      "Flat pure solid #FFFFFF background everywhere with zero floor shadow.",
+    shots: [
+      { slot: "main", title: "১. ক্লিপ হ্যাঙ্গার (৩:৪ • main)", prompt: "Luxury 3:4 vertical studio photograph of the EXACT trousers/pant from my photo hanging straight and pressed on a slim matte walnut wooden clip hanger, symmetrical front view. " + FLAT_WHITE_RULE },
+      { slot: "folded", title: "২. ফোল্ডেড স্ট্যাক (৩:৪ • folded)", prompt: "Luxury 3:4 vertical boutique photograph of the EXACT trousers neatly retail-folded into a compact crisp stack highlighting waistband button and twill weave, 18-degree angle. " + FLAT_WHITE_RULE },
+      { slot: "runway", title: "৩. রানওয়ে মডেল — সামনে (৩:৪ • runway)", prompt: "Full-body 3:4 vertical luxury menswear editorial photograph of a stylish South Asian male model walking straight forward wearing the EXACT trousers from my photo with a tucked-in pearl-ivory shirt and minimalist leather loafers. " + RUNWAY_ALIGN_RULE + " " + FLAT_WHITE_RULE },
+      { slot: "runway_back", title: "৪. একই মডেল — ১৮০° ব্যাক (৩:৪ • runway_back)", prompt: "Keep the EXACT same male model, ivory shirt, loafers, camera distance, and identical 85–90% body height scale from the previous image in 3:4 vertical ratio, turned 180 degrees (full back view) showing rear pockets and tapered silhouette. " + FLAT_WHITE_RULE },
+      { slot: "detail", title: "৫. কোমর ও কাপড় ম্যাক্রো ক্লোজ-আপ (৩:৪ • detail)", prompt: "Ultra-sharp 3:4 vertical macro close-up photograph of the EXACT trouser waistband button, front pocket stitching, and fabric twill/denim weave from my attached photo. Soft natural studio light, true-to-life texture, zero text, zero watermark." }
+    ]
+  },
+  "Saree": {
+    batchLabel: "শাড়ি (একসাথে ১০টি শাড়ি → ফোল্ডার ZIP + ColorHex)",
+    itemNoun: "luxury Bangladeshi sarees",
+    zipName: "dhalua-saree-batch.zip",
+    shotSpec:
+      "1. main.png — The exact saree gracefully draped symmetrically over a slim matte walnut saree hanger showcasing the ornate pallu and border clearly. " + FLAT_WHITE_RULE + "\n" +
+      "2. folded.png — The exact saree neatly boutique-folded into a crisp square silk stack highlighting the rich zari border and pallu motif, tied with a thin champagne-gold (#C8A24A) silk ribbon, 18-degree angle. " + FLAT_WHITE_RULE + "\n" +
+      "3. runway.png — Graceful South Asian female model wearing this exact saree draped elegantly with matching blouse and minimalist champagne heels, walking straight forward. " + RUNWAY_ALIGN_RULE + " " + FLAT_WHITE_RULE + "\n" +
+      "4. runway_back.png — The EXACT same female model, hairstyle, blouse, heels, camera distance, and 85–90% height scale turned 180 degrees showing flowing pallu drape and back blouse fit. " + FLAT_WHITE_RULE + "\n" +
+      "5. detail.png (optional macro) — Ultra-sharp 3:4 macro close-up of the saree zari border, pallu weave, and handloom texture, zero text.",
+    gridTitle: "শাড়ি — ফ্লোর-শ্যাডো মুক্ত 4-in-1 গ্রিড",
+    quads: ["উপরে-বামে: হ্যাঙ্গার ড্রেপ", "উপরে-ডানে: বুটিক ফোল্ডেড", "নিচে-বামে: মডেল সামনে", "নিচে-ডানে: মডেল ১৮০° ব্যাক"],
+    gridPrompt:
+      "Create an ultra-sharp 4K @dhalua_big_bazar luxury boutique 2x2 photo sheet (4 equal seamless panels on flat pure solid #FFFFFF white background — ZERO floor shadow, ZERO cast shadow, ZERO horizon line, ZERO grey gradient, ZERO borders, ZERO text). Keep every subject strictly centered with generous #FFFFFF padding inside each quadrant. Preserve 100% of saree body motif, zari border, pallu work, weave, and colors from my attached saree photo:\n" +
+      "• Top-Left: Saree neatly draped symmetrically on a slim matte walnut hanger showing pallu and border.\n" +
+      "• Top-Right: Boutique-folded crisp saree stack tied with a thin champagne-gold (#C8A24A) silk ribbon at 18-degree angle, zero shadow.\n" +
+      "• Bottom-Left: Full-body head-to-toe editorial runway shot (85–90% quadrant height, 85mm crisp focus) of a graceful South Asian female model walking forward wearing this exact saree with matching blouse and champagne heels.\n" +
+      "• Bottom-Right: Exact same model, identical camera distance and scale turned 180 degrees showing full back pallu fall.\n" +
+      "Flat pure solid #FFFFFF background everywhere with zero floor shadow.",
+    shots: [
+      { slot: "main", title: "১. হ্যাঙ্গার ড্রেপ (৩:৪ • main)", prompt: "High-fashion 3:4 vertical luxury e-commerce photograph following @dhalua_big_bazar style of the EXACT saree from my attached photo gracefully draped symmetrically over a slim matte walnut hanger showcasing the pallu and ornate border clearly. " + FLAT_WHITE_RULE },
+      { slot: "folded", title: "২. বুটিক ফোল্ডেড (৩:৪ • folded)", prompt: "Luxury 3:4 vertical boutique packaging photograph of the EXACT saree neatly folded into a crisp stack highlighting the pallu motif and border, tied with a thin champagne-gold (#C8A24A) silk ribbon, 18-degree angle. " + FLAT_WHITE_RULE },
+      { slot: "runway", title: "৩. রানওয়ে মডেল — সামনে (৩:৪ • runway)", prompt: "Full-body 3:4 vertical luxury South Asian fashion editorial photograph following @dhalua_big_bazar style of a graceful Bangladeshi female model walking straight forward wearing the EXACT saree from my photo (100% accurate weave, border, pallu, color) with matching blouse and minimalist champagne heels. " + RUNWAY_ALIGN_RULE + " " + FLAT_WHITE_RULE },
+      { slot: "runway_back", title: "৪. একই মডেল — ১৮০° ব্যাক (৩:৪ • runway_back)", prompt: "Keep the EXACT same female model, hairstyle, blouse, heels, camera distance, and identical 85–90% body height scale from the previous image in 3:4 vertical ratio, turned 180 degrees walking away clearly displaying the flowing saree pallu and pleats. " + FLAT_WHITE_RULE },
+      { slot: "detail", title: "৫. পাড় ও আঁচলের ম্যাক্রো ক্লোজ-আপ (৩:৪ • detail)", prompt: "Ultra-sharp 3:4 vertical macro close-up photograph following @dhalua_big_bazar style of the EXACT saree pallu motif, zari/jamdani border, and handloom silk/cotton weave from my attached photo. Crisp true-to-life texture and colors, zero text, zero watermark." }
+    ]
+  },
+  "Kurti / Borka": {
+    batchLabel: "কুর্তি / বোরকা / আবায়া (ফোল্ডার ZIP + ColorHex)",
+    itemNoun: "ladies kurtis / abayas / borkas",
+    zipName: "dhalua-kurti-borka-batch.zip",
+    shotSpec:
+      "1. main.png — The exact kurti/abaya steamed and hanging symmetrically on a slim matte walnut wooden hanger with brass hook. " + FLAT_WHITE_RULE + "\n" +
+      "2. folded.png — Neatly boutique-folded into a crisp retail stack showing front neckline/embroidery clearly, tied with thin champagne-gold (#C8A24A) ribbon, 18-degree angle. " + FLAT_WHITE_RULE + "\n" +
+      "3. runway.png — Graceful South Asian female model walking straight forward wearing this exact kurti/abaya with matching modesty styling (matching hijab/dupatta if abaya/borka) and minimalist heels. " + RUNWAY_ALIGN_RULE + " " + FLAT_WHITE_RULE + "\n" +
+      "4. runway_back.png — Exact same model, identical styling, camera distance, and 85–90% height scale turned 180 degrees walking away (full back view). " + FLAT_WHITE_RULE + "\n" +
+      "5. detail.png (optional macro) — Ultra-sharp 3:4 macro close-up of front embroidery, sleeve cuff work, and fabric drape, zero text.",
+    gridTitle: "কুর্তি / বোরকা — ফ্লোর-শ্যাডো মুক্ত 4-in-1 গ্রিড",
+    quads: ["উপরে-বামে: হ্যাঙ্গার ফ্রন্ট", "উপরে-ডানে: বুটিক ফোল্ডেড", "নিচে-বামে: মডেল সামনে", "নিচে-ডানে: মডেল ১৮০° ব্যাক"],
+    gridPrompt:
+      "Create an ultra-sharp 4K @dhalua_big_bazar luxury boutique 2x2 photo sheet (4 equal seamless panels on flat pure solid #FFFFFF white background — ZERO floor shadow, ZERO cast shadow, ZERO horizon line, ZERO grey gradient, ZERO borders, ZERO text). Keep every subject strictly centered with generous #FFFFFF padding inside each quadrant. Preserve 100% of embroidery, stonework, sleeve design, cut, and color from my attached kurti/abaya/borka photo:\n" +
+      "• Top-Left: Steamed straight on matte walnut wooden hanger with brass hook.\n" +
+      "• Top-Right: Boutique-folded crisp stack tied with thin champagne-gold (#C8A24A) silk ribbon, 18-degree angle, zero shadow.\n" +
+      "• Bottom-Left: Full-body head-to-toe editorial runway shot (85–90% quadrant height, 85mm crisp focus) of a graceful South Asian female model walking forward wearing this exact kurti/abaya (with neat matching hijab if abaya/borka) and minimalist heels.\n" +
+      "• Bottom-Right: Exact same model, identical camera distance and scale turned 180 degrees (full back view).\n" +
+      "Flat pure solid #FFFFFF background everywhere with zero floor shadow.",
+    shots: [
+      { slot: "main", title: "১. হ্যাঙ্গার ফ্রন্ট (৩:৪ • main)", prompt: "High-fashion 3:4 vertical studio photograph following @dhalua_big_bazar style of the EXACT kurti/abaya/borka from my attached photo freshly steamed and hanging symmetrically on a slim matte walnut wooden hanger with brass hook. " + FLAT_WHITE_RULE },
+      { slot: "folded", title: "২. বুটিক ফোল্ডেড (৩:৪ • folded)", prompt: "Luxury 3:4 vertical boutique packaging photograph of the EXACT kurti/abaya neatly folded into a crisp rectangular stack displaying the front detail on top, tied with a thin champagne-gold (#C8A24A) silk ribbon, 18-degree angle. " + FLAT_WHITE_RULE },
+      { slot: "runway", title: "৩. রানওয়ে মডেল — সামনে (৩:৪ • runway)", prompt: "Full-body 3:4 vertical luxury South Asian fashion editorial photograph of a graceful female model walking straight forward wearing the EXACT kurti/abaya/borka from my photo (with matching modest hijab if abaya/borka) and minimalist heels. " + RUNWAY_ALIGN_RULE + " " + FLAT_WHITE_RULE },
+      { slot: "runway_back", title: "৪. একই মডেল — ১৮০° ব্যাক (৩:৪ • runway_back)", prompt: "Keep the EXACT same female model, styling, heels, camera distance, and identical 85–90% body height scale from the previous image in 3:4 vertical ratio, turned 180 degrees walking away (full back view). " + FLAT_WHITE_RULE },
+      { slot: "detail", title: "৫. কাজ ও কাপড়ের ম্যাক্রো ক্লোজ-আপ (৩:৪ • detail)", prompt: "Ultra-sharp 3:4 vertical macro close-up photograph following @dhalua_big_bazar style of the EXACT neckline/sleeve embroidery, stonework, and georgette/cotton fabric texture from my attached kurti/abaya photo. Crisp detail, true colors, zero text, zero watermark." }
     ]
   },
   "Sunglass": {
-    batchLabel: "সানগ্লাস (ব্যাচ ফোল্ডার ZIP)",
+    batchLabel: "সানগ্লাস — শোকেস (ব্যাচ ZIP + ColorHex)",
     itemNoun: "luxury sunglasses",
     zipName: "dhalua-sunglass-batch.zip",
     shotSpec:
-      "1. main.png — Clean 3/4 commercial macro hero shot of the open sunglasses with crisp lens highlights.\n" +
-      "2. folded.png — The exact sunglasses neatly folded shut at 20-degree angle.\n" +
-      "3. runway.png — Luxury editorial portrait of a stylish South Asian model wearing these exact sunglasses.\n" +
-      "4. back.png — Sleek side-temple profile macro shot.",
-    gridTitle: "সানগ্লাস — ফাস্ট 4-in-1 গ্রিড",
+      "1. main.png — Clean 3/4 commercial macro hero shot of the open sunglasses with crisp lens highlights. " + FLAT_WHITE_RULE + "\n" +
+      "2. folded.png — The exact sunglasses neatly folded shut at 18-degree elevated angle. " + FLAT_WHITE_RULE + "\n" +
+      "3. runway.png — Luxury editorial portrait of a stylish South Asian model wearing these exact sunglasses. " + FLAT_WHITE_RULE + "\n" +
+      "4. back.png — Sleek side-temple profile macro shot showing hinge detail. " + FLAT_WHITE_RULE,
+    gridTitle: "সানগ্লাস — ফ্লোর-শ্যাডো মুক্ত 4-in-1 গ্রিড",
     quads: ["উপরে-বামে: ৩/৪ হিরো শট", "উপরে-ডানে: ফোল্ডেড শট", "নিচে-বামে: মডেল পোর্ট্রেট", "নিচে-ডানে: সাইড প্রোফাইল"],
-    gridPrompt: "Create an ultra-sharp 4K @dhalua_big_bazar eyewear 2x2 grid on pure solid #FFFFFF white background (zero borders, zero text) featuring the EXACT sunglasses from my photo: Top-Left: 3/4 macro hero shot. Top-Right: neatly folded shut. Bottom-Left: luxury editorial portrait of South Asian model wearing them. Bottom-Right: side-temple profile macro. Pure #FFFFFF background.",
+    gridPrompt:
+      "Create an ultra-sharp 4K @dhalua_big_bazar eyewear 2x2 grid (4 equal seamless panels on flat pure solid #FFFFFF white background — ZERO floor shadow, ZERO cast shadow, ZERO borders, ZERO text). Generous #FFFFFF white padding in every quadrant. Preserve 100% frame shape, lens tint, and metallic accents:\n" +
+      "• Top-Left: 3/4 commercial macro hero shot.\n" +
+      "• Top-Right: Neatly folded shut at 18-degree angle.\n" +
+      "• Bottom-Left: Luxury editorial portrait of a South Asian model wearing these exact sunglasses.\n" +
+      "• Bottom-Right: Sleek side-temple profile macro.\n" +
+      "Flat pure solid #FFFFFF background everywhere with zero shadow.",
     shots: [
-      { slot: "main", title: "১. ৩/৪ হিরো ম্যাক্রো (main)", prompt: "Luxury 3:4 commercial macro photograph of the EXACT sunglasses from my photo (100% frame shape, lens tint, metallic accents), 3/4 hero angle on pure seamless #FFFFFF white background." },
-      { slot: "folded", title: "২. ফোল্ডেড প্যাকিং (folded)", prompt: "Luxury 3:4 macro photograph of the EXACT sunglasses neatly folded shut, 20-degree elevated angle, pure seamless #FFFFFF white background." },
-      { slot: "runway", title: "৩. এডিটোরিয়াল পোর্ট্রেট (runway)", prompt: "High-fashion 3:4 editorial portrait of a stylish South Asian model wearing the EXACT sunglasses from my photo, crisp 85mm studio lighting, pure seamless #FFFFFF white background." }
+      { slot: "main", title: "১. ৩/৪ হিরো ম্যাক্রো (main)", prompt: "Luxury 3:4 commercial macro photograph of the EXACT sunglasses from my photo (100% frame shape, lens tint, metallic accents), 3/4 hero angle. " + FLAT_WHITE_RULE },
+      { slot: "folded", title: "২. ফোল্ডেড প্যাকিং (folded)", prompt: "Luxury 3:4 macro photograph of the EXACT sunglasses neatly folded shut, 18-degree elevated angle. " + FLAT_WHITE_RULE },
+      { slot: "runway", title: "৩. এডিটোরিয়াল পোর্ট্রেট (runway)", prompt: "High-fashion 3:4 editorial portrait of a stylish South Asian model wearing the EXACT sunglasses from my photo, crisp 85mm studio lighting. " + FLAT_WHITE_RULE },
+      { slot: "detail", title: "৪. টেম্পল ও হিঞ্জ ক্লোজ-আপ (detail)", prompt: "Ultra-sharp 3:4 macro close-up of the EXACT sunglass frame bridge, metallic hinge, and lens finish from my attached photo, zero text, zero watermark." }
     ]
   },
   "Cosmetics": {
-    batchLabel: "কসমেটিকস / পারফিউম (ব্যাচ ফোল্ডার ZIP)",
-    itemNoun: "luxury cosmetic/perfume products",
+    batchLabel: "কসমেটিকস / পারফিউম — শোকেস (ব্যাচ ZIP + ColorHex)",
+    itemNoun: "luxury cosmetic/perfume bottles",
     zipName: "dhalua-cosmetics-batch.zip",
     shotSpec:
-      "1. main.png — Straight-on luxury commercial hero shot of the exact bottle preserving 100% of label typography and cap.\n" +
-      "2. folded.png — Slightly elevated 20-degree packing hero shot.\n" +
-      "3. back.png — Rear/angled shot alongside its matching luxury box.",
-    gridTitle: "কসমেটিকস / পারফিউম — ফাস্ট 4-in-1 গ্রিড",
+      "1. main.png — Straight-on luxury commercial hero shot of the exact bottle preserving 100% of original label typography and cap. " + FLAT_WHITE_RULE + "\n" +
+      "2. folded.png — Clean 18-degree angled packing hero shot. " + FLAT_WHITE_RULE + "\n" +
+      "3. back.png — Rear/angled shot of the bottle alongside its matching box. " + FLAT_WHITE_RULE,
+    gridTitle: "কসমেটিকস / পারফিউম — ফ্লোর-শ্যাডো মুক্ত 4-in-1 গ্রিড",
     quads: ["উপরে-বামে: হিরো বটল", "উপরে-ডানে: প্যাকিং শট", "নিচে-বামে: এডিটোরিয়াল", "নিচে-ডানে: ব্যাক / বক্স"],
-    gridPrompt: "Create an ultra-sharp 4K @dhalua_big_bazar luxury beauty 2x2 grid on pure solid #FFFFFF white background (zero added text, zero borders) featuring the EXACT bottle from my photo (100% original label typography, cap, shape): Top-Left: straight-on hero shot. Top-Right: 20-degree packing view. Bottom-Left: luxury editorial hero with subtle champagne highlight. Bottom-Right: rear/box view. Pure #FFFFFF background.",
+    gridPrompt:
+      "Create an ultra-sharp 4K @dhalua_big_bazar luxury beauty 2x2 grid (4 equal seamless panels on flat pure solid #FFFFFF white background — ZERO floor shadow, ZERO cast shadow, ZERO borders, ZERO added text). Generous #FFFFFF padding in every quadrant. Preserve 100% original label typography, cap, and bottle silhouette:\n" +
+      "• Top-Left: Straight-on commercial hero bottle shot.\n" +
+      "• Top-Right: Clean 18-degree packing view.\n" +
+      "• Bottom-Left: Luxury editorial beauty hero with soft specular glass highlight.\n" +
+      "• Bottom-Right: Rear/side profile alongside matching box.\n" +
+      "Flat pure solid #FFFFFF background everywhere with zero shadow.",
     shots: [
-      { slot: "main", title: "১. লাক্সারি হিরো বটল (main)", prompt: "Ultra-sharp 3:4 beauty & fragrance studio photograph of the EXACT bottle from my photo (100% original label typography, cap, glass silhouette), straight-on hero shot on pure seamless #FFFFFF white background." },
-      { slot: "folded", title: "২. প্যাকিং শট (folded)", prompt: "Luxury 3:4 studio photograph of the EXACT cosmetic/perfume bottle at a clean 20-degree angle on pure seamless #FFFFFF white background." },
-      { slot: "back", title: "৩. ব্যাক / বক্স শট (back)", prompt: "Clean 3:4 studio photograph showing the rear/side profile of the EXACT bottle alongside its matching box on pure seamless #FFFFFF white background." }
+      { slot: "main", title: "১. লাক্সারি হিরো বটল (main)", prompt: "Ultra-sharp 3:4 beauty & fragrance studio photograph of the EXACT bottle from my photo (100% original label typography, cap, glass silhouette), straight-on hero shot. " + FLAT_WHITE_RULE },
+      { slot: "folded", title: "২. প্যাকিং শট (folded)", prompt: "Luxury 3:4 studio photograph of the EXACT cosmetic/perfume bottle at a clean 18-degree angle. " + FLAT_WHITE_RULE },
+      { slot: "back", title: "৩. ব্যাক / বক্স শট (back)", prompt: "Clean 3:4 studio photograph showing the rear/side profile of the EXACT bottle alongside its matching box. " + FLAT_WHITE_RULE }
+    ]
+  },
+  "Watch": {
+    batchLabel: "ঘড়ি — শোকেস (ব্যাচ ZIP + ColorHex)",
+    itemNoun: "luxury wristwatches",
+    zipName: "dhalua-watch-batch.zip",
+    shotSpec:
+      "1. main.png — Upright front commercial hero shot of the exact wristwatch standing cleanly with hands near 10:10, crisp dial typography. " + FLAT_WHITE_RULE + "\n" +
+      "2. folded.png — Clean 3/4 macro angle displaying bezel, crown, and leather/steel strap texture. " + FLAT_WHITE_RULE + "\n" +
+      "3. runway.png — Luxury wrist editorial close-up of a well-styled South Asian model's wrist wearing this exact watch. " + FLAT_WHITE_RULE + "\n" +
+      "4. back.png — Clean side-crown and clasp profile shot. " + FLAT_WHITE_RULE,
+    gridTitle: "ঘড়ি — ফ্লোর-শ্যাডো মুক্ত 4-in-1 গ্রিড",
+    quads: ["উপরে-বামে: ফ্রন্ট হিরো", "উপরে-ডানে: ৩/৪ স্ট্র্যাপ ভিউ", "নিচে-বামে: রিস্ট এডিটোরিয়াল", "নিচে-ডানে: সাইড ও ক্ল্যাস্প"],
+    gridPrompt:
+      "Create an ultra-sharp 4K @dhalua_big_bazar luxury timepiece 2x2 grid (4 equal seamless panels on flat pure solid #FFFFFF white background — ZERO floor shadow, ZERO cast shadow, ZERO borders, ZERO added text). Generous #FFFFFF white padding inside every quadrant. Preserve 100% dial design, logo, bezel, hands, and strap from my attached watch photo:\n" +
+      "• Top-Left: Upright straight-on hero shot.\n" +
+      "• Top-Right: 3/4 macro angle showing bezel, crown, and strap texture.\n" +
+      "• Bottom-Left: Luxury editorial wrist shot worn by a stylish South Asian model.\n" +
+      "• Bottom-Right: Side-crown and clasp profile.\n" +
+      "Flat pure solid #FFFFFF background everywhere with zero shadow.",
+    shots: [
+      { slot: "main", title: "১. ফ্রন্ট হিরো শট (main)", prompt: "Ultra-sharp 3:4 commercial macro photograph of the EXACT wristwatch from my attached photo (100% dial details, indices, bezel, strap), upright front hero angle. " + FLAT_WHITE_RULE },
+      { slot: "folded", title: "২. ৩/৪ ডায়াল ও স্ট্র্যাপ (folded)", prompt: "Luxury 3:4 studio macro photograph of the EXACT wristwatch at a refined 3/4 angle showcasing bezel finish, crown, and strap texture. " + FLAT_WHITE_RULE },
+      { slot: "runway", title: "৩. রিস্ট এডিটোরিয়াল (runway)", prompt: "Luxury 3:4 fashion editorial wrist close-up of a stylish South Asian model wearing the EXACT wristwatch from my photo paired with a crisp tailored cuff. " + FLAT_WHITE_RULE },
+      { slot: "detail", title: "৪. ডায়াল ম্যাক্রো ক্লোজ-আপ (detail)", prompt: "Ultra-sharp 3:4 extreme macro close-up of the EXACT wristwatch dial, metallic hands, and crystal finish from my photo, zero added text, zero watermark." }
+    ]
+  },
+  "Shoes": {
+    batchLabel: "জুতা — শোকেস (ব্যাচ ZIP + ColorHex)",
+    itemNoun: "luxury footwear pairs",
+    zipName: "dhalua-shoes-batch.zip",
+    shotSpec:
+      "1. main.png — Clean 3/4 hero shot of the exact pair of shoes neatly positioned side-by-side showing silhouette, toe box, and stitching. " + FLAT_WHITE_RULE + "\n" +
+      "2. folded.png — Top-down 35-degree boutique presentation of the pair cleanly aligned. " + FLAT_WHITE_RULE + "\n" +
+      "3. runway.png — Clean side-profile studio hero shot highlighting sole contour and heel shape. " + FLAT_WHITE_RULE + "\n" +
+      "4. back.png — Clean rear-heel & sole craftsmanship view. " + FLAT_WHITE_RULE,
+    gridTitle: "জুতা — ফ্লোর-শ্যাডো মুক্ত 4-in-1 গ্রিড",
+    quads: ["উপরে-বামে: ৩/৪ পেয়ার হিরো", "উপরে-ডানে: টপ-অ্যাঙ্গেল", "নিচে-বামে: সাইড প্রোফাইল", "নিচে-ডানে: ব্যাক হিল ভিউ"],
+    gridPrompt:
+      "Create an ultra-sharp 4K @dhalua_big_bazar luxury footwear 2x2 grid (4 equal seamless panels on flat pure solid #FFFFFF white background — ZERO floor shadow, ZERO cast shadow, ZERO horizon line, ZERO borders, ZERO text). Generous #FFFFFF white padding in every quadrant. Preserve 100% leather grain, stitching, buckle, sole, and color from my attached shoe photo:\n" +
+      "• Top-Left: Clean 3/4 commercial hero shot of the exact pair.\n" +
+      "• Top-Right: Elevated 35-degree top view of both shoes aligned.\n" +
+      "• Bottom-Left: Crisp side-profile studio shot.\n" +
+      "• Bottom-Right: Rear-heel craftsmanship angle.\n" +
+      "Flat pure solid #FFFFFF background everywhere with zero floor shadow.",
+    shots: [
+      { slot: "main", title: "১. ৩/৪ পেয়ার হিরো শট (main)", prompt: "Ultra-sharp 3:4 luxury footwear e-commerce photograph of the EXACT pair of shoes from my attached photo (100% leather texture, stitching, buckle, sole, color), clean 3/4 hero angle. " + FLAT_WHITE_RULE },
+      { slot: "folded", title: "২. টপ-অ্যাঙ্গেল ভিউ (folded)", prompt: "Luxury 3:4 studio photograph of the EXACT pair of shoes neatly aligned side-by-side at an elevated 35-degree top angle. " + FLAT_WHITE_RULE },
+      { slot: "runway", title: "৩. সাইড প্রোফাইল হিরো (runway)", prompt: "Clean 3:4 side-profile luxury commercial photograph of the EXACT shoe showcasing sole contour, arch, and stitching craftsmanship. " + FLAT_WHITE_RULE },
+      { slot: "detail", title: "৪. লেদার ও সেলাই ম্যাক্রো (detail)", prompt: "Ultra-sharp 3:4 macro close-up of the EXACT shoe leather grain, fine stitching, and hardware detail from my attached photo, zero text, zero watermark." }
+    ]
+  },
+  "Bag": {
+    batchLabel: "ব্যাগ / ওয়ালেট — শোকেস (ব্যাচ ZIP + ColorHex)",
+    itemNoun: "luxury handbags / wallets",
+    zipName: "dhalua-bag-batch.zip",
+    shotSpec:
+      "1. main.png — Straight-on upright luxury commercial hero shot of the exact bag/wallet preserving hardware, clasp, leather grain, and straps. " + FLAT_WHITE_RULE + "\n" +
+      "2. folded.png — Refined 3/4 angle showcasing side gusset, stitching, and metallic accents. " + FLAT_WHITE_RULE + "\n" +
+      "3. runway.png — Luxury fashion editorial shot of a stylish South Asian model holding/carrying this exact bag in crisp studio light. " + FLAT_WHITE_RULE + "\n" +
+      "4. back.png — Clean back-panel view showing rear pocket/zipper craftsmanship. " + FLAT_WHITE_RULE,
+    gridTitle: "ব্যাগ / ওয়ালেট — ফ্লোর-শ্যাডো মুক্ত 4-in-1 গ্রিড",
+    quads: ["উপরে-বামে: ফ্রন্ট হিরো", "উপরে-ডানে: ৩/৪ স্ট্র্যাপ ভিউ", "নিচে-বামে: মডেল ক্যারি", "নিচে-ডানে: ব্যাক প্যানেল"],
+    gridPrompt:
+      "Create an ultra-sharp 4K @dhalua_big_bazar luxury leather-goods 2x2 grid (4 equal seamless panels on flat pure solid #FFFFFF white background — ZERO floor shadow, ZERO cast shadow, ZERO borders, ZERO text). Generous #FFFFFF padding inside every quadrant. Preserve 100% shape, clasp, strap, hardware, leather grain, and color from my attached bag/wallet photo:\n" +
+      "• Top-Left: Straight-on upright commercial hero shot.\n" +
+      "• Top-Right: Refined 3/4 angle showing side structure and clasp.\n" +
+      "• Bottom-Left: Luxury fashion editorial shot of a South Asian model carrying this exact bag.\n" +
+      "• Bottom-Right: Clean rear-panel view.\n" +
+      "Flat pure solid #FFFFFF background everywhere with zero shadow.",
+    shots: [
+      { slot: "main", title: "১. ফ্রন্ট হিরো শট (main)", prompt: "Ultra-sharp 3:4 luxury leather-goods studio photograph of the EXACT bag/wallet from my attached photo (100% silhouette, clasp, strap, hardware, grain, color), upright front hero view. " + FLAT_WHITE_RULE },
+      { slot: "folded", title: "২. ৩/৪ অ্যাঙ্গেল ভিউ (folded)", prompt: "Luxury 3:4 studio photograph of the EXACT bag/wallet at a clean 3/4 angle highlighting side gusset, stitching, and metallic hardware. " + FLAT_WHITE_RULE },
+      { slot: "runway", title: "৩. মডেল ক্যারি এডিটোরিয়াল (runway)", prompt: "High-fashion 3:4 editorial photograph of a stylish South Asian model gracefully holding/carrying the EXACT bag from my photo, crisp 85mm studio lighting. " + FLAT_WHITE_RULE },
+      { slot: "detail", title: "৪. ক্ল্যাস্প ও লেদার ম্যাক্রো (detail)", prompt: "Ultra-sharp 3:4 macro close-up of the EXACT bag clasp, stitching, and leather grain texture from my attached photo, zero text, zero watermark." }
     ]
   }
 };
 
 function buildBatchZipMasterPrompt(catKey) {
   const item = GEMINI_PRO_PROMPTS[catKey] || GEMINI_PRO_PROMPTS["Three-Piece"];
-  return `You are the luxury e-commerce photoshoot & catalog production assistant for @dhalua_big_bazar (DHALUA BIG BAZAR — Pearl Ivory, Deep Royal Burgundy, Champagne Gold #C8A24A aesthetic).
+  return `You are the luxury e-commerce photoshoot & catalog production assistant for @dhalua_big_bazar (DHALUA BIG BAZAR — Pearl Ivory #F5F1E8, Deep Royal Burgundy #4A1221, Champagne Gold #C8A24A aesthetic).
 
 I have attached multiple ${item.itemNoun}. Process EVERY attached item separately with 100% design accuracy — NEVER mix prints, embroidery, colors, borders, or details between different items.
+
+GLOBAL STUDIO RULES (MANDATORY FOR EVERY IMAGE):
+- Pure flat solid #FFFFFF white background — ZERO floor shadow, ZERO cast shadow, ZERO studio horizon line, ZERO grey ground gradient, ZERO borders, ZERO text, ZERO watermarks.
+- Keep every subject cleanly centered with generous #FFFFFF white margin on all 4 sides.
+- Keep runway front & back shots at identical camera distance and 85–90% body height scale so Front ↔ Back flipping never jumps in size.
 
 STEP 1 — NAMING & FOLDER PLAN:
 First, list all attached items (Item 01, Item 02, ...) and assign each a short, clean, luxury English folder name based on its color/pattern (e.g., "01_Teal_Rose_Garden", "02_Royal_Emerald_Floral"). Then proceed immediately to Item 01.
 
 STEP 2 — GENERATE SEPARATE 3:4 STUDIO PHOTOS PER ITEM:
-For EACH item, generate SEPARATE high-resolution 3:4 vertical luxury studio images on a pure seamless solid #FFFFFF white background (soft boutique studio lighting, subtle champagne-gold #C8A24A accents where appropriate, zero text, zero watermarks, zero borders):
+For EACH item, generate SEPARATE high-resolution 3:4 vertical luxury studio images:
 ${item.shotSpec}
 
 BATCH RULE (TO PREVENT MIXING OR IMAGE LIMITS):
-- Generate all shots cleanly for 1 item at a time (or up to 1-2 items per reply if image limit allows) with exact 100% fabric/pattern preservation.
-- Clearly label each generated image with its folder path (e.g., \`01_Dress_Name/main.png\`).
+- Generate all shots cleanly for 1 item at a time (or up to 1–2 items per reply if image limit allows) with 100% faithful fabric/pattern preservation.
+- Clearly label each generated image with its folder path (e.g., \`01_Item_Name/main.png\`).
 - After I reply "Next", immediately generate the next item in the exact same style until all attached items are finished.
 
 STEP 3 — FINAL ORGANIZED ZIP PACKAGE:
@@ -945,10 +1130,13 @@ ${item.zipName}
 │   ├── main.png
 │   ├── folded.png
 │   ├── runway.png
-│   └── runway_back.png
+│   ├── runway_back.png
+│   └── detail.png (optional macro close-up)
 ├── 02_Item_Name/
 │   └── ...
-Also include a \`catalog_names.csv\` file inside the ZIP listing: FolderName, SuggestedProductName, MainColor, FabricGuess.`;
+Also include a \`catalog_names.csv\` file inside the ZIP with exact columns:
+FolderName,SuggestedProductName,MainColor,FabricGuess,ColorHex
+(Example row: 01_Royal_Emerald_Floral,Royal Emerald Floral Three-Piece,Emerald Green,Premium Lawn & Embroidery,#1B6B4D)`;
 }
 
 function showToast(msg) {
@@ -1691,7 +1879,7 @@ async function handleBulkGeminiZip(e) {
         if (!line.trim()) return;
         const parts = line.split(',').map(s => s.trim().replace(/^"|"$/g, ''));
         if (parts[0]) {
-          csvMeta[parts[0].toLowerCase()] = { name: parts[1] || '', color: parts[2] || '', fabric: parts[3] || '' };
+          csvMeta[parts[0].toLowerCase()] = { name: parts[1] || '', color: parts[2] || '', fabric: parts[3] || '', colorHex: parts[4] || '' };
         }
       });
     }
@@ -1767,7 +1955,7 @@ async function handleBulkGeminiZip(e) {
         oldPrice: 0,
         sizes: baseSizes,
         fabric: meta.fabric || defaultFabric,
-        colors: meta.color ? `${meta.color}:#4A1221` : 'Signature:#4A1221',
+        colors: meta.color ? (meta.color.includes(':') ? meta.color : `${meta.color}:${/^#[0-9a-f]{6}$/i.test(meta.colorHex || '') ? meta.colorHex : '#4A1221'}`) : `Signature:${/^#[0-9a-f]{6}$/i.test(meta.colorHex || '') ? meta.colorHex : '#4A1221'}`, 
         stock: Number(document.getElementById('pStock').value) || 10,
         runway: !!imgsOut.runway || zone === 'hanger',
         featured: true,
