@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Admin Studio V5.2 — DHALUA BIG BAZAR</title>
+  <title>Admin Studio V6.2 Final — DHALUA BIG BAZAR</title>
   <meta name="theme-color" content="#4A1221" />
   <link rel="icon" href="icon-192.png" />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -134,17 +134,112 @@
     .order-card { border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 10px; background: #FAF7F0; }
     .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--burgundy); color: var(--ivory); border: 1px solid var(--gold); padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; z-index: 999; opacity: 0; pointer-events: none; transition: opacity 0.25s; max-width: 92vw; text-align: center; }
     .toast.show { opacity: 1; }
+  
+    /* V6.0 Master ON/OFF Control Panel Styles */
+    .ctrl-group {
+      background: #FAF7F0; border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 13px; margin-bottom: 12px;
+    }
+    .ctrl-group-title {
+      font-size: 13px; font-weight: 700; color: var(--burgundy);
+      margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .sw-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 0; border-bottom: 1px dashed rgba(74,18,33,0.10);
+    }
+    .sw-row:last-child { border-bottom: none; padding-bottom: 2px; }
+    .sw-info { flex: 1; min-width: 0; }
+    .sw-title { font-size: 13px; font-weight: 700; color: var(--ink); }
+    .sw-sub { font-size: 11px; color: var(--muted); line-height: 1.35; }
+    .sw-toggle {
+      position: relative; width: 46px; height: 26px; flex-shrink: 0; display: inline-block;
+    }
+    .sw-toggle input { opacity: 0; width: 0; height: 0; }
+    .sw-slider {
+      position: absolute; cursor: pointer; inset: 0; background: #D5CCC2;
+      border-radius: 999px; transition: 0.25s;
+    }
+    .sw-slider:before {
+      content: ""; position: absolute; height: 20px; width: 20px; left: 3px; bottom: 3px;
+      background: #FFFFFF; border-radius: 50%; transition: 0.25s;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.18);
+    }
+    .sw-toggle input:checked + .sw-slider { background: var(--burgundy); }
+    .sw-toggle input:checked + .sw-slider:before { transform: translateX(20px); background: var(--gold-soft); }
+    .cp-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: #FFFFFF; border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 10px; margin-bottom: 7px; font-size: 12px;
+    }
+    .look-chip-pick {
+      display: inline-block; font-size: 11px; font-weight: 600; padding: 4px 8px;
+      border-radius: 999px; background: #FAF7F0; border: 1px solid var(--border);
+      color: var(--burgundy); cursor: pointer; margin: 2px 4px 2px 0;
+    }
+    .look-chip-pick:hover { background: var(--gold-soft); }
+
+  
+    /* V6.1 CRM Badges, Profit Analytics, Review Moderation & Poster Studio */
+    .crm-row { display: flex; flex-wrap: wrap; gap: 5px; margin: 5px 0 6px; }
+    .crm-badge {
+      display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 700;
+      padding: 2px 8px; border-radius: 999px;
+    }
+    .crm-vip { background: #E6F4EA; color: #137333; border: 1px solid #A7F3D0; }
+    .crm-new { background: #E8F0FE; color: #1967D2; border: 1px solid #BFDBFE; }
+    .crm-warn { background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; }
+    .crm-danger { background: #FEE2E2; color: #B91C1C; border: 1px solid #FCA5A5; }
+    .wa-btn {
+      background: #128C7E; color: #FFFFFF; border: 1px solid #075E54;
+      border-radius: 9px; padding: 6px 10px; font-family: inherit; font-size: 11.5px;
+      font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex;
+      align-items: center; gap: 5px;
+    }
+    .profit-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 12px; }
+    .profit-card {
+      background: linear-gradient(135deg, #FFFFFF 0%, #FAF7F0 100%);
+      border: 1px solid var(--border); border-radius: 14px; padding: 12px;
+    }
+    .profit-card.accent { background: linear-gradient(135deg, #4A1221 0%, #6A1228 100%); color: #F5F1E8; border-color: var(--gold); }
+    .profit-lbl { font-size: 11px; opacity: 0.85; font-weight: 600; }
+    .profit-val { font-size: 20px; font-weight: 700; margin-top: 2px; }
+    .profit-sub { font-size: 10.5px; opacity: 0.8; margin-top: 2px; }
+    .rev-card {
+      border: 1px solid var(--border); border-radius: 13px; padding: 11px;
+      background: #FAF7F0; margin-bottom: 9px;
+    }
+    .rev-thumb { width: 62px; height: 62px; border-radius: 9px; object-fit: cover; border: 1px solid var(--gold); cursor: pointer; }
+    .modal-ov {
+      position: fixed; inset: 0; background: rgba(24,10,14,0.68); z-index: 200;
+      display: none; align-items: center; justify-content: center; padding: 14px;
+      backdrop-filter: blur(4px);
+    }
+    .modal-ov.open { display: flex; }
+    .modal-box {
+      background: #FFFFFF; border: 1.5px solid var(--gold); border-radius: 18px;
+      width: 100%; max-width: 460px; max-height: 92vh; overflow-y: auto; padding: 16px;
+    }
+    .poster-preview-wrap {
+      background: #231418; border-radius: 12px; padding: 10px; text-align: center;
+      margin: 10px 0; border: 1px solid var(--gold);
+    }
+    .poster-preview-wrap canvas {
+      max-width: 100%; max-height: 370px; height: auto; border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
+
   </style>
 </head>
 <body>
   <header>
     <div>
-      <h1>DHALUA ADMIN V5.2</h1>
-      <div style="font-size:10px;color:var(--gold-soft);">3-Level Drive • Edit/Delete • Lock-Safe</div>
+      <h1>DHALUA ADMIN V6.2</h1>
+      <div style="font-size:10px;color:var(--gold-soft);">Full Suite • CRM • Profit • Poster • Try-On ON/OFF</div>
     </div>
     <div class="hdr-actions">
       <button class="hdr-pill" id="lockBtn" style="display:none;" onclick="lockAdmin()">🔒 লক</button>
-      <a class="hdr-pill" href="index.html">🛍️ লাইভ স্টোর</a>
+      <a class="hdr-pill" id="backToStoreBtn" href="index.html" onclick="return handleBackToStore(event)">🛍️ লাইভ স্টোর</a>
     </div>
   </header>
 
@@ -159,11 +254,14 @@
 
     <div id="workspace" style="display:none;">
       <div class="tabs">
-        <button class="tab-btn active" id="tabBtn-manage" onclick="showTab('manage', this)">📋 সব পণ্য ম্যানেজ</button>
+        <button class="tab-btn active" id="tabBtn-manage" onclick="showTab('manage', this)">📋 পণ্য ম্যানেজ</button>
         <button class="tab-btn" id="tabBtn-upload" onclick="showTab('upload', this)">➕ যোগ / এডিট</button>
-        <button class="tab-btn" id="tabBtn-prompts" onclick="showTab('prompts', this)">✨ 4-in-1 প্রম্পট</button>
-        <button class="tab-btn" id="tabBtn-sync" onclick="showTab('sync', this)">🔄 Drive রিফ্রেশ</button>
+        <button class="tab-btn" id="tabBtn-controls" onclick="showTab('controls', this)">🎛️ কন্ট্রোল ও অফার</button>
+        <button class="tab-btn" id="tabBtn-prompts" onclick="showTab('prompts', this)">✨ Pro প্রম্পট</button>
+        <button class="tab-btn" id="tabBtn-sync" onclick="showTab('sync', this)">🔄 Drive সিঙ্ক</button>
         <button class="tab-btn" id="tabBtn-orders" onclick="showTab('orders', this)">📦 অর্ডার</button>
+        <button class="tab-btn" id="tabBtn-profit" onclick="showTab('profit', this)">📊 লাভ-ক্ষতি</button>
+        <button class="tab-btn" id="tabBtn-reviews" onclick="showTab('reviews', this)">⭐ রিভিউ</button>
       </div>
 
       <!-- TAB 1: MANAGE ALL PRODUCTS (EDIT / QUICK STOCK & PRICE / DELETE) -->
@@ -270,9 +368,26 @@
           </div>
           <textarea class="field" id="pDesc" rows="2" placeholder="সংক্ষিপ্ত বিবরণ (কাপড়, সেলাই, ফিটিং)"></textarea>
 
-          <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--burgundy);margin-bottom:6px;">
-            <input type="checkbox" id="cleanWhiteBg" checked /> সাদা স্টুডিও ব্যাকগ্রাউন্ড অটো ক্লিন + WebP কমপ্রেস (~120KB)
-          </label>
+          <div class="row2">
+            <div>
+              <span class="lbl">✨ ম্যাচিং লুক SKU (In This Look — ঐচ্ছিক)</span>
+              <input class="field" id="pLookItems" placeholder="যেমন: DBB-PT-201, DBB-SG-301" />
+            </div>
+            <div>
+              <span class="lbl">🔒 কেনা দাম ৳ (শুধু গোপন হিসাব)</span>
+              <input class="field" id="pBuyPrice" type="number" placeholder="পাবলিক সাইটে দেখাবে না" />
+            </div>
+          </div>
+          <div id="lookQuickChips" style="margin:-4px 0 10px;"></div>
+
+          <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:8px;">
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--burgundy);">
+              <input type="checkbox" id="cleanWhiteBg" checked /> সাদা স্টুডিও ব্যাকগ্রাউন্ড স্মুথ ক্লিন + WebP কমপ্রেস
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--burgundy);">
+              <input type="checkbox" id="autoTightCrop" checked /> অটো টাইট-ক্রপ (অতিরিক্ত মার্জিন কেটে মডেল ৩ডি রানওয়েতে বড় দেখাবে)
+            </label>
+          </div>
 
           <div class="magic-split-box">
             <label>
@@ -305,13 +420,163 @@
         </div>
       </section>
 
-      <!-- TAB 3: ALL-IN-ONE GEMINI PROMPT STUDIO -->
+
+      <!-- TAB: MASTER ON/OFF CONTROLS & OFFERS (0 GITHUB LIMIT) -->
+      <section id="panel-controls" class="panel">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+            <div>
+              <h3 style="margin:0;color:var(--burgundy);">🎛️ মাস্টার ON/OFF কন্ট্রোল ও অফার</h3>
+              <div style="font-size:11px;color:var(--muted);">সবকিছু সরাসরি Google Sheet-এ সেভ হবে — GitHub-এ ০ লিমিট খরচ!</div>
+            </div>
+            <button class="btn secondary sm" onclick="loadAdminSettings()">🔄 লোড</button>
+          </div>
+
+          <!-- 1. Flash Sale -->
+          <div class="ctrl-group">
+            <div class="ctrl-group-title"><span>⚡ ফ্ল্যাশ সেল ও লাইভ কাউন্টডাউন</span></div>
+            <div class="sw-row">
+              <div class="sw-info">
+                <div class="sw-title">ফ্ল্যাশ সেল ব্যানার চালু রাখুন</div>
+                <div class="sw-sub">OFF রাখলে হোমপেজে কোনো অতিরিক্ত ব্যানার দেখাবে না</div>
+              </div>
+              <label class="sw-toggle"><input type="checkbox" id="ctl_enableFlashSale" /><span class="sw-slider"></span></label>
+            </div>
+            <div style="margin-top:8px;">
+              <input class="field" id="ctl_flashSaleTitle" placeholder="ফ্ল্যাশ সেল শিরোনাম (যেমন: উইকেন্ড ফ্ল্যাশ সেল — ১৫% ছাড়!)" />
+              <div class="row2">
+                <input class="field" id="ctl_flashSaleSub" placeholder="ছোট সাব-টেক্সট (ঐচ্ছিক)" />
+                <input class="field" id="ctl_flashSaleEnd" type="datetime-local" title="শেষ হওয়ার সময়" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Combo & Delivery -->
+          <div class="ctrl-group">
+            <div class="ctrl-group-title"><span>🎁 কম্বো অফার ও ডেলিভারি সেটিংস</span></div>
+            <div class="sw-row">
+              <div class="sw-info">
+                <div class="sw-title">অটো কম্বো / বান্ডেল ছাড়</div>
+                <div class="sw-sub">নির্দিষ্ট সংখ্যক পণ্য ব্যাগে নিলেই অটো ছাড় কাটবে</div>
+              </div>
+              <label class="sw-toggle"><input type="checkbox" id="ctl_enableComboOffer" /><span class="sw-slider"></span></label>
+            </div>
+            <div class="row2" style="margin-top:8px;">
+              <div><span class="lbl">সর্বনিম্ন পিস (Qty)</span><input class="field" id="ctl_comboMinQty" type="number" value="2" /></div>
+              <div><span class="lbl">অটো কম্বো ছাড় (৳)</span><input class="field" id="ctl_comboDiscount" type="number" value="200" /></div>
+            </div>
+            <div class="row3">
+              <div><span class="lbl">কুমিল্লার ভেতরে (৳)</span><input class="field" id="ctl_deliveryInside" type="number" value="60" /></div>
+              <div><span class="lbl">কুমিল্লার বাইরে (৳)</span><input class="field" id="ctl_deliveryOutside" type="number" value="120" /></div>
+              <div><span class="lbl">ফ্রি ডেলিভারি মিনিমাম (৳)</span><input class="field" id="ctl_freeDeliveryMin" type="number" value="3000" /></div>
+            </div>
+          </div>
+
+          <!-- 3. Storefront Master Switches -->
+          <div class="ctrl-group">
+            <div class="ctrl-group-title"><span>✨ ওয়েবসাইট ফিচার মাস্টার সুইচ</span></div>
+            <div class="sw-row">
+              <div class="sw-info"><div class="sw-title">কুপন ও প্রোমো রিবন</div><div class="sw-sub">উপরের প্রোমো বার ও চেকআউট কুপন বক্স</div></div>
+              <label class="sw-toggle"><input type="checkbox" id="ctl_enableCoupons" checked /><span class="sw-slider"></span></label>
+            </div>
+            <div class="sw-row">
+              <div class="sw-info"><div class="sw-title">বাংলা ↔ English ভাষা সুইচ</div><div class="sw-sub">হেডারে বাং | EN বাটন দেখাবে</div></div>
+              <label class="sw-toggle"><input type="checkbox" id="ctl_enableLangToggle" checked /><span class="sw-slider"></span></label>
+            </div>
+            <div class="sw-row">
+              <div class="sw-info"><div class="sw-title">ডিফল্ট ভাষা (Default Language)</div><div class="sw-sub">নতুন ভিজিটর প্রথমে যে ভাষায় দেখবে</div></div>
+              <select class="field" id="ctl_defaultLang" style="width:120px;margin:0;padding:6px 8px;">
+                <option value="bn">বাংলা</option>
+                <option value="en">English</option>
+              </select>
+            </div>
+            <div class="sw-row">
+              <div class="sw-info"><div class="sw-title">রানওয়ে "In This Look" ও ফুল-লুক ব্যাগ</div><div class="sw-sub">ম্যাচিং SKU যুক্ত থাকলে পুরো লুক ১ ক্লিকে ব্যাগে যাবে</div></div>
+              <label class="sw-toggle"><input type="checkbox" id="ctl_enableFullLook" checked /><span class="sw-slider"></span></label>
+            </div>
+            <div class="sw-row">
+              <div class="sw-info"><div class="sw-title">ওয়েব অর্ডার (Web Checkout)</div><div class="sw-sub">ওয়েবসাইটের ফর্ম দিয়ে সরাসরি অর্ডার চালু রাখুন</div></div>
+              <label class="sw-toggle"><input type="checkbox" id="ctl_enableWebOrder" checked /><span class="sw-slider"></span></label>
+            </div>
+            <div class="sw-row">
+              <div class="sw-info"><div class="sw-title">WhatsApp ডাইরেক্ট অর্ডার বাটন</div><div class="sw-sub">Order in WhatsApp বাটন চালু/বন্ধ</div></div>
+              <label class="sw-toggle"><input type="checkbox" id="ctl_enableWaOrder" checked /><span class="sw-slider"></span></label>
+            </div>
+            <div class="sw-row">
+              <div class="sw-info"><div class="sw-title">স্মার্ট সাইজ ক্যালকুলেটর</div><div class="sw-sub">উচ্চতা-ওজন সাইজ রেকমেন্ডার সুইচ</div></div>
+              <label class="sw-toggle"><input type="checkbox" id="ctl_enableSizeCalc" checked /><span class="sw-slider"></span></label>
+            </div>
+            <div class="sw-row">
+              <div class="sw-info"><div class="sw-title">কাস্টমার রিভিউ গ্যালারি</div><div class="sw-sub">প্রোডাক্ট পেজে অ্যাপ্রুভড রিভিউ সুইচ</div></div>
+              <label class="sw-toggle"><input type="checkbox" id="ctl_enableReviews" checked /><span class="sw-slider"></span></label>
+            </div>
+            <div class="sw-row">
+              <div class="sw-info"><div class="sw-title">রিসেন্টলি ভিউড ও কার্ট রিমাইন্ডার</div><div class="sw-sub">আগে দেখা পোশাক ও ব্যাগ রিমাইন্ডার</div></div>
+              <label class="sw-toggle"><input type="checkbox" id="ctl_enableRecentReminder" checked /><span class="sw-slider"></span></label>
+            </div>
+            <div class="sw-row">
+              <div class="sw-info"><div class="sw-title">Virtual Try-On 2D অটো-ফিট</div><div class="sw-sub">ফ্রি ব্রাউজার ২ডি ট্রাই-অন সুইচ</div></div>
+              <label class="sw-toggle"><input type="checkbox" id="ctl_enableTryon2D" checked /><span class="sw-slider"></span></label>
+            </div>
+            <div class="sw-row">
+              <div class="sw-info"><div class="sw-title">Virtual Try-On AI HD Beta</div><div class="sw-sub">অপশনাল AI ট্রাই-অন বাটন সুইচ</div></div>
+              <label class="sw-toggle"><input type="checkbox" id="ctl_enableTryonAI" /><span class="sw-slider"></span></label>
+            </div>
+          </div>
+
+          <button class="btn" id="saveControlsBtn" style="width:100%;padding:13px;font-size:14.5px;" onclick="saveMasterControls()">
+            💾 সব কন্ট্রোল ও অফার সেভ করুন (লাইভ আপডেট)
+          </button>
+        </div>
+
+        <!-- Live Coupon Manager -->
+        <div class="card">
+          <h3 style="margin:0 0 8px;color:var(--burgundy);">🎟️ লাইভ কুপন ম্যানেজার</h3>
+          <div class="row2">
+            <input class="field" id="ncCode" placeholder="কোড (যেমন: EID15)" style="text-transform:uppercase;" />
+            <select class="field" id="ncType">
+              <option value="PERCENT">শতাংশ (% ছাড়)</option>
+              <option value="FLAT">ফ্ল্যাট টাকা (৳ ছাড়)</option>
+            </select>
+          </div>
+          <div class="row2">
+            <input class="field" id="ncVal" type="number" placeholder="পরিমাণ (যেমন: 15 বা 200)" />
+            <input class="field" id="ncMin" type="number" placeholder="সর্বনিম্ন অর্ডার (৳)" />
+          </div>
+          <input class="field" id="ncDesc" placeholder="বিবরণ (যেমন: ১৫% ঈদ ছাড়)" />
+          <button class="btn secondary" style="width:100%;margin-bottom:12px;" onclick="createOrUpdateCoupon()">➕ কুপন যোগ / আপডেট করুন</button>
+          <div id="adminCouponList"><p style="font-size:12px;color:var(--muted);">কুপন তালিকা লোড হচ্ছে...</p></div>
+        </div>
+
+        <!-- Security & Weekly Auto-Backup -->
+        <div class="card">
+          <h3 style="margin:0 0 6px;color:var(--burgundy);">🔐 সিকিউরিটি ও Google Drive অটো-ব্যাকআপ</h3>
+          <p style="font-size:12px;color:var(--muted);margin:0 0 10px;line-height:1.5;">
+            ✓ ৫ বার ভুল PIN দিলে ১৫ মিনিট অটো-লক চালু আছে।<br/>
+            ✓ ব্যাকআপ ফাইলগুলো আপনার প্রাইভেট <strong>DBB_Store / _Backups</strong> ফোল্ডারে সর্বশেষ ৪ কপি সংরক্ষিত থাকে।
+          </p>
+          <div class="sw-row" style="margin-bottom:10px;border:none;">
+            <div class="sw-info">
+              <div class="sw-title">সাপ্তাহিক অটো-ব্যাকআপ (প্রতি শুক্রবার রাত ৩টা)</div>
+              <div class="sw-sub" id="backupStatusTxt">স্ট্যাটাস চেক হচ্ছে...</div>
+            </div>
+            <label class="sw-toggle"><input type="checkbox" id="ctl_weeklyBackup" onchange="toggleWeeklyBackup(this.checked)" /><span class="sw-slider"></span></label>
+          </div>
+          <button class="btn green" id="backupNowBtn" style="width:100%;" onclick="runBackupNow()">💾 এখনই Google Sheet ব্যাকআপ নিন</button>
+        </div>
+      </section>
+
+      <!-- TAB 3: GEMINI PRO LUXURY PROMPT STUDIO -->
       <section id="panel-prompts" class="panel">
         <div class="card">
-          <h3 style="margin:0 0 6px;color:var(--burgundy);">✨ ১ ক্লিকে সব শট — All-in-One মাস্টার প্রম্পট</h3>
+          <h3 style="margin:0 0 6px;color:var(--burgundy);">✨ Gemini Pro — লাক্সারি ফ্যাশন প্রম্পট স্টুডিও</h3>
           <p style="font-size:12.5px;color:var(--muted);margin:0 0 10px;line-height:1.5;">
-            ক্যাটাগরি বেছে প্রম্পট কপি করে Gemini চ্যাটে আপনার পণ্যের ছবি দিন → Gemini একসাথে ৪টি শটের ১টি 2×2 ছবি বানিয়ে দেবে। সেটি নিয়ে <strong>➕ যোগ / এডিট</strong> ট্যাবে <strong>⚡ ১-ক্লিক 4-in-1 গ্রিড আপলোড</strong>-এ দিলেই অটো ৪ ভাগ হয়ে আপনার Drive ফোল্ডারে সেভ হয়ে লাইভ হয়ে যাবে!
+            সেরা ও আসল ব্র্যান্ডের মতো হাই-রেজল্যুশন ছবি পেতে <strong>⭐ Gemini Pro ৪টি আলাদা শট</strong> ব্যবহার করুন (একই Gemini Pro চ্যাটে পরপর ৪টি প্রম্পট দিলে মডেল, পোশাক ও এমব্রয়ডারি ১০০% নিখুঁত থাকে)। আর খুব দ্রুত করতে চাইলে <strong>⚡ ফাস্ট 4-in-1 প্রো গ্রিড</strong> নিন।
           </p>
+          <div class="row2" style="margin-bottom:10px;">
+            <button class="btn sm" id="pmode-pro" onclick="setPromptMode('pro')">⭐ Pro আলাদা ৪ শট (সেরা)</button>
+            <button class="btn secondary sm" id="pmode-grid" onclick="setPromptMode('grid')">⚡ ফাস্ট 4-in-1 গ্রিড</button>
+          </div>
           <div class="cat-pills" id="promptCats"></div>
           <div id="promptList"></div>
         </div>
@@ -342,16 +607,93 @@
             <h3 style="margin:0;color:var(--burgundy);">📦 সাম্প্রতিক অর্ডারসমূহ</h3>
             <button class="btn secondary sm" onclick="loadOrders()">🔄 রিফ্রেশ</button>
           </div>
+          <div class="row2" style="margin-bottom:8px;">
+            <input class="field" id="ordSearch" placeholder="🔍 অর্ডার নং, নাম বা মোবাইল খুঁজুন..." oninput="renderOrdersList()" style="margin:0;" />
+            <select class="field" id="ordFilter" onchange="renderOrdersList()" style="margin:0;">
+              <option value="ALL">সব অর্ডার</option>
+              <option value="Pending">Pending</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Shipped">Shipped</option>
+              <option value="RISK">⚠️ রিস্ক / ফ্ল্যাগড</option>
+            </select>
+          </div>
           <div id="ordersList"><p style="font-size:13px;color:var(--muted);">অর্ডার দেখতে রিফ্রেশ চাপুন...</p></div>
+        </div>
+      </section>
+
+      <!-- TAB 6: SECRET PROFIT & LOSS ANALYTICS (ADMIN-ONLY) -->
+      <section id="panel-profit" class="panel">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <div>
+              <h3 style="margin:0;color:var(--burgundy);">📊 গোপন লাভ-ক্ষতি ও সেলস ড্যাশবোর্ড</h3>
+              <div style="font-size:11px;color:var(--muted);">BuyPrice কখনো পাবলিক সাইটে যায় না — শুধু আপনার গোপন হিসাব</div>
+            </div>
+            <button class="btn secondary sm" onclick="loadProfitSummary()">🔄 রিফ্রেশ</button>
+          </div>
+          <div id="profitContent"><p style="font-size:13px;color:var(--muted);text-align:center;padding:18px 0;">⏳ লাভ-ক্ষতির হিসাব লোড হচ্ছে...</p></div>
+        </div>
+      </section>
+
+      <!-- TAB 7: VERIFIED CUSTOMER REVIEWS MODERATION -->
+      <section id="panel-reviews" class="panel">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <div>
+              <h3 style="margin:0;color:var(--burgundy);">⭐ কাস্টমার রিভিউ অ্যাপ্রুভাল</h3>
+              <div style="font-size:11px;color:var(--muted);">আপনি অ্যাপ্রুভ না করলে কোনো রিভিউ পাবলিক সাইটে দেখাবে না</div>
+            </div>
+            <button class="btn secondary sm" onclick="loadAdminReviews()">🔄 রিফ্রেশ</button>
+          </div>
+          <div id="reviewsAdminList"><p style="font-size:13px;color:var(--muted);text-align:center;padding:18px 0;">⏳ রিভিউ লোড হচ্ছে...</p></div>
         </div>
       </section>
     </div>
   </div>
+  
+  <!-- 1-CLICK FB/WHATSAPP MARKETING POSTER STUDIO MODAL -->
+  <div class="modal-ov" id="posterModal" onclick="if(event.target===this) closePosterStudio()">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 style="margin:0;color:var(--burgundy);">📸 ১-ক্লিক FB / WhatsApp পোস্টার</h3>
+        <button class="btn secondary sm" onclick="closePosterStudio()">✕</button>
+      </div>
+      <div class="row2">
+        <div>
+          <span class="lbl">পোস্টার সাইজ</span>
+          <select class="field" id="posterFormat" onchange="renderPosterCanvas()">
+            <option value="post">Facebook / IG Post (4:5)</option>
+            <option value="story">WhatsApp Status / Story (9:16)</option>
+          </select>
+        </div>
+        <div>
+          <span class="lbl">ছবির অ্যাঙ্গেল</span>
+          <select class="field" id="posterSlot" onchange="loadPosterImageAndRender()">
+            <option value="runway">✨ মডেল রানওয়ে</option>
+            <option value="main">📷 হ্যাঙ্গার মেইন</option>
+            <option value="folded">🛍️ ফোল্ডেড</option>
+          </select>
+        </div>
+      </div>
+      <input class="field" id="posterTag" value="NEW ARRIVAL" placeholder="উপরের রিবন টেক্সট (যেমন: EID COLLECTION / FLASH SALE)" oninput="renderPosterCanvas()" />
+      <div class="poster-preview-wrap">
+        <div id="posterLoadingMsg" style="color:#F3E9D2;font-size:12px;padding:18px 0;">⏳ হাই-রেজল্যুশন পোস্টার তৈরি হচ্ছে...</div>
+        <canvas id="posterCanvas" style="display:none;"></canvas>
+      </div>
+      <div class="row2">
+        <button class="btn secondary" onclick="closePosterStudio()">বন্ধ করুন</button>
+        <button class="btn green" id="dlPosterBtn" onclick="downloadPosterPng()">📥 HD পোস্টার ডাউনলোড</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
 <script>
 const CFG = window.DBB_CONFIG || {};
-const SESSION_PIN_KEY = 'dbb_admin_pin_v52';
+const SESSION_PIN_KEY = 'dbb_admin_pin_v60';
+const IS_EMBED = new URLSearchParams(window.location.search).get('embed') === '1';
+let ADMIN_COUPONS = [];
 let ADMIN_PIN = '';
 let ADMIN_PRODUCTS = [];
 let editingSku = null;
@@ -388,36 +730,136 @@ const TAXONOMY = {
   }
 };
 
-const ALL_IN_ONE_PROMPTS = {
+const GEMINI_PRO_PROMPTS = {
+  "Three-Piece": {
+    gridTitle: "থ্রি-পিস — Gemini Pro 4-in-1 প্রো গ্রিড (একবারে ৪ শট)",
+    quads: ["উপরে-বামে: হ্যাঙ্গার ফ্রন্ট", "উপরে-ডানে: বুটিক ফোল্ডেড", "নিচে-বামে: মডেল সামনে", "নিচে-ডানে: মডেল ১৮০° ব্যাক"],
+    gridPrompt: "Create an ultra-sharp, 4K luxury South Asian boutique lookbook 2x2 grid (4 equal square panels on a pure seamless #FFFFFF white studio background, generous white breathing space around every subject, zero borders, zero text, zero watermarks) featuring the EXACT ladies three-piece outfit from my photo — preserve 100% of the exact embroidery, neckline motif, floral print, hem border, fabric weave, and colors across every panel:\n• Top-Left: The kameez cleanly steamed and hanging straight on a slim matte walnut wooden hanger, symmetrical front view, soft diffused editorial studio light.\n• Top-Right: The kameez, matching salwar, and dupatta neatly luxury-folded into a crisp boutique gift stack showing the embroidered neckline and a delicate champagne-gold satin ribbon, 20-degree top-down angle.\n• Bottom-Left: Full-body high-fashion editorial runway photograph of a poised South Asian female model (natural warm expression, sleek styled hair) walking gracefully forward mid-stride, wearing this exact kameez, matching trouser, and matching dupatta draped elegantly over one shoulder, minimalist heels, 85mm studio portrait clarity.\n• Bottom-Right: Exact same South Asian female model, exact same hairstyle, heels, and exact same three-piece outfit turned 180 degrees walking away (full back view), showcasing the back fit, hem border, and flowing dupatta cleanly.\nPure solid #FFFFFF white background in all 4 panels.",
+    shots: [
+      {
+        slot: "main", title: "১. হ্যাঙ্গার ফ্রন্ট শট (main)",
+        prompt: "High-fashion luxury e-commerce studio photograph of the EXACT ladies three-piece kameez from my attached photo. Preserve 100% of the original embroidery, neckline pattern, floral motifs, hem border, sleeve trim, and exact color tones without altering a single detail. Present it freshly steamed, symmetrical, and hanging naturally on a slim luxury matte walnut wooden hanger with a small brass hook. Shot straight-on with an 85mm commercial lens, soft diffused butterfly lighting, natural fabric drape and subtle micro-shadows, centered with generous clean margin on a pure solid #FFFFFF seamless white background. Zero text, zero watermark, zero background clutter."
+      },
+      {
+        slot: "folded", title: "২. বুটিক ফোল্ডেড প্যাকিং শট (folded)",
+        prompt: "Luxury boutique packaging product photograph of the EXACT three-piece outfit (kameez, matching salwar, and matching dupatta) from my attached photo, neatly retail-folded into a crisp, sculptural rectangular stack with the intricate embroidered neckline prominently centered on top and a thin champagne-gold silk ribbon wrapped neatly around the bundle. Photographed at a refined 20-degree elevated studio angle with soft natural shadows, crisp textile detail, centered on a pure solid #FFFFFF seamless white background. Zero text or props."
+      },
+      {
+        slot: "runway", title: "৩. হাই-ফ্যাশন রানওয়ে মডেল — সামনে (runway)",
+        prompt: "Full-body luxury South Asian fashion editorial runway photograph of a graceful, confident Bangladeshi/South Asian female model (24 years old, natural editorial makeup, sleek soft waves, warm poised expression) captured mid-stride walking smoothly toward the camera. She is wearing the EXACT three-piece kameez from my attached photo (preserve 100% of the embroidery, print, sleeve lace, and colors accurately) styled as a complete luxury outfit with matching tailored straight trouser, matching coordinated dupatta draped gracefully across one shoulder, and minimalist champagne block heels. Full head-to-toe framing with comfortable white margin at top and bottom, shot on 85mm f/2.8 luxury editorial lighting, natural flowing fabric motion, pure seamless #FFFFFF solid white background. Zero text, zero floor clutter."
+      },
+      {
+        slot: "runway_back", title: "৪. একই মডেল — ১৮০° পেছনের ভিউ (runway_back)",
+        prompt: "Keep the EXACT same South Asian female model, identical hairstyle, height, heels, lighting, and the EXACT same three-piece outfit from the previous image, now showing her turned 180 degrees walking gracefully away from the camera (clean full head-to-toe back view). Clearly display the back tailoring of the kameez, back print/hem border, trouser drape, and the matching dupatta flowing softly over her shoulder. Natural confident walking posture (not stiff), 85mm luxury fashion editorial clarity, centered on a pure solid #FFFFFF seamless white background with comfortable head-to-toe margin."
+      }
+    ]
+  },
   "Shirt": {
-    title: "শার্ট — একসাথে ৪টি শট (All-in-One 4-in-1 Sheet)",
+    gridTitle: "শার্ট — Gemini Pro 4-in-1 প্রো গ্রিড (একবারে ৪ শট)",
     quads: ["উপরে-বামে: হ্যাঙ্গার ফ্রন্ট", "উপরে-ডানে: ফোল্ডেড প্যাকিং", "নিচে-বামে: মডেল সামনে", "নিচে-ডানে: মডেল ১৮০° ব্যাক"],
-    prompt: "Create a crisp high-resolution 2x2 four-panel luxury e-commerce photo sheet (4 equal square panels on a pure solid #FFFFFF white background, zero text, zero labels, zero borders) featuring the EXACT shirt from my attached photo (preserve 100% of original fabric pattern, color, collar, buttons, and logo across all 4 panels):\n• Top-Left panel: The exact shirt neatly buttoned and steamed hanging straight on a minimalist walnut wooden hanger, front view, centered.\n• Top-Right panel: The exact same shirt neatly boutique-folded into a crisp retail rectangle showing the collar and front placket at a slight 15-degree top-down angle.\n• Bottom-Left panel: Full-body luxury runway photo of a stylish South Asian male model walking forward wearing this exact shirt with tailored dark trousers and minimalist shoes.\n• Bottom-Right panel: The exact same male model, exact same shirt, trousers, hairstyle, and shoes turned 180 degrees walking away (full back view) clearly showing the back fit of the shirt.\nConsistent soft luxury studio lighting, pure #FFFFFF white background in every panel."
+    gridPrompt: "Create an ultra-sharp 4K luxury menswear e-commerce 2x2 grid (4 equal square panels on a pure seamless #FFFFFF white studio background, generous white margin around every panel, zero borders, zero text, zero labels) featuring the EXACT shirt from my attached photo — preserve 100% of the fabric weave, check/stripe pattern, color, collar shape, buttons, cuff, and logo across all 4 panels:\n• Top-Left: The exact shirt neatly buttoned and crisp-steamed hanging straight on a slim matte walnut wooden hanger, straight front view.\n• Top-Right: The exact shirt neatly boutique-folded into a sharp retail rectangle showcasing the structured collar, top buttons, and fabric texture at a 15-degree top-down angle.\n• Bottom-Left: Full-body luxury menswear editorial photograph of a stylish South Asian male model (well-groomed, natural relaxed confidence) walking forward mid-stride wearing this exact shirt with tailored charcoal/navy wide-leg trousers, minimalist leather belt, and clean sneakers/loafers.\n• Bottom-Right: Exact same male model, hairstyle, trousers, and shoes turned 180 degrees walking away (full back view) clearly displaying the shoulder yoke, back pleats, and tailored silhouette of the shirt.\nPure solid #FFFFFF white studio background in all 4 panels.",
+    shots: [
+      {
+        slot: "main", title: "১. হ্যাঙ্গার ফ্রন্ট শট (main)",
+        prompt: "Luxury menswear studio product photograph of the EXACT shirt from my attached photo. Preserve 100% of the original fabric weave, pattern alignment, exact color tone, collar shape, placket buttons, pocket, and subtle logo. Present it neatly buttoned and freshly steamed hanging straight on a slim matte walnut wooden hanger with a small brass hook. Straight-on symmetrical 85mm commercial photography, soft diffused studio light highlighting crisp cotton texture, centered with generous clean margin on a pure solid #FFFFFF seamless white background. Zero text or shadows at borders."
+      },
+      {
+        slot: "folded", title: "২. বুটিক ফোল্ডেড প্যাকিং শট (folded)",
+        prompt: "High-end menswear retail photograph of the EXACT shirt from my attached photo neatly boutique-folded into a sharp, crisp rectangular presentation showing the structured collar, front button placket, and fine fabric texture clearly. Shot at a refined 15-degree elevated angle with soft studio highlights and gentle realistic folds, centered on a pure solid #FFFFFF seamless white background. Zero text or props."
+      },
+      {
+        slot: "runway", title: "৩. হাই-ফ্যাশন রানওয়ে মডেল — সামনে (runway)",
+        prompt: "Full-body luxury menswear editorial runway photograph of a handsome, well-groomed South Asian male model (26 years old, natural confident expression, modern styled hair) captured mid-stride walking forward toward the camera. He wears the EXACT shirt from my attached photo (100% faithful fabric, pattern, color, collar, and fit) styled effortlessly with tailored dark slate-navy trousers and minimalist leather loafers (one hand relaxed near pocket, natural motion). Full head-to-toe framing with generous white margin above head and below shoes, 85mm f/2.8 luxury editorial lighting, pure seamless #FFFFFF solid white background."
+      },
+      {
+        slot: "runway_back", title: "৪. একই মডেল — ১৮০° পেছনের ভিউ (runway_back)",
+        prompt: "Keep the EXACT same South Asian male model, identical hairstyle, height, trousers, shoes, and exact same shirt from the previous image, now turned 180 degrees walking naturally away from the camera (clean full head-to-toe back view). Clearly show the back collar, shoulder yoke seam, crisp sleeve drape, and tailored back silhouette of the shirt. Natural editorial stride, 85mm luxury lighting, pure seamless #FFFFFF solid white background."
+      }
+    ]
   },
   "Pant": {
-    title: "প্যান্ট — একসাথে ৪টি শট (All-in-One 4-in-1 Sheet)",
+    gridTitle: "প্যান্ট — Gemini Pro 4-in-1 প্রো গ্রিড (একবারে ৪ শট)",
     quads: ["উপরে-বামে: ক্লিপ হ্যাঙ্গার", "উপরে-ডানে: ফোল্ডেড স্ট্যাক", "নিচে-বামে: মডেল সামনে", "নিচে-ডানে: মডেল ১৮০° ব্যাক"],
-    prompt: "Create a crisp high-resolution 2x2 four-panel luxury e-commerce photo sheet (4 equal square panels on a pure solid #FFFFFF white background, zero text, zero labels, zero borders) featuring the EXACT trousers/pant from my attached photo (preserve 100% of original fabric color, stitching, button, and slim tailored cut):\n• Top-Left panel: The exact pant hanging straight and crisp on a minimalist walnut wooden clip hanger, full front view.\n• Top-Right panel: The exact same pant neatly retail-folded into a compact boutique stack showing the waistband button and fabric weave.\n• Bottom-Left panel: Full-body luxury runway photo of a stylish South Asian male model walking forward wearing these exact trousers paired with a tucked-in crisp pearl-ivory shirt and minimalist loafers.\n• Bottom-Right panel: The exact same male model and outfit turned 180 degrees (full back view) clearly displaying the rear pockets and back silhouette.\nPure #FFFFFF white background in every panel."
-  },
-  "Three-Piece": {
-    title: "থ্রি-পিস — একসাথে ৪টি শট (All-in-One 4-in-1 Sheet)",
-    quads: ["উপরে-বামে: ম্যানিকুইন/হ্যাঙ্গার", "উপরে-ডানে: রিবন ফোল্ডেড সেট", "নিচে-বামে: মডেল সামনে", "নিচে-ডানে: মডেল ১৮০° ব্যাক"],
-    prompt: "Create a crisp high-resolution 2x2 four-panel luxury boutique photo sheet (4 equal square panels on a pure solid #FFFFFF white background, zero text, zero labels, zero borders) featuring the EXACT ladies three-piece outfit from my attached photo (keep 100% of original embroidery, floral print, neckline, border, and colors intact, zero shop clutter):\n• Top-Left panel: The exact kameez and matching trouser cleanly steamed on an invisible ghost mannequin or walnut hanger, full front view.\n• Top-Right panel: The exact three-piece kameez, trouser, and dupatta neatly boutique-folded together in a luxury gift stack tied with a thin champagne gold ribbon.\n• Bottom-Left panel: Full-body luxury South Asian fashion editorial runway photo of a graceful female model walking forward wearing this exact three-piece outfit.\n• Bottom-Right panel: The exact same female model and exact same three-piece outfit turned 180 degrees (full back view) clearly showing the back print and dupatta drape.\nPure #FFFFFF white background in every panel."
+    gridPrompt: "Create an ultra-sharp 4K luxury menswear 2x2 photo grid (4 equal square panels on a pure seamless #FFFFFF white studio background, generous white margins, zero borders, zero text) featuring the EXACT trousers/pant from my attached photo (preserve 100% of fabric texture, color, button, belt loops, stitching, and tapered fit):\n• Top-Left: Full-length trousers hanging straight and crisp on a slim walnut wooden clip hanger, front view.\n• Top-Right: The exact trousers neatly boutique-folded into a crisp compact stack highlighting the waistband button and twill weave.\n• Bottom-Left: Full-body luxury editorial photograph of a stylish South Asian male model walking forward wearing these exact trousers paired with a tucked-in crisp pearl-ivory shirt and minimalist loafers.\n• Bottom-Right: Exact same male model and outfit turned 180 degrees (full back view) clearly displaying the rear welt pockets and crisp leg taper.\nPure solid #FFFFFF white background in all 4 panels.",
+    shots: [
+      {
+        slot: "main", title: "১. ক্লিপ হ্যাঙ্গার ফ্রন্ট শট (main)",
+        prompt: "Luxury menswear e-commerce studio photograph of the EXACT trousers/pant from my attached photo (preserve 100% of fabric weave, exact shade, button, zipper fly, belt loops, stitching, and slim-tapered cut). Presented hanging straight and freshly pressed on a minimalist matte walnut wooden clip hanger. Straight-on symmetrical 85mm studio shot, crisp fabric texture, centered with generous clean margin on a pure solid #FFFFFF seamless white background."
+      },
+      {
+        slot: "folded", title: "২. বুটিক ফোল্ডেড স্ট্যাক (folded)",
+        prompt: "Luxury boutique photograph of the EXACT trousers/pant from my attached photo neatly retail-folded into a compact crisp stack clearly showing the waistband, button detail, and fine twill weave. Elevated 20-degree angle, soft diffused studio lighting, pure solid #FFFFFF seamless white background."
+      },
+      {
+        slot: "runway", title: "৩. হাই-ফ্যাশন রানওয়ে মডেল — সামনে (runway)",
+        prompt: "Full-body luxury menswear fashion editorial photograph of a stylish South Asian male model walking confidently forward mid-stride wearing the EXACT trousers from my attached photo paired with a tailored tucked-in pearl-ivory shirt, slim leather belt, and clean loafers. Full head-to-toe framing with comfortable white margin, 85mm f/2.8 luxury editorial lighting, pure seamless #FFFFFF solid white background."
+      },
+      {
+        slot: "runway_back", title: "৪. একই মডেল — ১৮০° পেছনের ভিউ (runway_back)",
+        prompt: "Keep the EXACT same South Asian male model, hairstyle, ivory shirt, loafers, and exact same trousers from the previous image, now turned 180 degrees walking away (full head-to-toe back view) clearly showcasing the rear pocket tailoring, seat fit, and clean leg silhouette. Pure seamless #FFFFFF solid white background."
+      }
+    ]
   },
   "Panjabi": {
-    title: "পাঞ্জাবি — একসাথে ৪টি শট (All-in-One 4-in-1 Sheet)",
+    gridTitle: "পাঞ্জাবি — Gemini Pro 4-in-1 প্রো গ্রিড (একবারে ৪ শট)",
     quads: ["উপরে-বামে: হ্যাঙ্গার ফ্রন্ট", "উপরে-ডানে: ফোল্ডেড প্যাকিং", "নিচে-বামে: মডেল সামনে", "নিচে-ডানে: মডেল ১৮০° ব্যাক"],
-    prompt: "Create a crisp high-resolution 2x2 four-panel luxury boutique photo sheet (4 equal square panels on a pure solid #FFFFFF white background, zero text, zero labels, zero borders) featuring the EXACT Panjabi/Kurta from my attached photo (preserve 100% of original embroidery, collar, placket buttons, fabric color, and weave):\n• Top-Left panel: The exact Panjabi neatly steamed hanging straight on a walnut wooden hanger, front view.\n• Top-Right panel: The exact Panjabi neatly boutique-folded showing the embroidered collar and placket clearly.\n• Bottom-Left panel: Full-body luxury runway photo of a handsome South Asian male model walking forward wearing this exact Panjabi with crisp ivory pajama and leather sandals.\n• Bottom-Right panel: The exact same model and outfit turned 180 degrees (full back view) showing clean back drape.\nPure #FFFFFF white background in every panel."
+    gridPrompt: "Create an ultra-sharp 4K luxury South Asian festive menswear 2x2 grid (4 equal square panels on a pure seamless #FFFFFF white studio background, generous white margins, zero borders, zero text) featuring the EXACT Panjabi/Kurta from my attached photo (preserve 100% of embroidery, mandarin collar, placket buttons, fabric texture, and color):\n• Top-Left: Freshly steamed Panjabi hanging straight on a slim walnut wooden hanger, front view.\n• Top-Right: Neatly boutique-folded Panjabi showcasing the embroidered mandarin collar and placket buttons clearly.\n• Bottom-Left: Full-body luxury editorial runway shot of a handsome South Asian male model walking gracefully forward wearing this exact Panjabi paired with crisp ivory pajama and handcrafted leather sandals.\n• Bottom-Right: Exact same model and outfit turned 180 degrees (full back view) showing crisp shoulder drape and clean silhouette.\nPure solid #FFFFFF white background in all 4 panels.",
+    shots: [
+      {
+        slot: "main", title: "১. হ্যাঙ্গার ফ্রন্ট শট (main)",
+        prompt: "Luxury South Asian menswear studio photograph of the EXACT Panjabi/Kurta from my attached photo. Preserve 100% of the intricate collar and placket embroidery, buttons, fabric sheen, weave, and exact color. Freshly steamed and hanging straight on a slim matte walnut wooden hanger, symmetrical front view, 85mm commercial lens, centered on a pure solid #FFFFFF seamless white background."
+      },
+      {
+        slot: "folded", title: "২. বুটিক ফোল্ডেড শট (folded)",
+        prompt: "Luxury retail presentation photograph of the EXACT Panjabi from my attached photo neatly folded into a crisp boutique rectangle with the embroidered mandarin collar and button placket prominently centered on top. 15-degree top-down angle, soft diffused light, pure solid #FFFFFF seamless white background."
+      },
+      {
+        slot: "runway", title: "৩. হাই-ফ্যাশন রানওয়ে মডেল — সামনে (runway)",
+        prompt: "Full-body luxury South Asian editorial runway photograph of a handsome, dignified South Asian male model (27 years old, well-groomed beard/hair, poised warm confidence) walking smoothly forward wearing the EXACT Panjabi from my attached photo paired with crisp pearl-ivory pajama and artisanal tan leather sandals. Head-to-toe full framing with generous white margin, 85mm f/2.8 luxury editorial lighting, pure seamless #FFFFFF solid white background."
+      },
+      {
+        slot: "runway_back", title: "৪. একই মডেল — ১৮০° পেছনের ভিউ (runway_back)",
+        prompt: "Keep the EXACT same South Asian male model, hairstyle, ivory pajama, leather sandals, and exact same Panjabi from the previous image, now turned 180 degrees walking away (clean full head-to-toe back view) highlighting the crisp shoulder tailoring and graceful drape. Pure seamless #FFFFFF solid white background."
+      }
+    ]
   },
   "Sunglass": {
-    title: "সানগ্লাস — একসাথে ৪টি শট (All-in-One 4-in-1 Sheet)",
+    gridTitle: "সানগ্লাস — Gemini Pro 4-in-1 প্রো গ্রিড",
     quads: ["উপরে-বামে: ৩/৪ হিরো শট", "উপরে-ডানে: ফোল্ডেড শট", "নিচে-বামে: মডেল পোর্ট্রেট", "নিচে-ডানে: সাইড প্রোফাইল"],
-    prompt: "Create a crisp high-resolution 2x2 four-panel luxury eyewear photo sheet (4 equal square panels on a pure solid #FFFFFF white background, zero text, zero labels, zero borders) featuring the EXACT sunglasses from my attached photo (preserve 100% of original frame shape, lens tint, and metallic accents):\n• Top-Left panel: Clean 3/4 angled commercial hero macro shot of the open sunglasses.\n• Top-Right panel: The exact sunglasses neatly folded shut with temples closed.\n• Bottom-Left panel: Luxury fashion editorial portrait of a stylish South Asian model wearing these exact sunglasses.\n• Bottom-Right panel: Clean side-temple profile macro shot.\nPure #FFFFFF white background in every panel."
+    gridPrompt: "Create an ultra-sharp 4K luxury eyewear 2x2 grid (4 equal square panels on pure solid #FFFFFF white background, zero borders, zero text) featuring the EXACT sunglasses from my attached photo (preserve 100% of frame geometry, lens tint, metallic bridge, and details): Top-Left: crisp 3/4 macro hero shot. Top-Right: sunglasses neatly folded shut for packing. Bottom-Left: luxury editorial upper-body portrait of a stylish South Asian model wearing these exact sunglasses. Bottom-Right: sleek side-temple profile macro shot. Pure #FFFFFF white background in every panel.",
+    shots: [
+      {
+        slot: "main", title: "১. ৩/৪ হিরো ম্যাক্রো শট (main)",
+        prompt: "Luxury eyewear commercial macro studio photograph of the EXACT sunglasses from my attached photo (preserve 100% of frame silhouette, bridge, hinges, and lens tint). Clean 3/4 angled hero view with subtle crisp studio reflections on lenses, ultra-sharp metallic detail, centered on a pure solid #FFFFFF seamless white background."
+      },
+      {
+        slot: "folded", title: "২. ফোল্ডেড প্যাকিং শট (folded)",
+        prompt: "Luxury macro product photograph of the EXACT sunglasses from my attached photo neatly folded shut with temples closed, elevated 20-degree angle, crisp reflections, pure solid #FFFFFF seamless white background."
+      },
+      {
+        slot: "runway", title: "৩. এডিটোরিয়াল মডেল পোর্ট্রেট (runway)",
+        prompt: "High-fashion luxury editorial portrait of a stylish South Asian model wearing the EXACT sunglasses from my attached photo, crisp 85mm studio lighting, minimalist wardrobe, clean pure solid #FFFFFF seamless white background."
+      }
+    ]
   },
   "Cosmetics": {
-    title: "কসমেটিকস / পারফিউম — একসাথে ৪টি শট",
-    quads: ["উপরে-বামে: হিরো বটল শট", "উপরে-ডানে: মিনি প্যাকিং শট", "নিচে-বামে: এডিটোরিয়াল শট", "নিচে-ডানে: ব্যাক / বক্স শট"],
-    prompt: "Create a crisp high-resolution 2x2 four-panel luxury beauty e-commerce photo sheet (4 equal square panels on a pure solid #FFFFFF white background, zero text overlays, zero borders) featuring the EXACT cosmetic or perfume bottle from my attached photo (preserve 100% of original label typography, cap design, bottle shape, and color):\n• Top-Left panel: Straight-on luxury studio hero shot of the bottle.\n• Top-Right panel: Compact slightly top-angled packing shot.\n• Bottom-Left panel: Luxury editorial shot styled with a tiny champagne gold accent.\n• Bottom-Right panel: Rear/angled view alongside its packaging box.\nPure #FFFFFF white background in every panel."
+    gridTitle: "কসমেটিকস / পারফিউম — Gemini Pro 4-in-1 প্রো গ্রিড",
+    quads: ["উপরে-বামে: হিরো বটল শট", "উপরে-ডানে: প্যাকিং শট", "নিচে-বামে: এডিটোরিয়াল শট", "নিচে-ডানে: ব্যাক / বক্স শট"],
+    gridPrompt: "Create an ultra-sharp 4K luxury fragrance & beauty 2x2 grid (4 equal square panels on pure solid #FFFFFF white background, zero added text, zero borders) featuring the EXACT bottle from my attached photo (preserve 100% of label typography, cap, glass silhouette, and liquid tint): Top-Left: straight-on studio hero shot with crisp glass highlights. Top-Right: slightly elevated compact packing view. Bottom-Left: luxury editorial hero angle with subtle warm champagne reflection. Bottom-Right: rear/side view alongside its matching box. Pure #FFFFFF white background in every panel.",
+    shots: [
+      {
+        slot: "main", title: "১. লাক্সারি হিরো বটল শট (main)",
+        prompt: "Ultra-sharp luxury beauty & fragrance studio photograph of the EXACT bottle from my attached photo (preserve 100% of original label typography, logo, cap design, glass shape, and liquid color). Straight-on symmetrical commercial hero shot with crisp specular glass highlights, centered on a pure solid #FFFFFF seamless white background."
+      },
+      {
+        slot: "folded", title: "২. প্যাকিং শট (folded)",
+        prompt: "Luxury commercial product shot of the EXACT cosmetic/perfume bottle from my attached photo photographed at a clean 20-degree slight top-down angle ready for boutique bag packaging, pure solid #FFFFFF seamless white background."
+      },
+      {
+        slot: "back", title: "৩. ব্যাক / বক্স শট (back)",
+        prompt: "Clean studio photograph showing the rear/side profile of the EXACT bottle from my attached photo alongside its luxury packaging box, crisp lighting, pure solid #FFFFFF seamless white background."
+      }
+    ]
   }
 };
 
@@ -441,7 +883,7 @@ async function verifyAdminPin(silentPin) {
       unlockWorkspace();
     } else {
       sessionStorage.removeItem(SESSION_PIN_KEY);
-      if (silentPin === undefined) showToast('❌ ভুল অ্যাডমিন PIN!');
+      if (silentPin === undefined) showToast('❌ ' + (res.error || 'ভুল অ্যাডমিন PIN!'));
     }
   } catch (e) {
     if (silentPin === undefined) showToast('⚠️ সার্ভার সংযোগ চেক করুন');
@@ -459,13 +901,26 @@ function lockAdmin() {
   showToast('🔒 অ্যাডমিন প্যানেল লক করা হয়েছে');
 }
 
+function handleBackToStore(e) {
+  if (IS_EMBED && window.parent && window.parent !== window) {
+    e.preventDefault();
+    window.parent.postMessage({ type: 'dbb-close-admin', refresh: true }, '*');
+    return false;
+  }
+  return true;
+}
 function unlockWorkspace() {
   document.getElementById('pinGate').style.display = 'none';
   document.getElementById('workspace').style.display = 'block';
   document.getElementById('lockBtn').style.display = 'inline-block';
+  if (IS_EMBED) {
+    const b = document.getElementById('backToStoreBtn');
+    if (b) b.textContent = '✕ স্টোরে ফিরুন';
+  }
   initTaxonomySelectors();
   initPromptStudio();
   loadAdminProducts();
+  loadAdminSettings();
   pingBackend();
 }
 
@@ -475,7 +930,11 @@ function showTab(name, btn) {
   (btn || document.getElementById('tabBtn-' + name)).classList.add('active');
   document.getElementById('panel-' + name).classList.add('active');
   if (name === 'orders') loadOrders();
+  if (name === 'controls') loadAdminSettings();
+  if (name === 'profit') loadProfitSummary();
+  if (name === 'reviews') loadAdminReviews();
   if (name === 'manage' && !ADMIN_PRODUCTS.length) loadAdminProducts();
+  if (name === 'upload') renderLookQuickChips();
 }
 
 /* ============================================================
@@ -559,9 +1018,10 @@ function renderManageList() {
         </div>
 
         <div class="m-actions">
-          <button class="btn green sm" style="flex:1;" id="qbtn-${safeSku}" onclick="saveQuickEdit('${p.sku}','${safeSku}')">💾 দ্রুত সেভ</button>
-          <button class="btn secondary sm" style="flex:1;" onclick="openFullEdit('${p.sku}')">✏️ ফুল এডিট</button>
-          <button class="btn danger sm" onclick="deleteProductConfirm('${p.sku}')">🗑️ ডিলিট</button>
+          <button class="btn green sm" style="flex:1;" id="qbtn-${safeSku}" onclick="saveQuickEdit('${p.sku}','${safeSku}')">💾 সেভ</button>
+          <button class="btn secondary sm" style="flex:1;" onclick="openFullEdit('${p.sku}')">✏️ এডিট</button>
+          <button class="btn sm" style="flex:1;" onclick="openPosterStudio('${p.sku}')">📸 পোস্টার</button>
+          <button class="btn danger sm" onclick="deleteProductConfirm('${p.sku}')">🗑️</button>
         </div>
       </div>
     `;
@@ -637,6 +1097,9 @@ function openFullEdit(sku) {
   document.getElementById('pRunway').checked = !!p.runway;
   document.getElementById('pFeatured').checked = !!p.featured;
   document.getElementById('pDesc').value = p.description || '';
+  document.getElementById('pLookItems').value = (p.lookItems || []).join(', ');
+  document.getElementById('pBuyPrice').value = p.buyPrice || '';
+  renderLookQuickChips();
 
   // Clear new base64 uploads, but show existing Drive image previews so user sees what's already saved!
   slotImages = { main: '', back: '', folded: '', runway: '', runway_back: '' };
@@ -744,46 +1207,106 @@ function updateDrivePreview() {
   document.getElementById('drivePathPreview').textContent = `📂 অটো Drive পথ: DBB_Store / ${dept} / ${cat} / ${sub} / ${sku}`;
 }
 
-/* PROMPT STUDIO */
-let currentPromptCat = 'Shirt';
+/* GEMINI PRO PROMPT STUDIO */
+let currentPromptCat = 'Three-Piece';
+let currentPromptMode = 'pro'; // 'pro' (4 separate Ultra-HD shots) or 'grid' (fast 4-in-1)
+
+function setPromptMode(mode) {
+  currentPromptMode = mode;
+  document.getElementById('pmode-pro').className = mode === 'pro' ? 'btn sm' : 'btn secondary sm';
+  document.getElementById('pmode-grid').className = mode === 'grid' ? 'btn sm' : 'btn secondary sm';
+  initPromptStudio();
+}
+
 function initPromptStudio() {
-  document.getElementById('promptCats').innerHTML = Object.keys(ALL_IN_ONE_PROMPTS).map(c =>
+  document.getElementById('promptCats').innerHTML = Object.keys(GEMINI_PRO_PROMPTS).map(c =>
     `<button class="cat-pill ${c === currentPromptCat ? 'active' : ''}" onclick="selectPromptCat('${c}')">${c}</button>`
   ).join('');
-  const item = ALL_IN_ONE_PROMPTS[currentPromptCat];
-  document.getElementById('promptList').innerHTML = `
-    <div class="prompt-box">
-      <div class="prompt-head">
-        <strong style="font-size:14px;color:var(--burgundy);">${item.title}</strong>
-        <span class="file-pill">4-in-1 গ্রিড</span>
+  const item = GEMINI_PRO_PROMPTS[currentPromptCat];
+  const listEl = document.getElementById('promptList');
+
+  if (currentPromptMode === 'grid') {
+    listEl.innerHTML = `
+      <div class="prompt-box">
+        <div class="prompt-head">
+          <strong style="font-size:14px;color:var(--burgundy);">${item.gridTitle}</strong>
+          <span class="file-pill">Gemini Pro 4-in-1</span>
+        </div>
+        <div class="grid-guide">${item.quads.map(q => `<div>${q}</div>`).join('')}</div>
+        <div class="prompt-text" id="proGridPromptTxt" style="white-space:pre-line;">${item.gridPrompt}</div>
+        <button class="btn" style="width:100%;padding:12px;font-size:14px;" onclick="copyPromptEl('proGridPromptTxt')">
+          📋 Gemini Pro 4-in-1 প্রম্পট কপি করুন
+        </button>
       </div>
-      <div class="grid-guide">${item.quads.map(q => `<div>${q}</div>`).join('')}</div>
-      <div class="prompt-text" id="masterPromptTxt" style="white-space:pre-line;">${item.prompt}</div>
-      <button class="btn" style="width:100%;padding:12px;font-size:14px;" onclick="copyMasterPrompt()">
-        📋 All-in-One প্রম্পট কপি করুন
-      </button>
-    </div>
-  `;
+    `;
+  } else {
+    listEl.innerHTML = `
+      <div style="background:#FFF8E7;border:1px solid var(--gold);border-radius:10px;padding:9px 11px;font-size:11.5px;color:#5C3D12;margin-bottom:10px;line-height:1.45;">
+        💡 <strong>সেরা রেজাল্টের টিপস:</strong> Gemini Pro-তে ১টি নতুন চ্যাট খুলে আপনার পণ্যের ছবি অ্যাটাচ করে নিচের <strong>১ → ২ → ৩ → ৪</strong> প্রম্পট পরপর পাঠান। প্রতিটি ছবি পূর্ণ 2K/4K রেজল্যুশনে তৈরি হবে — তারপর <strong>➕ যোগ / এডিট</strong> ট্যাবের আলাদা স্লটে বসিয়ে Publish দিন!
+      </div>
+      ${item.shots.map((sh, i) => `
+        <div class="prompt-box" style="margin-bottom:10px;">
+          <div class="prompt-head">
+            <strong style="font-size:13.5px;color:var(--burgundy);">${sh.title}</strong>
+            <span class="file-pill">স্লট: ${sh.slot}</span>
+          </div>
+          <div class="prompt-text" id="proShotTxt-${i}" style="white-space:pre-line;">${sh.prompt}</div>
+          <button class="btn secondary" style="width:100%;padding:10px;" onclick="copyPromptEl('proShotTxt-${i}', '${sh.slot}')">
+            📋 প্রম্পট কপি করুন (${sh.slot})
+          </button>
+        </div>
+      `).join('')}
+    `;
+  }
 }
+
 function selectPromptCat(c) { currentPromptCat = c; initPromptStudio(); }
-function copyMasterPrompt() {
-  navigator.clipboard.writeText(document.getElementById('masterPromptTxt').textContent)
-    .then(() => showToast('✓ All-in-One প্রম্পট কপি হয়েছে! Gemini-তে পণ্যের ছবিসহ দিন'));
+function copyPromptEl(elId, label) {
+  const txt = document.getElementById(elId).textContent;
+  navigator.clipboard.writeText(txt)
+    .then(() => showToast(`✓ ${label ? label + ' ' : ''}Gemini Pro প্রম্পট কপি হয়েছে!`));
 }
 
 /* IMAGE PROCESSING + SAFARI-SAFE ENCODING + 4-IN-1 SPLITTER */
 function processCanvasRegion(img, sx, sy, sw, sh, cleanBg) {
-  const maxDim = 900;
+  const maxDim = 960;
   let dw = sw, dh = sh;
-  if (dw > maxDim || dh > maxDim) { const r = Math.min(maxDim / dw, maxDim / dh); dw = Math.round(dw * r); dh = Math.round(dh * r); }
+  if (dw > maxDim || dh > maxDim) {
+    const r = Math.min(maxDim / dw, maxDim / dh);
+    dw = Math.round(dw * r); dh = Math.round(dh * r);
+  }
   const canvas = document.createElement('canvas');
   canvas.width = dw; canvas.height = dh;
   const ctx = canvas.getContext('2d');
   ctx.drawImage(img, sx, sy, sw, sh, 0, 0, dw, dh);
+
+  const doTightCrop = document.getElementById('autoTightCrop') ? document.getElementById('autoTightCrop').checked : true;
+
   if (cleanBg) {
     const imData = ctx.getImageData(0, 0, dw, dh);
     const d = imData.data;
-    const isWhite = (idx) => d[idx] > 228 && d[idx+1] > 228 && d[idx+2] > 228;
+
+    // Sample corner studio background color so slightly warm/ivory studio corners clean evenly!
+    const corners = [0, (dw - 1) * 4, ((dh - 1) * dw) * 4, (dh * dw - 1) * 4];
+    let bgR = 250, bgG = 250, bgB = 250, cnt = 0;
+    corners.forEach(ci => {
+      if (d[ci] > 205 && d[ci+1] > 205 && d[ci+2] > 205) {
+        bgR = cnt ? Math.round((bgR * cnt + d[ci]) / (cnt + 1)) : d[ci];
+        bgG = cnt ? Math.round((bgG * cnt + d[ci+1]) / (cnt + 1)) : d[ci+1];
+        bgB = cnt ? Math.round((bgB * cnt + d[ci+2]) / (cnt + 1)) : d[ci+2];
+        cnt++;
+      }
+    });
+
+    const isStudioBg = (idx) => {
+      const r = d[idx], g = d[idx+1], b = d[idx+2];
+      if (d[idx+3] < 25) return true;
+      const dist = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
+      const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
+      // Low saturation light studio pixels or pure light shadows at edges
+      return (dist < 64 && (maxC - minC) < 26 && minC > 192) || (r > 234 && g > 234 && b > 234);
+    };
+
     const vis = new Uint8Array(dw * dh);
     const stack = [];
     for (let x = 0; x < dw; x++) { stack.push(x, (dh - 1) * dw + x); }
@@ -792,19 +1315,67 @@ function processCanvasRegion(img, sx, sy, sw, sh, cleanBg) {
       const pos = stack.pop();
       if (vis[pos]) continue;
       const p4 = pos * 4;
-      if (!isWhite(p4)) continue;
-      vis[pos] = 1; d[p4 + 3] = 0;
+      if (!isStudioBg(p4)) continue;
+      vis[pos] = 1;
+      d[p4 + 3] = 0;
       const x = pos % dw, y = (pos / dw) | 0;
       if (x > 0 && !vis[pos - 1]) stack.push(pos - 1);
       if (x < dw - 1 && !vis[pos + 1]) stack.push(pos + 1);
       if (y > 0 && !vis[pos - dw]) stack.push(pos - dw);
       if (y < dh - 1 && !vis[pos + dw]) stack.push(pos + dw);
     }
+
+    // 1px smooth anti-alias edge feathering to remove harsh white halo/corners
+    for (let y = 1; y < dh - 1; y++) {
+      for (let x = 1; x < dw - 1; x++) {
+        const pos = y * dw + x;
+        if (vis[pos]) continue;
+        const p4 = pos * 4;
+        if (d[p4 + 3] === 0) continue;
+        const touchesBg = vis[pos - 1] || vis[pos + 1] || vis[pos - dw] || vis[pos + dw];
+        if (touchesBg) {
+          const lum = (d[p4] + d[p4+1] + d[p4+2]) / 3;
+          if (lum > 218) d[p4 + 3] = Math.round(d[p4 + 3] * 0.35);
+          else if (lum > 195) d[p4 + 3] = Math.round(d[p4 + 3] * 0.72);
+        }
+      }
+    }
     ctx.putImageData(imData, 0, 0);
   }
-  let out = canvas.toDataURL('image/webp', 0.85);
-  // Safari fallback: if browser returned PNG, keep PNG cleanly (Code.gs v5.2 handles true MIME!)
-  if (!out.startsWith('data:image/webp')) out = canvas.toDataURL('image/png');
+
+  // V6.0 Auto Tight-Crop (Bounding-Box Trim so models & dresses look large and zoomed up front!)
+  let finalCanvas = canvas;
+  if (doTightCrop) {
+    const imData = ctx.getImageData(0, 0, dw, dh);
+    const d = imData.data;
+    let minX = dw, minY = dh, maxX = -1, maxY = -1;
+    for (let y = 0; y < dh; y++) {
+      for (let x = 0; x < dw; x++) {
+        const p4 = (y * dw + x) * 4;
+        const visible = cleanBg
+          ? d[p4 + 3] > 28
+          : (d[p4 + 3] > 28 && !(d[p4] > 244 && d[p4+1] > 244 && d[p4+2] > 244));
+        if (visible) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (maxX > minX + 20 && maxY > minY + 20) {
+      const cw = maxX - minX + 1, ch = maxY - minY + 1;
+      const padX = Math.round(cw * 0.025), padY = Math.round(ch * 0.02);
+      const outC = document.createElement('canvas');
+      outC.width = cw + padX * 2;
+      outC.height = ch + padY * 2;
+      outC.getContext('2d').drawImage(canvas, minX, minY, cw, ch, padX, padY, cw, ch);
+      finalCanvas = outC;
+    }
+  }
+
+  let out = finalCanvas.toDataURL('image/webp', 0.86);
+  if (!out.startsWith('data:image/webp')) out = finalCanvas.toDataURL('image/png');
   return out;
 }
 
@@ -880,12 +1451,14 @@ function collectProductForm() {
     featured: document.getElementById('pFeatured').checked,
     status: document.getElementById('pStatus').value || 'Active',
     description: document.getElementById('pDesc').value.trim(),
+    lookItems: (document.getElementById('pLookItems').value || '').split(',').map(s => s.trim().toUpperCase()).filter(Boolean),
+    buyPrice: Number(document.getElementById('pBuyPrice').value) || 0,
     imagesBase64: { ...slotImages }
   };
 }
 
 function resetProductForm() {
-  ['pName','pPrice','pOldPrice','pDesc','pSubCatCustom'].forEach(id => document.getElementById(id).value = '');
+  ['pName','pPrice','pOldPrice','pDesc','pSubCatCustom','pLookItems','pBuyPrice'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
   document.getElementById('pStock').value = 12;
   document.getElementById('pStatus').value = 'Active';
   slotImages = { main: '', back: '', folded: '', runway: '', runway_back: '' };
@@ -980,34 +1553,712 @@ async function triggerDriveSync() {
   btn.disabled = false; btn.textContent = '🔄 Google Drive স্ক্যান ও লাইভ সাইট আপডেট করুন';
 }
 
+let ADMIN_ORDERS = [];
+
 async function loadOrders() {
   const el = document.getElementById('ordersList');
-  el.innerHTML = '<p style="font-size:13px;color:var(--muted);">⏳ অর্ডার লোড হচ্ছে...</p>';
+  el.innerHTML = '<p style="font-size:13px;color:var(--muted);">⏳ অর্ডার ও কাস্টমার CRM ডেটা লোড হচ্ছে...</p>';
   try {
     const res = await (await fetch(`${CFG.APPS_SCRIPT_URL}?action=getOrders&pin=${encodeURIComponent(ADMIN_PIN)}`)).json();
     if (!res.ok) { el.innerHTML = `<p style="color:var(--red);">${res.error}</p>`; return; }
-    const orders = res.orders || [];
-    el.innerHTML = orders.length ? orders.map(o => `
-      <div class="order-card">
-        <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><strong style="color:var(--burgundy);">${o.orderId}</strong><span style="font-size:11px;color:var(--muted);">${o.date}</span></div>
-        <div style="font-size:13px;font-weight:700;">${o.customerName} • <a href="tel:${o.phone}">${o.phone}</a></div>
-        <div style="font-size:12px;color:var(--muted);margin:3px 0;">${o.address}</div>
-        <div style="font-size:12px;background:#fff;padding:6px 8px;border-radius:8px;margin:6px 0;">${o.summary}${o.couponCode ? ` <strong style="color:var(--green);">[${o.couponCode} -৳${o.discount}]</strong>` : ''}</div>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-          <strong style="color:var(--burgundy);">৳${o.total.toLocaleString()} (${o.paymentMethod})</strong>
+    ADMIN_ORDERS = res.orders || [];
+    renderOrdersList();
+  } catch (e) { el.innerHTML = `<p style="color:var(--red);">${e.message}</p>`; }
+}
+
+function buildCustomerWaUrl(o) {
+  const cleanPhone = String(o.phone || '').replace(/[^0-9]/g, '');
+  let waPhone = cleanPhone;
+  if (waPhone.startsWith('01')) waPhone = '88' + waPhone;
+  else if (waPhone.startsWith('1') && waPhone.length === 10) waPhone = '880' + waPhone;
+
+  const trackUrl = `https://bigbazardhalua-ops.github.io/dhalua-big-bazar/?track=${encodeURIComponent(o.orderId)}`;
+  const statusMsg = {
+    Pending:   `আপনার অর্ডারটি (${o.orderId}) আমরা পেয়েছি। শীঘ্রই কনফার্ম করা হবে।`,
+    Confirmed: `✅ আপনার অর্ডার (${o.orderId}) কনফার্ম হয়েছে! খুব দ্রুত প্যাকিং করে পাঠানো হবে।`,
+    Packed:    `📦 আপনার অর্ডার (${o.orderId}) সুন্দরভাবে প্যাকিং সম্পন্ন হয়েছে এবং কুরিয়ারে দেওয়ার জন্য প্রস্তুত!`,
+    Shipped:   `🚚 আপনার অর্ডার (${o.orderId}) কুরিয়ারে পাঠানো হয়েছে! ডেলিভারিম্যান কল করলে রিসিভ করে দেখে নিন।`,
+    Delivered: `🎉 DHALUA BIG BAZAR থেকে কেনাকাটার জন্য অসংখ্য ধন্যবাদ! পোশাকটি কেমন লাগল জানাতে ভুলবেন না।`,
+    Cancelled: `আপনার অর্ডার (${o.orderId}) বাতিল করা হয়েছে। কোনো প্রয়োজনে আমাদের সাথে যোগাযোগ করুন।`
+  };
+  const msg =
+    `আসসালামু আলাইকুম ${o.customerName},\n` +
+    `*DHALUA BIG BAZAR* থেকে আপডেট:\n\n` +
+    `${statusMsg[o.status] || statusMsg.Confirmed}\n` +
+    `• পণ্য: ${o.summary}\n` +
+    `• সর্বমোট: ৳${Number(o.total || 0).toLocaleString()} (${o.paymentMethod})\n` +
+    `• লাইভ ট্র্যাক লিংক: ${trackUrl}\n\n` +
+    `ধন্যবাদ — Shopping Your Dream ✨`;
+  return `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`;
+}
+
+function renderOrdersList() {
+  const el = document.getElementById('ordersList');
+  const q = (document.getElementById('ordSearch')?.value || '').toLowerCase().trim();
+  const flt = document.getElementById('ordFilter')?.value || 'ALL';
+
+  const list = ADMIN_ORDERS.filter(o => {
+    const crm = o.crm || {};
+    const isRisk = crm.flagged || (crm.cancelled >= 1);
+    const mFlt = flt === 'ALL' || (flt === 'RISK' ? isRisk : o.status === flt);
+    const mQ = !q || o.orderId.toLowerCase().includes(q) || o.customerName.toLowerCase().includes(q) ||
+               o.phone.toLowerCase().includes(q) || (o.summary || '').toLowerCase().includes(q);
+    return mFlt && mQ;
+  });
+
+  if (!list.length) {
+    el.innerHTML = '<p style="text-align:center;color:var(--muted);padding:16px 0;">এই ফিল্টারে কোনো অর্ডার পাওয়া যায়নি।</p>';
+    return;
+  }
+
+  el.innerHTML = list.map((o, idx) => {
+    const crm = o.crm || { totalOrders: 1, delivered: 0, cancelled: 0, totalSpent: o.total, flagged: false };
+    const badges = [];
+    if (crm.flagged) {
+      badges.push(`<span class="crm-badge crm-danger">🚫 ${crm.flagMode === 'block' ? 'ব্লকড নম্বর' : 'ফ্ল্যাগড নম্বর'}${crm.flagReason ? ': ' + crm.flagReason : ''}</span>`);
+    }
+    if (crm.cancelled >= 1) {
+      badges.push(`<span class="crm-badge crm-warn">⚠️ আগে ${crm.cancelled} বার ক্যান্সেল করেছে</span>`);
+    }
+    if (crm.totalOrders >= 2) {
+      badges.push(`<span class="crm-badge crm-vip">⭐ পুরোনো ক্রেতা • ${crm.totalOrders}টি অর্ডার (৳${Number(crm.totalSpent || 0).toLocaleString()})</span>`);
+    } else {
+      badges.push(`<span class="crm-badge crm-new">🆕 নতুন ক্রেতা</span>`);
+    }
+
+    const borderStyle = (crm.flagged || crm.cancelled >= 2) ? 'border-color:#FCA5A5;background:#FFF7F7;' : '';
+    const waUrl = buildCustomerWaUrl(o);
+
+    return `
+      <div class="order-card" style="${borderStyle}">
+        <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
+          <strong style="color:var(--burgundy);">${o.orderId}</strong>
+          <span style="font-size:11px;color:var(--muted);">${o.date}</span>
+        </div>
+        <div style="font-size:13px;font-weight:700;">${o.customerName} • <a href="tel:${o.phone}" style="color:var(--burgundy);">${o.phone}</a></div>
+        <div class="crm-row">${badges.join('')}</div>
+        <div style="font-size:12px;color:var(--muted);margin:3px 0;">📍 ${o.address}</div>
+        <div style="font-size:12px;background:#fff;padding:6px 8px;border-radius:8px;margin:6px 0;">
+          ${o.summary}${o.couponCode ? ` <strong style="color:var(--green);">[${o.couponCode} -৳${o.discount}]</strong>` : ''}
+          ${o.notes ? `<div style="font-size:11px;color:#B91C1C;margin-top:3px;">📝 ${o.notes}</div>` : ''}
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong style="color:var(--burgundy);">৳${Number(o.total || 0).toLocaleString()} (${o.paymentMethod})</strong>
           <select class="field" style="width:auto;margin:0;padding:5px 8px;" onchange="changeOrderStatus('${o.orderId}', this.value)">
             ${['Pending','Confirmed','Packed','Shipped','Delivered','Cancelled'].map(st => `<option value="${st}" ${o.status===st?'selected':''}>${st}</option>`).join('')}
           </select>
         </div>
+        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+          <a class="wa-btn" style="flex:1;justify-content:center;" href="${waUrl}" target="_blank">💬 WhatsApp স্ট্যাটাস পাঠান</a>
+          ${crm.flagged
+            ? `<button class="btn secondary sm" onclick="togglePhoneFlag('${o.phone}', 'clear')">✓ ফ্ল্যাগ তুলুন</button>`
+            : `<button class="btn danger sm" onclick="promptPhoneFlag('${o.phone}')">🚩 ফ্ল্যাগ / ব্লক</button>`
+          }
+        </div>
       </div>
-    `).join('') : '<p>এখনো কোনো অর্ডার আসেনি।</p>';
-  } catch (e) { el.innerHTML = `<p style="color:var(--red);">${e.message}</p>`; }
+    `;
+  }).join('');
 }
 
 async function changeOrderStatus(orderId, status) {
   try {
     const res = await (await fetch(CFG.APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'updateOrderStatus', pin: ADMIN_PIN, orderId, status }) })).json();
-    showToast(res.ok ? `✓ ${orderId} → ${status}` : ('❌ ' + res.error));
+    if (res.ok) {
+      const ord = ADMIN_ORDERS.find(x => x.orderId === orderId);
+      if (ord) ord.status = status;
+      renderOrdersList();
+      showToast(`✓ ${orderId} → ${status} (এখন WhatsApp বাটনে ট্যাপ করে আপডেট পাঠান)`);
+    } else showToast('❌ ' + res.error);
+  } catch (e) { showToast('❌ ' + e.message); }
+}
+
+function promptPhoneFlag(phone) {
+  const choice = prompt(`নম্বর: ${phone}\n\nসতর্কতা ফ্ল্যাগ করতে "1" লিখুন, অথবা অর্ডার সম্পূর্ণ ব্লক করতে "2" লিখুন:`, '1');
+  if (!choice) return;
+  const mode = choice.trim() === '2' ? 'block' : 'flag';
+  const reason = prompt('কারণ লিখুন (যেমন: ফেক অর্ডার / পার্সেল রিসিভ করেনি):', mode === 'block' ? 'ফেক অর্ডার ব্লক' : 'আগে রিটার্ন করেছে') || 'সন্দেহজনক নম্বর';
+  togglePhoneFlag(phone, mode, reason);
+}
+
+async function togglePhoneFlag(phone, mode, reason) {
+  try {
+    const res = await (await fetch(CFG.APPS_SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'toggleFlagPhone', pin: ADMIN_PIN, phone, mode, reason: reason || '' })
+    })).json();
+    if (res.ok) {
+      showToast(mode === 'clear' ? '✓ নম্বরটি ফ্ল্যাগ মুক্ত করা হয়েছে' : (mode === 'block' ? '🚫 নম্বরটি ব্লক করা হয়েছে!' : '🚩 নম্বরটি সতর্কতায় ফ্ল্যাগ করা হয়েছে'));
+      loadOrders();
+    } else showToast('❌ ' + res.error);
+  } catch (e) { showToast('❌ ' + e.message); }
+}
+
+/* ============================================================
+   V6.1 SECRET PROFIT & LOSS DASHBOARD (ADMIN-ONLY)
+   ============================================================ */
+async function loadProfitSummary() {
+  const el = document.getElementById('profitContent');
+  el.innerHTML = '<p style="font-size:13px;color:var(--muted);text-align:center;padding:18px 0;">⏳ লাভ-ক্ষতির হিসাব তৈরি হচ্ছে...</p>';
+  try {
+    const res = await (await fetch(`${CFG.APPS_SCRIPT_URL}?action=getProfitSummary&pin=${encodeURIComponent(ADMIN_PIN)}`)).json();
+    if (!res.ok) { el.innerHTML = `<p style="color:var(--red);">${res.error}</p>`; return; }
+    const td = res.today || {}, mo = res.month || {}, inv = res.inventory || {}, at = res.allTime || {};
+    const top = res.topSelling || [], low = res.lowStock || [], miss = res.missingBuyList || [];
+
+    el.innerHTML = `
+      <div class="profit-grid">
+        <div class="profit-card accent">
+          <div class="profit-lbl">আজকের বিক্রি</div>
+          <div class="profit-val">৳${Number(td.sales || 0).toLocaleString()}</div>
+          <div class="profit-sub">${td.orders || 0}টি অর্ডার • আনু. লাভ ৳${Number(td.profit || 0).toLocaleString()}</div>
+        </div>
+        <div class="profit-card accent">
+          <div class="profit-lbl">চলতি মাস (${mo.label || ''})</div>
+          <div class="profit-val">৳${Number(mo.sales || 0).toLocaleString()}</div>
+          <div class="profit-sub">${mo.orders || 0}টি অর্ডার • নিট লাভ ৳${Number(mo.profit || 0).toLocaleString()}</div>
+        </div>
+        <div class="profit-card">
+          <div class="profit-lbl" style="color:var(--burgundy);">মোট স্টক মূল্য (বিক্রয়)</div>
+          <div class="profit-val" style="color:var(--burgundy);">৳${Number(inv.retailValue || 0).toLocaleString()}</div>
+          <div class="profit-sub" style="color:var(--muted);">${inv.totalUnits || 0} পিস • কেনা মূল্য ৳${Number(inv.costValue || 0).toLocaleString()}</div>
+        </div>
+        <div class="profit-card">
+          <div class="profit-lbl" style="color:var(--green);">মোট সফল বিক্রি (সবসময়)</div>
+          <div class="profit-val" style="color:var(--green);">৳${Number(at.sales || 0).toLocaleString()}</div>
+          <div class="profit-sub" style="color:var(--muted);">${at.orders || 0} অর্ডার • পেন্ডিং ${at.pending || 0} • বাতিল ${at.cancelled || 0}</div>
+        </div>
+      </div>
+
+      ${top.length ? `
+        <div class="ctrl-group">
+          <div class="ctrl-group-title"><span>🏆 সবচেয়ে বেশি বিক্রি হওয়া পণ্য</span></div>
+          ${top.map((t, i) => `
+            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed rgba(74,18,33,0.1);font-size:12.5px;">
+              <span><strong>${i + 1}. ${t.name}</strong> <small style="color:var(--muted);">(${t.sku})</small></span>
+              <strong style="color:var(--burgundy);">${t.qty} পিস</strong>
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
+
+      ${low.length ? `
+        <div class="ctrl-group" style="border-color:#FCA5A5;background:#FFF7F7;">
+          <div class="ctrl-group-title" style="color:#B91C1C;"><span>⚠️ লো-স্টক অ্যালার্ট (৫ পিস বা কম)</span></div>
+          ${low.map(l => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:12px;border-bottom:1px dashed rgba(185,28,28,0.12);">
+              <span><strong>${l.sku}</strong> — ${l.name}</span>
+              <span style="color:#B91C1C;font-weight:700;">বাকি ${l.stock} পিস</span>
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
+
+      ${miss.length ? `
+        <div class="ctrl-group">
+          <div class="ctrl-group-title"><span>🔒 কেনা দাম (BuyPrice) সেট করুন (সঠিক লাভ হিসাবের জন্য)</span></div>
+          ${miss.map(m => {
+            const safe = m.sku.replace(/[^A-Za-z0-9_-]/g, '');
+            return `
+              <div style="display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px dashed rgba(74,18,33,0.1);font-size:12px;">
+                <div style="flex:1;min-width:0;"><strong>${m.sku}</strong> — ${m.name} <small style="color:var(--muted);">(বিক্রয় ৳${m.price})</small></div>
+                <input type="number" id="bp-${safe}" class="m-mini-in" style="width:82px;" placeholder="কেনা ৳" />
+                <button class="btn green sm" onclick="saveInlineBuyPrice('${m.sku}','${safe}')">সেভ</button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      ` : ''}
+    `;
+  } catch (e) { el.innerHTML = `<p style="color:var(--red);">${e.message}</p>`; }
+}
+
+async function saveInlineBuyPrice(sku, safe) {
+  const val = Number(document.getElementById('bp-' + safe)?.value) || 0;
+  if (!val) return showToast('সঠিক কেনা দাম লিখুন');
+  try {
+    const res = await (await fetch(CFG.APPS_SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'quickUpdateProduct', pin: ADMIN_PIN, sku, buyPrice: val })
+    })).json();
+    if (res.ok) { showToast(`✓ ${sku} কেনা দাম ৳${val} সেভ হয়েছে`); loadProfitSummary(); }
+    else showToast('❌ ' + res.error);
+  } catch (e) { showToast('❌ ' + e.message); }
+}
+
+/* ============================================================
+   V6.1 REVIEW MODERATION (APPROVE / REJECT / DELETE)
+   ============================================================ */
+async function loadAdminReviews() {
+  const el = document.getElementById('reviewsAdminList');
+  el.innerHTML = '<p style="font-size:13px;color:var(--muted);text-align:center;padding:18px 0;">⏳ রিভিউ লোড হচ্ছে...</p>';
+  try {
+    const res = await (await fetch(`${CFG.APPS_SCRIPT_URL}?action=getAdminReviews&pin=${encodeURIComponent(ADMIN_PIN)}`)).json();
+    if (!res.ok) { el.innerHTML = `<p style="color:var(--red);">${res.error}</p>`; return; }
+    const list = res.reviews || [];
+    if (!list.length) {
+      el.innerHTML = '<p style="text-align:center;color:var(--muted);padding:18px 0;">এখনো কোনো কাস্টমার রিভিউ জমা পড়েনি।</p>';
+      return;
+    }
+    el.innerHTML = list.map(r => {
+      const stClass = r.status === 'Approved' ? 'st-Active' : (r.status === 'Pending' ? 'st-Draft' : 'st-Out');
+      const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
+      return `
+        <div class="rev-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <strong style="color:var(--burgundy);font-size:12.5px;">${r.sku} • ${r.customerName}</strong>
+            <span class="st-pill ${stClass}">${r.status}</span>
+          </div>
+          <div style="display:flex;gap:10px;align-items:flex-start;">
+            ${r.photoUrl ? `<a href="${r.photoUrl}" target="_blank"><img class="rev-thumb" src="${r.photoUrl}" alt="Review Photo" /></a>` : ''}
+            <div style="flex:1;min-width:0;">
+              <div style="color:#D97706;font-size:13px;letter-spacing:1px;">${stars}</div>
+              <div style="font-size:12.5px;color:var(--ink);margin:3px 0;">${r.comment}</div>
+              <div style="font-size:10.5px;color:var(--muted);">${r.date}${r.phone ? ' • 📞 ' + r.phone : ''}</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:8px;">
+            ${r.status !== 'Approved' ? `<button class="btn green sm" style="flex:1;" onclick="moderateReview('${r.reviewId}','Approved')">✅ অ্যাপ্রুভ করুন</button>` : ''}
+            ${r.status !== 'Rejected' ? `<button class="btn secondary sm" style="flex:1;" onclick="moderateReview('${r.reviewId}','Rejected')">✕ লুকিয়ে রাখুন</button>` : ''}
+            <button class="btn danger sm" onclick="removeReview('${r.reviewId}')">🗑️</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  } catch (e) { el.innerHTML = `<p style="color:var(--red);">${e.message}</p>`; }
+}
+
+async function moderateReview(reviewId, status) {
+  try {
+    const res = await (await fetch(CFG.APPS_SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'updateReviewStatus', pin: ADMIN_PIN, reviewId, status })
+    })).json();
+    if (res.ok) { showToast(`✓ রিভিউ ${status} হয়েছে`); loadAdminReviews(); }
+  } catch (e) { showToast('❌ ' + e.message); }
+}
+
+async function removeReview(reviewId) {
+  if (!confirm('এই রিভিউটি স্থায়ীভাবে ডিলিট করবেন?')) return;
+  try {
+    const res = await (await fetch(CFG.APPS_SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'deleteReview', pin: ADMIN_PIN, reviewId })
+    })).json();
+    if (res.ok) { showToast('🗑️ রিভিউ ডিলিট হয়েছে'); loadAdminReviews(); }
+  } catch (e) { showToast('❌ ' + e.message); }
+}
+
+/* ============================================================
+   V6.1 1-CLICK FB / WHATSAPP LUXURY POSTER GENERATOR (CORS-SAFE)
+   ============================================================ */
+let curPosterProduct = null;
+let curPosterImgObj = null;
+
+function openPosterStudio(sku) {
+  const p = ADMIN_PRODUCTS.find(x => x.sku === sku);
+  if (!p) return;
+  curPosterProduct = p;
+  curPosterImgObj = null;
+  document.getElementById('posterModal').classList.add('open');
+  // Auto-select best available slot
+  const slotSel = document.getElementById('posterSlot');
+  if (p.images && p.images.runway) slotSel.value = 'runway';
+  else if (p.images && p.images.main) slotSel.value = 'main';
+  else slotSel.value = 'folded';
+  const disc = p.oldPrice > p.price ? Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100) : 0;
+  document.getElementById('posterTag').value = disc > 0 ? `SPECIAL OFFER • -${disc}% OFF` : 'LUXURY NEW ARRIVAL';
+  loadPosterImageAndRender();
+}
+
+function closePosterStudio() {
+  document.getElementById('posterModal').classList.remove('open');
+}
+
+async function loadPosterImageAndRender() {
+  if (!curPosterProduct) return;
+  const msg = document.getElementById('posterLoadingMsg');
+  const cv = document.getElementById('posterCanvas');
+  msg.style.display = 'block';
+  msg.textContent = '⏳ Drive থেকে HD ছবি লোড করে পোস্টার সাজানো হচ্ছে...';
+  cv.style.display = 'none';
+  curPosterImgObj = null;
+
+  const slot = document.getElementById('posterSlot').value || 'main';
+  try {
+    const res = await (await fetch(`${CFG.APPS_SCRIPT_URL}?action=getProductImageData&pin=${encodeURIComponent(ADMIN_PIN)}&sku=${encodeURIComponent(curPosterProduct.sku)}&slot=${encodeURIComponent(slot)}`)).json();
+    if (res.ok && res.dataUrl) {
+      await new Promise(resolve => {
+        const im = new Image();
+        im.onload = () => { curPosterImgObj = im; resolve(); };
+        im.onerror = () => resolve();
+        im.src = res.dataUrl;
+      });
+    }
+  } catch (e) { console.warn('Poster image fetch fallback:', e); }
+
+  // Fallback to local bag image if product has no Drive photo yet
+  if (!curPosterImgObj) {
+    await new Promise(resolve => {
+      const im = new Image();
+      im.onload = () => { curPosterImgObj = im; resolve(); };
+      im.onerror = () => resolve();
+      im.src = 'bag.webp';
+    });
+  }
+  msg.style.display = 'none';
+  cv.style.display = 'inline-block';
+  renderPosterCanvas();
+}
+
+function drawRoundedRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function renderPosterCanvas() {
+  if (!curPosterProduct) return;
+  const p = curPosterProduct;
+  const isStory = document.getElementById('posterFormat').value === 'story';
+  const tagTxt = (document.getElementById('posterTag').value || 'NEW ARRIVAL').trim().toUpperCase();
+
+  const W = 1080, H = isStory ? 1920 : 1350;
+  const cv = document.getElementById('posterCanvas');
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+
+  // 1. Luxury Pearl Ivory Background
+  const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+  bgGrad.addColorStop(0, '#FAF7F0');
+  bgGrad.addColorStop(1, '#EFE7D8');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // 2. Deep Royal Burgundy Header & Footer Bars + Champagne Gold Double Frame
+  const topH = isStory ? 210 : 165;
+  const botH = isStory ? 440 : 345;
+  ctx.fillStyle = '#4A1221';
+  ctx.fillRect(0, 0, W, topH);
+  ctx.fillRect(0, H - botH, W, botH);
+
+  ctx.strokeStyle = '#C8A24A';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(26, 26, W - 52, H - 52);
+
+  // Header Typography
+  ctx.fillStyle = '#F5F1E8';
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 52px Georgia, serif';
+  ctx.fillText('DHALUA BIG BAZAR', W / 2, isStory ? 105 : 84);
+  ctx.fillStyle = '#E5C983';
+  ctx.font = 'italic 26px Georgia, serif';
+  ctx.fillText('Shopping Your Dream', W / 2, isStory ? 150 : 124);
+
+  // Promo Ribbon Pill
+  if (tagTxt) {
+    ctx.fillStyle = '#C8A24A';
+    drawRoundedRect(ctx, W / 2 - 235, topH - 24, 470, 48, 24);
+    ctx.fill();
+    ctx.fillStyle = '#2B0912';
+    ctx.font = 'bold 22px sans-serif';
+    ctx.fillText(tagTxt.slice(0, 32), W / 2, topH + 8);
+  }
+
+  // 3. Sunlit Archway Spotlight behind Product Photo
+  const stageTop = topH + 46;
+  const stageBot = H - botH - 26;
+  const stageH = stageBot - stageTop;
+  const archW = 760;
+  ctx.save();
+  ctx.fillStyle = '#FFFDF9';
+  ctx.beginPath();
+  ctx.arc(W / 2, stageTop + archW / 2.2, archW / 2.2, Math.PI, 0);
+  ctx.lineTo(W / 2 + archW / 2.2, stageBot);
+  ctx.lineTo(W / 2 - archW / 2.2, stageBot);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(200,162,74,0.35)';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.restore();
+
+  // 4. Draw Crisp Product Image Centered Inside Stage
+  if (curPosterImgObj) {
+    const padX = 110, padY = 24;
+    const availW = W - padX * 2, availH = stageH - padY * 2;
+    const scale = Math.min(availW / curPosterImgObj.width, availH / curPosterImgObj.height);
+    const dw = curPosterImgObj.width * scale;
+    const dh = curPosterImgObj.height * scale;
+    ctx.save();
+    ctx.shadowColor = 'rgba(40, 20, 15, 0.22)';
+    ctx.shadowBlur = 30;
+    ctx.shadowOffsetY = 14;
+    ctx.drawImage(curPosterImgObj, (W - dw) / 2, stageTop + (stageH - dh) / 2, dw, dh);
+    ctx.restore();
+  }
+
+  // Discount Seal Badge (if discounted)
+  const disc = p.oldPrice > p.price ? Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100) : 0;
+  if (disc > 0) {
+    ctx.save();
+    ctx.fillStyle = '#4A1221';
+    ctx.beginPath();
+    ctx.arc(W - 145, stageTop + 88, 72, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#C8A24A';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.fillStyle = '#F3E9D2';
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 40px sans-serif';
+    ctx.fillText(`-${disc}%`, W - 145, stageTop + 96);
+    ctx.font = 'bold 18px sans-serif';
+    ctx.fillText('OFF', W - 145, stageTop + 122);
+    ctx.restore();
+  }
+
+  // 5. Burgundy Footer Product Info + Price + Contact
+  const fy = H - botH;
+  ctx.fillStyle = '#F5F1E8';
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 44px "Hind Siliguri", sans-serif';
+  const titleShow = (p.name || p.sku).slice(0, 34);
+  ctx.fillText(titleShow, W / 2, fy + 76);
+
+  // Price Pill
+  ctx.fillStyle = '#F3E9D2';
+  drawRoundedRect(ctx, W / 2 - 230, fy + 102, 460, 76, 18);
+  ctx.fill();
+  ctx.fillStyle = '#4A1221';
+  ctx.font = 'bold 50px sans-serif';
+  const priceLine = p.oldPrice > p.price ? `৳${p.price.toLocaleString()}   (৳${p.oldPrice.toLocaleString()})` : `৳${p.price.toLocaleString()}`;
+  ctx.fillText(priceLine, W / 2, fy + 156);
+
+  // Sizes & SKU
+  ctx.fillStyle = '#E5C983';
+  ctx.font = '600 24px sans-serif';
+  const szTxt = (p.sizes || []).join(' • ');
+  ctx.fillText(`SKU: ${p.sku}   |   Sizes: ${szTxt}`, W / 2, fy + 220);
+
+  if (p.fabric) {
+    ctx.fillStyle = '#F5F1E8';
+    ctx.font = '22px sans-serif';
+    ctx.fillText(`Fabric: ${p.fabric}`, W / 2, fy + 256);
+  }
+
+  // Contact & Address
+  ctx.fillStyle = 'rgba(245,241,232,0.88)';
+  ctx.font = 'bold 24px sans-serif';
+  ctx.fillText('WhatsApp / Call: 01713-607313  |  01842-143088', W / 2, H - 76);
+  ctx.font = '20px sans-serif';
+  ctx.fillStyle = '#E5C983';
+  ctx.fillText('Sulaiman Bhuiyan Shopping Complex, Dhalua Bi-pass, Nanglkot, Cumilla', W / 2, H - 42);
+}
+
+function downloadPosterPng() {
+  const cv = document.getElementById('posterCanvas');
+  if (!cv || !curPosterProduct) return;
+  const link = document.createElement('a');
+  link.download = `DHALUA-${curPosterProduct.sku}-${document.getElementById('posterFormat').value}.png`;
+  link.href = cv.toDataURL('image/png');
+  link.click();
+  showToast('✅ HD পোস্টার ডাউনলোড হয়েছে — এখন FB/WhatsApp-এ পোস্ট করুন!');
+}
+
+/* ============================================================
+   V6.0 MASTER ON/OFF CONTROLS, COUPONS, LOOK CHIPS & BACKUP
+   ============================================================ */
+function renderLookQuickChips() {
+  const wrap = document.getElementById('lookQuickChips');
+  if (!wrap) return;
+  const curSku = (document.getElementById('pSku').value || '').trim().toUpperCase();
+  const others = ADMIN_PRODUCTS.filter(p => p.sku !== curSku && p.status === 'Active').slice(0, 10);
+  if (!others.length) { wrap.innerHTML = ''; return; }
+  wrap.innerHTML = `<div style="font-size:10.5px;color:var(--muted);margin-bottom:3px;">ট্যাপ করে ম্যাচিং লুক SKU যোগ করুন:</div>` +
+    others.map(p => `<span class="look-chip-pick" onclick="appendLookSku('${p.sku}')">+ ${p.sku} (${p.category})</span>`).join('');
+}
+
+function appendLookSku(sku) {
+  const inp = document.getElementById('pLookItems');
+  const cur = (inp.value || '').split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
+  if (!cur.includes(sku)) cur.push(sku);
+  inp.value = cur.join(', ');
+}
+
+async function loadAdminSettings() {
+  try {
+    const res = await (await fetch(`${CFG.APPS_SCRIPT_URL}?action=getAdminSettings&pin=${encodeURIComponent(ADMIN_PIN)}`)).json();
+    if (!res.ok) return;
+    const c = res.controls || {};
+    const st = res.store || {};
+    const setChk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = !!val; };
+    const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val !== undefined && val !== null ? val : ''; };
+
+    setChk('ctl_enableFlashSale', c.enableFlashSale);
+    setVal('ctl_flashSaleTitle', c.flashSaleTitle || '');
+    setVal('ctl_flashSaleSub', c.flashSaleSub || '');
+    setVal('ctl_flashSaleEnd', c.flashSaleEnd || '');
+    setChk('ctl_enableCoupons', c.enableCoupons);
+    setChk('ctl_enableComboOffer', c.enableComboOffer);
+    setVal('ctl_comboMinQty', c.comboMinQty || 2);
+    setVal('ctl_comboDiscount', c.comboDiscount || 200);
+    setVal('ctl_deliveryInside', st.deliveryInside || 60);
+    setVal('ctl_deliveryOutside', st.deliveryOutside || 120);
+    setVal('ctl_freeDeliveryMin', st.freeDeliveryMin || 3000);
+    setChk('ctl_enableLangToggle', c.enableLangToggle);
+    setVal('ctl_defaultLang', c.defaultLang || 'bn');
+    setChk('ctl_enableFullLook', c.enableFullLook);
+    setChk('ctl_enableWebOrder', c.enableWebOrder);
+    setChk('ctl_enableWaOrder', c.enableWaOrder);
+    setChk('ctl_enableSizeCalc', c.enableSizeCalc);
+    setChk('ctl_enableReviews', c.enableReviews);
+    setChk('ctl_enableRecentReminder', c.enableRecentReminder);
+    setChk('ctl_enableTryon2D', c.enableTryon2D);
+    setChk('ctl_enableTryonAI', c.enableTryonAI);
+
+    setChk('ctl_weeklyBackup', res.weeklyBackupEnabled);
+    const bst = document.getElementById('backupStatusTxt');
+    if (bst) bst.textContent = res.weeklyBackupEnabled ? '✅ চালু আছে (শেষ ৪ কপি সংরক্ষিত)' : '⏸️ বর্তমানে বন্ধ আছে';
+
+    ADMIN_COUPONS = res.coupons || [];
+    renderAdminCoupons();
+  } catch (e) { console.warn('loadAdminSettings:', e); }
+}
+
+async function saveMasterControls() {
+  const btn = document.getElementById('saveControlsBtn');
+  btn.disabled = true; btn.textContent = '⏳ Google Sheet-এ সেভ হচ্ছে...';
+  const chk = (id) => document.getElementById(id)?.checked ? 'TRUE' : 'FALSE';
+  const val = (id) => document.getElementById(id)?.value || '';
+  const settings = {
+    ENABLE_FLASH_SALE: chk('ctl_enableFlashSale'),
+    FLASH_SALE_TITLE: val('ctl_flashSaleTitle'),
+    FLASH_SALE_SUB: val('ctl_flashSaleSub'),
+    FLASH_SALE_END: val('ctl_flashSaleEnd'),
+    ENABLE_COUPONS: chk('ctl_enableCoupons'),
+    ENABLE_COMBO_OFFER: chk('ctl_enableComboOffer'),
+    COMBO_MIN_QTY: Number(val('ctl_comboMinQty')) || 2,
+    COMBO_DISCOUNT: Number(val('ctl_comboDiscount')) || 200,
+    DELIVERY_INSIDE_CUMILLA: Number(val('ctl_deliveryInside')) || 60,
+    DELIVERY_OUTSIDE_CUMILLA: Number(val('ctl_deliveryOutside')) || 120,
+    FREE_DELIVERY_MIN: Number(val('ctl_freeDeliveryMin')) || 3000,
+    ENABLE_LANG_TOGGLE: chk('ctl_enableLangToggle'),
+    DEFAULT_LANG: val('ctl_defaultLang') || 'bn',
+    ENABLE_FULL_LOOK: chk('ctl_enableFullLook'),
+    ENABLE_WEB_ORDER: chk('ctl_enableWebOrder'),
+    ENABLE_WA_ORDER: chk('ctl_enableWaOrder'),
+    ENABLE_SIZE_CALC: chk('ctl_enableSizeCalc'),
+    ENABLE_REVIEWS: chk('ctl_enableReviews'),
+    ENABLE_RECENT_REMINDER: chk('ctl_enableRecentReminder'),
+    ENABLE_TRYON_2D: chk('ctl_enableTryon2D'),
+    ENABLE_TRYON_AI: chk('ctl_enableTryonAI')
+  };
+  try {
+    const res = await (await fetch(CFG.APPS_SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'saveStoreSettings', pin: ADMIN_PIN, settings })
+    })).json();
+    if (res.ok) {
+      showToast('✅ সব মাস্টার কন্ট্রোল ও অফার লাইভ আপডেট হয়েছে!');
+      if (IS_EMBED && window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'dbb-refresh-catalog' }, '*');
+      }
+    } else showToast('❌ ' + res.error);
+  } catch (e) { showToast('❌ ' + e.message); }
+  btn.disabled = false; btn.textContent = '💾 সব কন্ট্রোল ও অফার সেভ করুন (লাইভ আপডেট)';
+}
+
+function renderAdminCoupons() {
+  const el = document.getElementById('adminCouponList');
+  if (!el) return;
+  if (!ADMIN_COUPONS.length) {
+    el.innerHTML = '<p style="font-size:12px;color:var(--muted);text-align:center;">কোনো কুপন নেই।</p>';
+    return;
+  }
+  el.innerHTML = ADMIN_COUPONS.map((c, idx) => `
+    <div class="cp-row">
+      <div style="flex:1;min-width:0;">
+        <div><strong style="color:var(--burgundy);font-family:monospace;">${c.code}</strong> — ${c.type === 'PERCENT' ? c.value + '%' : '৳' + c.value} ছাড় (মিনিমাম ৳${c.minOrder})</div>
+        <div style="font-size:11px;color:var(--muted);">${c.description || ''}</div>
+      </div>
+      <label class="sw-toggle" title="চালু/বন্ধ"><input type="checkbox" ${c.active ? 'checked' : ''} onchange="toggleCouponActive(${idx}, this.checked)" /><span class="sw-slider"></span></label>
+      <button class="btn danger sm" style="padding:5px 8px;" onclick="deleteAdminCoupon('${c.code}')">🗑️</button>
+    </div>
+  `).join('');
+}
+
+async function createOrUpdateCoupon() {
+  const code = (document.getElementById('ncCode').value || '').trim().toUpperCase();
+  const type = document.getElementById('ncType').value;
+  const value = Number(document.getElementById('ncVal').value) || 0;
+  const minOrder = Number(document.getElementById('ncMin').value) || 0;
+  const description = (document.getElementById('ncDesc').value || '').trim();
+  if (!code || !value) return showToast('কুপন কোড ও ছাড়ের পরিমাণ দিন');
+  try {
+    const res = await (await fetch(CFG.APPS_SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'saveCoupon', pin: ADMIN_PIN, coupon: { code, type, value, minOrder, active: true, description } })
+    })).json();
+    if (res.ok) {
+      ['ncCode','ncVal','ncMin','ncDesc'].forEach(id => document.getElementById(id).value = '');
+      showToast(`✅ কুপন ${code} সেভ হয়েছে!`);
+      loadAdminSettings();
+    } else showToast('❌ ' + res.error);
+  } catch (e) { showToast('❌ ' + e.message); }
+}
+
+async function toggleCouponActive(idx, active) {
+  const c = ADMIN_COUPONS[idx]; if (!c) return;
+  c.active = active;
+  try {
+    await fetch(CFG.APPS_SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'saveCoupon', pin: ADMIN_PIN, coupon: c })
+    });
+    showToast(`${c.code} ${active ? 'চালু' : 'বন্ধ'} করা হয়েছে`);
+  } catch (e) { showToast('❌ ' + e.message); }
+}
+
+async function deleteAdminCoupon(code) {
+  if (!confirm(`কুপন "${code}" ডিলিট করবেন?`)) return;
+  try {
+    const res = await (await fetch(CFG.APPS_SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'deleteCoupon', pin: ADMIN_PIN, code })
+    })).json();
+    if (res.ok) { showToast(`🗑️ ${code} ডিলিট হয়েছে`); loadAdminSettings(); }
+  } catch (e) { showToast('❌ ' + e.message); }
+}
+
+async function runBackupNow() {
+  const btn = document.getElementById('backupNowBtn');
+  btn.disabled = true; btn.textContent = '⏳ ব্যাকআপ তৈরি হচ্ছে...';
+  try {
+    const res = await (await fetch(CFG.APPS_SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'backupNow', pin: ADMIN_PIN })
+    })).json();
+    if (res.ok) showToast(`💾 ব্যাকআপ সফল: ${res.backupName} (${res.totalKept}/4 কপি)`);
+    else showToast('❌ ' + res.error);
+  } catch (e) { showToast('❌ ' + e.message); }
+  btn.disabled = false; btn.textContent = '💾 এখনই Google Sheet ব্যাকআপ নিন';
+}
+
+async function toggleWeeklyBackup(enable) {
+  try {
+    const res = await (await fetch(CFG.APPS_SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'toggleWeeklyBackup', pin: ADMIN_PIN, enable })
+    })).json();
+    if (res.ok) {
+      const bst = document.getElementById('backupStatusTxt');
+      if (bst) bst.textContent = enable ? '✅ চালু আছে (শেষ ৪ কপি সংরক্ষিত)' : '⏸️ বর্তমানে বন্ধ আছে';
+      showToast(enable ? '⏰ সাপ্তাহিক অটো-ব্যাকআপ চালু হয়েছে!' : '🛑 সাপ্তাহিক ব্যাকআপ বন্ধ করা হয়েছে');
+    }
   } catch (e) { showToast('❌ ' + e.message); }
 }
 
