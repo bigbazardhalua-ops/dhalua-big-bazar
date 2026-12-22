@@ -949,6 +949,28 @@ window.DBB_CONFIG = {
     }
     .memo-png-btn:active { transform: scale(0.985); }
 
+  
+    /* V6.2 Cart Voice Toggle, Runway Category Bar & Detail Runway CTA */
+    .voice-pill {
+      padding: 4px 7px; border-radius: 999px; border: 1px solid rgba(106,18,40,0.22);
+      background: #FAF7F0; color: var(--burgundy); font-size: 12px; line-height: 1;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .voice-pill.muted { opacity: 0.52; background: #EFEAE2; }
+    .runway-cat-bar {
+      display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+      padding: 8px 14px 2px; background: var(--bg);
+    }
+    .runway-cat-bar::-webkit-scrollbar { display: none; }
+    .runway-cat-bar .cat-pill { flex-shrink: 0; padding: 5px 12px; font-size: 11.5px; }
+    .detail-runway-cta {
+      width: 100%; margin-top: 8px; padding: 9px 12px; border-radius: 11px;
+      border: 1px solid rgba(200,162,74,0.55); background: #FAF7F0; color: var(--burgundy);
+      font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .detail-runway-cta:active { transform: scale(0.985); }
+
   </style>
 </head>
 <body>
@@ -982,6 +1004,7 @@ window.DBB_CONFIG = {
     </nav>
     <div class="top-right">
       <button class="lang-pill" id="langToggleBtn" onclick="toggleSiteLang()" title="Switch Language">EN</button>
+      <button class="voice-pill" id="voiceToggleBtn" onclick="toggleCartVoice()" title="কার্ট ভয়েস চালু/বন্ধ">🔊</button>
       <button class="icon-btn" onclick="openTrackModal()" title="অর্ডার ট্র্যাক করুন">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
       </button>
@@ -1103,6 +1126,7 @@ window.DBB_CONFIG = {
       <button class="stage-micro-btn tr" id="autoPlayBtn" onclick="toggleRunwayAutoPlay()" title="অটো ফ্যাশন শো">▸</button>
       <button class="stage-micro-btn br" onclick="toggleCenterModelTurn()" title="মডেল ঘোরান (Front ↔ Back)">↻</button>
     </div>
+    <div class="runway-cat-bar" id="runwayCatStrip"></div>
     <div class="runway-nav-row">
       <button class="thin-arrow" onclick="moveRunway(-1)">←</button>
       <div class="look-caption" id="runwayCounter">LOOK 01 / 04</div>
@@ -1149,7 +1173,7 @@ window.DBB_CONFIG = {
       <button class="circle-ghost" onclick="closeOverlay('detailOverlay')">←</button>
       <div style="display:flex;align-items:center;gap:6px;">
         <button class="circle-ghost" id="detailWishBtn" onclick="toggleCurrentWishlist()" title="সেভ করুন">♡</button>
-        <button class="circle-ghost" onclick="shareCurrentProduct()" title="লিংক শেয়ার করুন">🔗</button>
+        <button class="circle-ghost" onclick="shareCurrentProduct()" title="ক্যানভাস ফটো ও তথ্য WhatsApp শেয়ার করুন">🔗</button>
         <button class="icon-btn" onclick="closeOverlay('detailOverlay'); openBagSheet();">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>
           <span class="dot-badge" id="modalBagBadge">0</span>
@@ -1200,6 +1224,9 @@ window.DBB_CONFIG = {
       <button class="burgundy-cta" id="detailPackBtn" onclick="triggerOrigamiPack()">🛍️ ব্যাগে রাখুন</button>
       <button class="wa-cta" id="detailWaBtn" onclick="instantOrderInWhatsApp()">💬 Order in WhatsApp</button>
     </div>
+    <button class="detail-runway-cta" id="detailRunwayJumpBtn" style="display:none;" onclick="openCurrentDetailInRunway()">
+      ✨ এই ক্যাটাগরির ৩ডি রানওয়ে দেখুন →
+    </button>
 
     <!-- V6.1 VERIFIED CUSTOMER REVIEWS & PHOTO GALLERY (Master ON/OFF) -->
     <div class="reviews-block" id="detailReviewsBlock" style="display:none;">
@@ -1376,8 +1403,9 @@ let STORE_CONTROLS = {
   enableLangToggle: true,
   defaultLang: 'bn',
   enableFullLook: true,
-  enableWebOrder: true,
+  enableWebOrder: false,
   enableWaOrder: true,
+  enableCartVoice: true,
   enableSizeCalc: true,
   enableReviews: true,
   enableRecentReminder: true
@@ -1436,7 +1464,19 @@ function t(key) { return (I18N[SITE_LANG] && I18N[SITE_LANG][key]) || I18N.bn[ke
 let PRODUCTS = [];
 let COUPONS = [];
 let REVIEWS = [];
+let ALL_RUNWAY = [];
 let RUNWAY = [];
+let runwayCat = 'All';
+let voiceEnabled = localStorage.getItem('dbb_voice_enabled_v62') !== '0';
+
+function escapeHtml(str) {
+  return String(str === undefined || str === null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 let lastReceiptData = null;
 let revPickedStars = 5;
 let revPhotoBase64 = '';
@@ -1623,7 +1663,7 @@ async function initStore() {
   }
 
   // 1. Instant 0ms load from browser cache, or show luxury shimmer skeleton on first visit
-  const cachedRaw = localStorage.getItem('dbb_drive_catalog_v613');
+  const cachedRaw = localStorage.getItem('dbb_drive_catalog_v621');
   if (cachedRaw) {
     try {
       const cJson = JSON.parse(cachedRaw);
@@ -1640,7 +1680,7 @@ async function initStore() {
     const wrap = await res.json();
     catalogLoaded = true;
     if (wrap && wrap.ok && wrap.data) {
-      localStorage.setItem('dbb_drive_catalog_v613', JSON.stringify(wrap.data));
+      localStorage.setItem('dbb_drive_catalog_v621', JSON.stringify(wrap.data));
       applyCatalogData(wrap.data);
     } else {
       renderShopGrid();
@@ -1696,18 +1736,20 @@ function applyCatalogData(json) {
   }
 
   // Zero bag placeholders in Runway: ONLY products with real photos appear as models!
-  RUNWAY = PRODUCTS.filter(p => (p.runway || (p.images && p.images.runway)) && hasRealPhoto(p));
-  if (!RUNWAY.length) RUNWAY = PRODUCTS.filter(hasRealPhoto);
-  if (runwayIdx >= RUNWAY.length) runwayIdx = 0;
+  ALL_RUNWAY = PRODUCTS.filter(p => (p.runway || (p.images && p.images.runway)) && hasRealPhoto(p));
+  if (!ALL_RUNWAY.length) ALL_RUNWAY = PRODUCTS.filter(hasRealPhoto);
 
+  syncRunwayPool(runwayCat);
   buildHeroRunway();
   layoutHeroRunway(false);
 
   applyLanguageUI();
+  syncVoiceBtnUI();
   renderFlashSaleBanner();
   syncBadges();
   renderShopCats();
   renderShopGrid();
+  renderRunwayCats();
   buildRunwayFigures();
   layoutRunway(false);
   renderRailScreen();
@@ -1777,7 +1819,8 @@ function renderShopSkeletons() {
   `).join('');
 }
 
-function switchTab(tab) {
+function switchTab(tab, opts) {
+  const prevShopActive = document.getElementById('screenShop')?.classList.contains('active');
   ['Shop', 'Runway', 'Rail'].forEach(name => {
     const lower = name.toLowerCase();
     document.getElementById('nav' + name).classList.toggle('active', lower === tab);
@@ -1785,9 +1828,22 @@ function switchTab(tab) {
   });
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (tab === 'rail') railPendulumImpulse(18);
-  if (tab === 'runway') { stopHeroAutoGlide(); layoutRunway(false); }
-  else if (tab === 'shop') { layoutHeroRunway(false); startHeroAutoGlide(); }
-  else { stopHeroAutoGlide(); }
+  if (tab === 'runway') {
+    stopHeroAutoGlide();
+    if (opts && opts.category) {
+      setRunwayCategory(opts.category, opts.sku || '', true);
+    } else if (prevShopActive && shopCat && shopCat !== 'All' && ALL_RUNWAY.some(x => x.category === shopCat)) {
+      setRunwayCategory(shopCat, '', true);
+    } else {
+      renderRunwayCats();
+      layoutRunway(false);
+    }
+  } else if (tab === 'shop') {
+    layoutHeroRunway(false);
+    startHeroAutoGlide();
+  } else {
+    stopHeroAutoGlide();
+  }
 }
 
 /* ============================================================
@@ -1999,6 +2055,8 @@ function layoutRunway(animate, dragOffsetRatio) {
     if (n > 2) {
       if (rel > n / 2) rel -= n;
       if (rel < -n / 2) rel += n;
+    } else if (n === 2 && rel === -1) {
+      rel = 1; // Keep 2-dress category sleek on right without left-right jump
     }
     const p = RUNWAY[i], imgEl = fig.querySelector('img');
     if (imgEl && i !== runwayIdx) setSmartImgEl(imgEl, imgOf(p, 'runway', 650));
@@ -2042,12 +2100,16 @@ function addFullLookToBag() {
     { prod: cur, sz: runwayPickedSize || (cur.sizes && cur.sizes[0]) || 'Free Size' },
     ...extras.map(ex => ({ prod: ex, sz: lookPickedSizes[ex.sku] || (ex.sizes && ex.sizes[0]) || 'Free Size' }))
   ];
+  const added = [];
   all.forEach(item => {
     const col = (item.prod.colors && item.prod.colors[0]) ? item.prod.colors[0].name : '';
-    addItemToCart(item.prod, item.sz, col);
+    if (addItemToCart(item.prod, item.sz, col, true)) added.push(item.prod);
   });
+  if (!added.length) return;
+  const totalP = added.reduce((s, x) => s + (Number(x.price) || 0), 0);
+  speakCartAddition({ name: `${added.length} piece full look`, category: added.length === 1 ? added[0].category : 'ফুল লুক', subCategory: '', price: totalP });
   playPaperBagRustle(); playBoutiqueChime(); haptic([14, 30, 14]);
-  showToast(`✨ ${all.length} টি আইটেমসহ পুরো লুক ব্যাগে যোগ হয়েছে!`);
+  showToast(`✨ ${added.length} টি আইটেমসহ পুরো লুক ব্যাগে যোগ হয়েছে!`);
   openBagSheet();
 }
 
@@ -2112,8 +2174,8 @@ function renderRunwayDock() {
       </div>
     </div>
     <div class="cta-pair">
-      <button class="burgundy-cta" onclick="quickPackFromRunway()">${t('addBag')}</button>
-      ${STORE_CONTROLS.enableWaOrder ? `<button class="wa-cta" onclick="directWhatsAppSku('${cur.sku}', '${runwayPickedSize}')">${t('waOrder')}</button>` : ''}
+      <button class="burgundy-cta" ${getAvailableStock(cur.sku) <= 0 ? 'disabled' : ''} onclick="quickPackFromRunway()">${getAvailableStock(cur.sku) <= 0 ? (SITE_LANG === 'en' ? 'Out of Stock' : 'স্টক শেষ') : t('addBag')}</button>
+      ${STORE_CONTROLS.enableWaOrder ? `<button class="wa-cta" ${getAvailableStock(cur.sku) <= 0 ? 'disabled' : ''} onclick="directWhatsAppSku('${cur.sku}', '${runwayPickedSize}')">${t('waOrder')}</button>` : ''}
     </div>
     ${lookHtml}
   `;
@@ -2122,7 +2184,15 @@ function renderRunwayDock() {
 function moveRunway(dir) { if (!RUNWAY.length) return; runwayIdx = (runwayIdx + dir + RUNWAY.length) % RUNWAY.length; runwayPickedSize = ''; runwayShowingBack = false; haptic(8); layoutRunway(true); }
 function pickRunwaySize(sz) { runwayPickedSize = sz; haptic(6); renderRunwayDock(); }
 function openCurrentRunwayDetail() { if (RUNWAY[runwayIdx]) openProductDetail(RUNWAY[runwayIdx], runwayPickedSize); }
-function quickPackFromRunway() { if (!RUNWAY[runwayIdx]) return; openProductDetail(RUNWAY[runwayIdx], runwayPickedSize); setTimeout(() => triggerOrigamiPack(), 280); }
+function quickPackFromRunway() {
+  const cur = RUNWAY[runwayIdx];
+  if (!cur) return;
+  const avail = getAvailableStock(cur.sku);
+  if (avail <= 0) { showToast(`⚠️ ${cur.name} বর্তমানে স্টকে নেই!`); return; }
+  if (getSkuCartQty(cur.sku) + 1 > avail) { showToast(`⚠️ ${cur.name}-এর স্টক মাত্র ${avail} পিস বাকি আছে!`); return; }
+  openProductDetail(cur, runwayPickedSize);
+  setTimeout(() => triggerOrigamiPack(), 280);
+}
 
 function toggleCenterModelTurn() {
   const cur = RUNWAY[runwayIdx], fig = document.querySelector(`.runway-figure[data-idx="${runwayIdx}"]`);
@@ -2298,6 +2368,14 @@ function openProductDetail(p, preSize) {
   ).join('') : '';
 
   document.getElementById('detailName').textContent = p.name;
+  const rjBtn = document.getElementById('detailRunwayJumpBtn');
+  if (rjBtn) {
+    const inRunway = ALL_RUNWAY.some(x => x.sku === p.sku);
+    rjBtn.style.display = inRunway ? 'flex' : 'none';
+    rjBtn.textContent = SITE_LANG === 'en'
+      ? `✨ View ${p.category} in 3D Runway →`
+      : `✨ ${p.category} ৩ডি রানওয়েতে দেখুন →`;
+  }
   document.getElementById('detailSku').textContent = p.sku;
   document.getElementById('detailPrice').textContent = `${CFG.CURRENCY||'৳'}${p.price.toLocaleString()}`;
   document.getElementById('detailOldPrice').textContent = p.oldPrice > p.price ? `${CFG.CURRENCY||'৳'}${p.oldPrice.toLocaleString()}` : '';
@@ -2330,7 +2408,9 @@ function openProductDetail(p, preSize) {
   // Out of stock guard
   const out = p.status === 'Out of Stock' || p.stock <= 0;
   document.getElementById('detailPackBtn').disabled = out;
-  document.getElementById('detailPackBtn').textContent = out ? 'স্টক শেষ' : '🛍️ ব্যাগে রাখুন';
+  document.getElementById('detailPackBtn').textContent = out ? (SITE_LANG === 'en' ? 'Out of Stock' : 'স্টক শেষ') : t('addBag');
+  const dwa = document.getElementById('detailWaBtn');
+  if (dwa) { dwa.disabled = out; dwa.style.opacity = out ? '0.55' : '1'; }
 
   // Auto Cross-Sell ("সাথে মানাবে")
   const hasRealImg = (x) => !!(x.images && (x.images.main || x.images.runway || x.images.folded));
@@ -2480,9 +2560,26 @@ function spinDetail360() {
 /* ULTRA-SMOOTH 60/120FPS GPU BAG PACKING (NEVER STUFFS HUMAN MODEL INTO BAG!) */
 function triggerOrigamiPack() {
   if (!curDetail || isPacking) return;
+  const avail = getAvailableStock(curDetail.sku);
+  const inCart = getSkuCartQty(curDetail.sku);
+  if (avail <= 0) {
+    showToast(`⚠️ ${curDetail.name} বর্তমানে স্টকে নেই!`);
+    return;
+  }
+  if (inCart + 1 > avail) {
+    showToast(`⚠️ ${curDetail.name}-এর স্টক মাত্র ${avail} পিস বাকি আছে!`);
+    return;
+  }
   resetFabricZoom();
-  isPacking = true;
   haptic(12);
+  if (!HAS_GSAP) {
+    if (addItemToCart(curDetail, curDetailSize, curDetailColor)) {
+      playPaperBagRustle(); playBoutiqueChime();
+      showToast(`✓ ${curDetail.name} (${curDetailSize}) ব্যাগে যোগ হয়েছে!`);
+    }
+    return;
+  }
+  isPacking = true;
   const btn = document.getElementById('detailPackBtn');
   btn.disabled = true; btn.textContent = '🛍️ প্যাকিং হচ্ছে...';
 
@@ -2579,39 +2676,240 @@ function instantOrderInWhatsApp() {
 }
 function directWhatsAppSku(sku, size, color) {
   const p = PRODUCTS.find(x => x.sku === sku); if (!p) return;
+  const avail = getAvailableStock(p.sku);
+  if (avail <= 0) {
+    showToast(`⚠️ ${p.name} বর্তমানে স্টকে নেই!`);
+    return;
+  }
   const sz = size || (p.sizes && p.sizes[0]) || 'Free Size';
   const clr = color || (p.colors && p.colors[0] ? p.colors[0].name : '');
-  const link = buildProductShareUrl(p.sku);
   const txt = encodeURIComponent(
     `আসসালামু আলাইকুম, আমি *DHALUA BIG BAZAR* থেকে এই পণ্যটি অর্ডার করতে চাই:\n\n` +
     `• পণ্য: *${p.name}*\n` +
     `• SKU: \`${p.sku}\`\n` +
     `• সাইজ: *${sz}*${clr ? `\n• রঙ: *${clr}*` : ''}\n` +
     `• মূল্য: *৳${p.price.toLocaleString()}*\n` +
-    `• লিংক: ${link}\n\n` +
+    `• ওয়েবসাইট: tinyurl.com/dhaluabigbazar\n\n` +
     `আমার নাম ও ডেলিভারি ঠিকানা নিচে দিচ্ছি:`
   );
   window.open(`https://wa.me/${CFG.WHATSAPP_NUMBER || '8801713607313'}?text=${txt}`, '_blank');
 }
-function shareCurrentProduct() {
-  if (!curDetail) return;
-  const url = buildProductShareUrl(curDetail.sku);
-  if (navigator.share) {
-    navigator.share({ title: `${curDetail.name} — DHALUA BIG BAZAR`, text: `${curDetail.name} (৳${curDetail.price})`, url }).catch(() => {});
-  } else {
-    navigator.clipboard.writeText(url).then(() => showToast('🔗 প্রোডাক্টের ডাইরেক্ট লিংক কপি হয়েছে!'));
+
+function drawShareRoundedRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+async function fetchPublicShareImageObj(sku, slot) {
+  const loadIm = (src) => new Promise(resolve => {
+    const im = new Image();
+    im.onload = () => resolve(im);
+    im.onerror = () => resolve(null);
+    im.src = src;
+  });
+  if (CFG.APPS_SCRIPT_URL) {
+    try {
+      const res = await (await fetch(`${CFG.APPS_SCRIPT_URL}?action=getPublicShareImage&sku=${encodeURIComponent(sku)}&slot=${encodeURIComponent(slot || 'runway')}`)).json();
+      if (res && res.ok && res.dataUrl) {
+        const im = await loadIm(res.dataUrl);
+        if (im) return im;
+      }
+    } catch (e) {}
   }
+  return await loadIm(CFG.BAG_IMAGE || 'bag.webp');
+}
+
+async function buildProductShareCanvasBlob(p) {
+  const slot = (p.images && p.images.runway) ? 'runway' : ((p.images && p.images.main) ? 'main' : 'folded');
+  const imgObj = await fetchPublicShareImageObj(p.sku, slot);
+
+  const W = 1080, H = 1350;
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+
+  // 1. Pearl Ivory Backdrop
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#FAF7F0');
+  bg.addColorStop(1, '#EFE7D8');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // 2. Deep Royal Burgundy Header & Footer + Champagne Gold Border
+  const topH = 152, botH = 356;
+  ctx.fillStyle = '#4A1221';
+  ctx.fillRect(0, 0, W, topH);
+  ctx.fillRect(0, H - botH, W, botH);
+  ctx.strokeStyle = '#C8A24A';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(24, 24, W - 48, H - 48);
+
+  ctx.fillStyle = '#F5F1E8';
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 48px Georgia, serif';
+  ctx.fillText('DHALUA BIG BAZAR', W / 2, 82);
+  ctx.fillStyle = '#E5C983';
+  ctx.font = 'italic 24px Georgia, serif';
+  ctx.fillText('Shopping Your Dream', W / 2, 122);
+
+  // 3. Sunlit Archway Stage + Product Photo
+  const stageTop = topH + 30, stageBot = H - botH - 22, stageH = stageBot - stageTop;
+  ctx.save();
+  ctx.fillStyle = '#FFFDF9';
+  ctx.beginPath();
+  ctx.arc(W / 2, stageTop + 340, 340, Math.PI, 0);
+  ctx.lineTo(W / 2 + 340, stageBot);
+  ctx.lineTo(W / 2 - 340, stageBot);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(200,162,74,0.36)';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.restore();
+
+  if (imgObj) {
+    const availW = W - 180, availH = stageH - 36;
+    const sc = Math.min(availW / imgObj.width, availH / imgObj.height);
+    const dw = imgObj.width * sc, dh = imgObj.height * sc;
+    ctx.save();
+    ctx.shadowColor = 'rgba(40,20,15,0.22)';
+    ctx.shadowBlur = 26; ctx.shadowOffsetY = 12;
+    ctx.drawImage(imgObj, (W - dw) / 2, stageTop + (stageH - dh) / 2, dw, dh);
+    ctx.restore();
+  }
+
+  const disc = p.oldPrice > p.price ? Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100) : 0;
+  if (disc > 0) {
+    ctx.save();
+    ctx.fillStyle = '#4A1221';
+    ctx.beginPath();
+    ctx.arc(W - 140, stageTop + 82, 68, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#C8A24A'; ctx.lineWidth = 4; ctx.stroke();
+    ctx.fillStyle = '#F3E9D2'; ctx.textAlign = 'center';
+    ctx.font = 'bold 38px sans-serif';
+    ctx.fillText(`-${disc}%`, W - 140, stageTop + 90);
+    ctx.font = 'bold 17px sans-serif';
+    ctx.fillText('OFF', W - 140, stageTop + 114);
+    ctx.restore();
+  }
+
+  // 4. Footer Details: Name, Price, SKU, Sizes, Fabric, Website: tinyurl.com/dhaluabigbazar
+  const fy = H - botH;
+  ctx.fillStyle = '#F5F1E8';
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 42px "Hind Siliguri", sans-serif';
+  ctx.fillText(String(p.name || p.sku).slice(0, 36), W / 2, fy + 66);
+
+  ctx.fillStyle = '#F3E9D2';
+  drawShareRoundedRect(ctx, W / 2 - 230, fy + 88, 460, 72, 18);
+  ctx.fill();
+  ctx.fillStyle = '#4A1221';
+  ctx.font = 'bold 48px sans-serif';
+  const pLine = p.oldPrice > p.price
+    ? `৳${p.price.toLocaleString()}  (৳${p.oldPrice.toLocaleString()})`
+    : `৳${p.price.toLocaleString()}`;
+  ctx.fillText(pLine, W / 2, fy + 140);
+
+  ctx.fillStyle = '#E5C983';
+  ctx.font = '600 24px sans-serif';
+  const szTxt = (p.sizes || ['Free Size']).join(' • ');
+  ctx.fillText(`SKU: ${p.sku}   |   Sizes: ${szTxt}`, W / 2, fy + 202);
+
+  if (p.fabric) {
+    ctx.fillStyle = '#F5F1E8';
+    ctx.font = '22px sans-serif';
+    ctx.fillText(`Fabric: ${String(p.fabric).slice(0, 44)}`, W / 2, fy + 238);
+  }
+
+  ctx.fillStyle = '#C8A24A';
+  drawShareRoundedRect(ctx, W / 2 - 335, fy + 260, 670, 50, 25);
+  ctx.fill();
+  ctx.fillStyle = '#2B0912';
+  ctx.font = 'bold 25px sans-serif';
+  ctx.fillText('ওয়েবসাইট: tinyurl.com/dhaluabigbazar', W / 2, fy + 294);
+
+  ctx.fillStyle = 'rgba(245,241,232,0.86)';
+  ctx.font = '20px sans-serif';
+  ctx.fillText('WhatsApp / Call: 01713-607313  |  01842-143088', W / 2, H - 16);
+
+  return await new Promise(resolve => cv.toBlob(blob => resolve(blob), 'image/png'));
+}
+
+async function shareCurrentProduct() {
+  if (!curDetail) return;
+  const p = curDetail;
+  const szTxt = (p.sizes || ['Free Size']).join(', ');
+  const shareText =
+    `✨ *DHALUA BIG BAZAR*\n` +
+    `• পণ্য: *${p.name}*\n` +
+    `• মূল্য: *৳${p.price.toLocaleString()}*${p.oldPrice > p.price ? ` (আগের দাম ৳${p.oldPrice.toLocaleString()})` : ''}\n` +
+    `• SKU: \`${p.sku}\`\n` +
+    `• সাইজ: ${szTxt}${p.fabric ? `\n• কাপড়: ${p.fabric}` : ''}\n` +
+    `• অর্ডার / WhatsApp: 01713-607313\n` +
+    `• ওয়েবসাইট: tinyurl.com/dhaluabigbazar`;
+
+  showToast('📸 ক্যানভাস শেয়ার ফটো তৈরি হচ্ছে...');
+  try {
+    const blob = await buildProductShareCanvasBlob(p);
+    if (blob) {
+      const file = new File([blob], `DHALUA-${p.sku}.png`, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], text: shareText });
+        return;
+      }
+      // Fallback: download PNG + copy text + open WhatsApp share box
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `DHALUA-${p.sku}.png`; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+  }
+
+  try { await navigator.clipboard.writeText(shareText); } catch (e) {}
+  showToast('📥 ফটো সেভ ও টেক্সট কপি হয়েছে — WhatsApp-এ ফটো অ্যাটাচ করে পাঠান!');
+  window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank');
 }
 
 /* ============================================================
    8. BAG, FREE DELIVERY BAR, COUPONS & THERMAL RECEIPT -> WHATSAPP
    ============================================================ */
-function addItemToCart(p, size, color) {
+function getAvailableStock(sku) {
+  const p = PRODUCTS.find(x => x.sku === sku);
+  if (!p) return 0;
+  if (p.status === 'Out of Stock' || p.status === 'Draft') return 0;
+  return Math.max(0, Number(p.stock) || 0);
+}
+
+function getSkuCartQty(sku) {
+  return cart.filter(x => x.sku === sku).reduce((s, x) => s + (x.qty || 0), 0);
+}
+
+function addItemToCart(p, size, color, silentVoice) {
+  const avail = getAvailableStock(p.sku);
+  const inCart = getSkuCartQty(p.sku);
+  if (avail <= 0) {
+    showToast(`⚠️ ${p.name} বর্তমানে স্টকে নেই!`);
+    return false;
+  }
+  if (inCart + 1 > avail) {
+    showToast(`⚠️ ${p.name}-এর স্টক মাত্র ${avail} পিস বাকি আছে!`);
+    return false;
+  }
   const idx = cart.findIndex(x => x.sku === p.sku && x.size === size && (x.color || '') === (color || ''));
   if (idx >= 0) cart[idx].qty += 1;
   else cart.push({ sku: p.sku, name: p.name, price: p.price, size, color: color || '', qty: 1, img: imgOf(p, 'main') });
   localStorage.setItem('dbb_cart_v4', JSON.stringify(cart));
   syncBadges(true);
+  if (!silentVoice) speakCartAddition(p);
+  return true;
 }
 function syncBadges(animate) {
   const count = cart.reduce((s, x) => s + x.qty, 0);
@@ -2630,6 +2928,15 @@ function openBagSheet() {
   if (HAS_GSAP) gsap.fromTo('#bagSheet', { y: 60, opacity: 0.5 }, { y: 0, opacity: 1, duration: 0.32, ease: 'power3.out' });
 }
 function adjustCart(idx, delta) {
+  if (!cart[idx]) return;
+  if (delta > 0) {
+    const avail = getAvailableStock(cart[idx].sku);
+    const inCart = getSkuCartQty(cart[idx].sku);
+    if (avail > 0 && inCart + delta > avail) {
+      showToast(`⚠️ এই পণ্যের স্টক মাত্র ${avail} পিস বাকি আছে!`);
+      return;
+    }
+  }
   cart[idx].qty += delta;
   if (cart[idx].qty <= 0) cart.splice(idx, 1);
   localStorage.setItem('dbb_cart_v4', JSON.stringify(cart));
@@ -2734,57 +3041,141 @@ function renderBagSheet() {
       <div class="sum-line" style="font-size:16px;color:var(--burgundy);"><strong>${t('grandTotal')}</strong><strong>৳${calc.total.toLocaleString()}</strong></div>
     </div>
 
-    ${STORE_CONTROLS.enableWebOrder ? `<form onsubmit="submitBoutiqueOrder(event)">` : `<div style="background:#FEF7E0;border:1px solid var(--gold);border-radius:12px;padding:10px;font-size:12.5px;color:#8C6A28;text-align:center;margin-bottom:8px;">${t('webOrderOff')}</div><form style="display:none;" onsubmit="submitBoutiqueOrder(event)">`}
+    <form onsubmit="${STORE_CONTROLS.enableWebOrder ? 'submitBoutiqueOrder(event)' : 'orderBagInWhatsApp(event)'}">
       ${savedCustProfile && savedCustProfile.phone ? `<div style="font-size:11px;color:#137333;background:#E6F4EA;padding:5px 9px;border-radius:8px;margin-bottom:7px;">✓ আপনার আগের ঠিকানা অটো-ফিল করা হয়েছে (চাইলে বদলাতে পারবেন)</div>` : ''}
-      <input class="clean-field" id="oName" required value="${(savedCustProfile && savedCustProfile.customerName || '').replace(/"/g, '&quot;')}" placeholder="আপনার পূর্ণ নাম *" />
-      <input class="clean-field" id="oPhone" required type="tel" value="${(savedCustProfile && savedCustProfile.phone || '').replace(/"/g, '&quot;')}" placeholder="মোবাইল নম্বর (017XXXXXXXX) *" />
-      <input class="clean-field" id="oAddr" required value="${(savedCustProfile && savedCustProfile.address || '').replace(/"/g, '&quot;')}" placeholder="সম্পূর্ণ ডেলিভারি ঠিকানা *" />
+      <input class="clean-field" id="oName" ${STORE_CONTROLS.enableWebOrder ? 'required' : ''} value="${escapeHtml(savedCustProfile && savedCustProfile.customerName || '')}" placeholder="আপনার নাম${STORE_CONTROLS.enableWebOrder ? ' *' : ' (ঐচ্ছিক)'}" />
+      <input class="clean-field" id="oPhone" ${STORE_CONTROLS.enableWebOrder ? 'required' : ''} type="tel" value="${escapeHtml(savedCustProfile && savedCustProfile.phone || '')}" placeholder="মোবাইল নম্বর (017XXXXXXXX)${STORE_CONTROLS.enableWebOrder ? ' *' : ' (ঐচ্ছিক)'}" />
+      <input class="clean-field" id="oAddr" ${STORE_CONTROLS.enableWebOrder ? 'required' : ''} value="${escapeHtml(savedCustProfile && savedCustProfile.address || '')}" placeholder="সম্পূর্ণ ডেলিভারি ঠিকানা${STORE_CONTROLS.enableWebOrder ? ' *' : ' (ঐচ্ছিক)'}" />
       <select class="clean-field" id="oPay">
         <option value="Cash on Delivery" ${(!savedCustProfile || savedCustProfile.paymentMethod==='Cash on Delivery')?'selected':''}>ক্যাশ অন ডেলিভারি (দেখে টাকা দেবেন)</option>
         <option value="bKash" ${(savedCustProfile && savedCustProfile.paymentMethod==='bKash')?'selected':''}>বিকাশ (bKash)</option>
         <option value="Store Pickup" ${(savedCustProfile && savedCustProfile.paymentMethod==='Store Pickup')?'selected':''}>শোরুম থেকে নেব (Store Pickup)</option>
       </select>
       <button class="wa-cta" id="oSubmitBtn" type="submit" style="height:48px;font-size:14.5px;">
-        💬 Order in WhatsApp ও ক্যাশ মেমো তৈরি করুন
+        ${STORE_CONTROLS.enableWebOrder ? '💬 Order in WhatsApp ও ক্যাশ মেমো তৈরি করুন' : '💬 WhatsApp-এ সরাসরি অর্ডার পাঠান'}
       </button>
     </form>
   `;
 }
 
+function verifyCartStockBeforeOrder() {
+  const bySku = {};
+  cart.forEach(it => { bySku[it.sku] = (bySku[it.sku] || 0) + (it.qty || 1); });
+  for (const sku of Object.keys(bySku)) {
+    const p = PRODUCTS.find(x => x.sku === sku);
+    if (!p) continue;
+    const avail = getAvailableStock(sku);
+    if (avail <= 0) {
+      showToast(`⚠️ ${p.name} বর্তমানে স্টকে নেই! ব্যাগ থেকে বাদ দিন।`);
+      return false;
+    }
+    if (bySku[sku] > avail) {
+      showToast(`⚠️ ${p.name}-এর স্টক মাত্র ${avail} পিস বাকি আছে!`);
+      return false;
+    }
+  }
+  return true;
+}
+
+function orderBagInWhatsApp(e) {
+  if (e) e.preventDefault();
+  if (!cart.length) return showToast('আপনার শপিং ব্যাগ খালি!');
+  if (!verifyCartStockBeforeOrder()) return;
+
+  const calc = computeCartTotals();
+  const cName = (document.getElementById('oName')?.value || '').trim();
+  const cPhone = (document.getElementById('oPhone')?.value || '').trim();
+  const cAddr = (document.getElementById('oAddr')?.value || '').trim();
+  const cPay = document.getElementById('oPay')?.value || 'Cash on Delivery';
+
+  if (cName || cPhone || cAddr) {
+    savedCustProfile = { customerName: cName, phone: cPhone, address: cAddr, paymentMethod: cPay, deliveryZone };
+    localStorage.setItem('dbb_customer_profile_v61', JSON.stringify(savedCustProfile));
+  }
+
+  const lines = cart.map((it, i) =>
+    `${i + 1}. *${it.name}* (${it.size}${it.color ? ', ' + it.color : ''}) × ${it.qty} = ৳${(it.price * it.qty).toLocaleString()} [${it.sku}]`
+  ).join('\n');
+
+  const msg =
+    `আসসালামু আলাইকুম, আমি *DHALUA BIG BAZAR* থেকে নিচের পণ্যগুলো অর্ডার করতে চাই:\n\n` +
+    `${lines}\n\n` +
+    `• সাবটোটাল: ৳${calc.subtotal.toLocaleString()}\n` +
+    `• ডেলিভারি: ${calc.freeUnlocked ? 'ফ্রি (৳০)' : '৳' + calc.deliveryFee}\n` +
+    `${calc.discount > 0 ? `• ছাড়: -৳${calc.discount.toLocaleString()}${appliedCoupon ? ' (' + appliedCoupon.code + ')' : ''}\n` : ''}` +
+    `• *সর্বমোট: ৳${calc.total.toLocaleString()}*\n` +
+    `• পেমেন্ট: ${cPay}\n` +
+    `${cName ? `• নাম: ${cName}\n` : ''}` +
+    `${cPhone ? `• মোবাইল: ${cPhone}\n` : ''}` +
+    `${cAddr ? `• ঠিকানা: ${cAddr}\n` : ''}` +
+    `• ওয়েবসাইট: tinyurl.com/dhaluabigbazar`;
+
+  window.open(`https://wa.me/${CFG.WHATSAPP_NUMBER || '8801713607313'}?text=${encodeURIComponent(msg)}`, '_blank');
+  showToast('💬 WhatsApp অর্ডার মেসেজ খোলা হয়েছে!');
+}
+
 async function submitBoutiqueOrder(e) {
   e.preventDefault();
+  if (!cart.length) return showToast('আপনার শপিং ব্যাগ খালি!');
+  if (!verifyCartStockBeforeOrder()) return;
+
+  const rawName = (document.getElementById('oName').value || '').trim();
+  const rawPhone = (document.getElementById('oPhone').value || '').trim();
+  const rawAddr = (document.getElementById('oAddr').value || '').trim();
+  let normPhone = rawPhone.replace(/[^0-9]/g, '');
+  if (normPhone.startsWith('880') && normPhone.length >= 13) normPhone = '0' + normPhone.slice(3);
+  else if (normPhone.startsWith('88') && normPhone.length >= 12) normPhone = normPhone.slice(2);
+  if (!/^01[3-9]\d{8}$/.test(normPhone)) {
+    showToast('⚠️ সঠিক ১১ ডিজিটের বাংলাদেশি মোবাইল নম্বর দিন (যেমন: 017XXXXXXXX)');
+    return;
+  }
+
   const btn = document.getElementById('oSubmitBtn');
-  btn.disabled = true; btn.textContent = 'অর্ডার ও ক্যাশ মেমো তৈরি হচ্ছে...';
+  btn.disabled = true; btn.textContent = 'অর্ডার যাচাই ও ক্যাশ মেমো তৈরি হচ্ছে...';
 
   const calc = computeCartTotals();
   savedCustProfile = {
-    customerName: document.getElementById('oName').value.trim(),
-    phone: document.getElementById('oPhone').value.trim(),
-    address: document.getElementById('oAddr').value.trim(),
-    paymentMethod: document.getElementById('oPay').value,
-    deliveryZone: deliveryZone
+    customerName: rawName, phone: normPhone, address: rawAddr,
+    paymentMethod: document.getElementById('oPay').value, deliveryZone
   };
   localStorage.setItem('dbb_customer_profile_v61', JSON.stringify(savedCustProfile));
   const payload = {
     action: 'createOrder',
-    customerName: document.getElementById('oName').value.trim(),
-    phone: document.getElementById('oPhone').value.trim(),
-    address: document.getElementById('oAddr').value.trim(),
+    customerName: rawName, phone: normPhone, address: rawAddr,
+    deliveryZone,
     paymentMethod: document.getElementById('oPay').value,
     subtotal: calc.subtotal, deliveryFee: calc.deliveryFee,
     discount: calc.discount, couponCode: appliedCoupon ? appliedCoupon.code : '',
     total: calc.total, items: cart.slice()
   };
 
-  let orderId = 'DBB-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '-' + String(Math.floor(100 + Math.random()*899));
+  let orderId = '';
   let nowDate = new Date().toLocaleString('en-GB', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
 
   if (CFG.APPS_SCRIPT_URL) {
     try {
       const r = await fetch(CFG.APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
       const j = await r.json();
-      if (j.ok && j.orderId) { orderId = j.orderId; nowDate = j.date || nowDate; }
-    } catch (err) {}
+      if (!j || !j.ok) {
+        btn.disabled = false;
+        btn.textContent = '💬 Order in WhatsApp ও ক্যাশ মেমো তৈরি করুন';
+        showToast('❌ ' + ((j && j.error) || 'অর্ডার গ্রহণ করা যায়নি। অনুগ্রহ করে WhatsApp-এ অর্ডার করুন।'));
+        return; // HALT cleanly — NEVER create fake memo or clear cart on rejection!
+      }
+      orderId = j.orderId;
+      nowDate = j.date || nowDate;
+      if (j.total !== undefined) payload.total = j.total;
+      if (j.subtotal !== undefined) payload.subtotal = j.subtotal;
+      if (j.deliveryFee !== undefined) payload.deliveryFee = j.deliveryFee;
+      if (j.discount !== undefined) payload.discount = j.discount;
+    } catch (err) {
+      btn.disabled = false;
+      btn.textContent = '💬 Order in WhatsApp ও ক্যাশ মেমো তৈরি করুন';
+      showToast('⚠️ নেটওয়ার্ক সমস্যা — অনুগ্রহ করে আবার চেষ্টা করুন বা WhatsApp-এ অর্ডার দিন।');
+      return;
+    }
+  } else {
+    orderId = 'DBB-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '-' + String(Math.floor(100 + Math.random()*899));
   }
 
   const savedOrder = { orderId, date: nowDate, status: 'Pending', ...payload };
@@ -2831,7 +3222,7 @@ function showThermalReceipt(rc) {
       <span style="font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;">৳${rc.total.toLocaleString()}</span>
     </div>
     <div style="font-size:10.5px;color:var(--muted);margin-top:10px;border-top:1px solid var(--hairline);padding-top:8px;line-height:1.5;">
-      গ্রাহক: ${rc.customerName} (${rc.phone})<br />
+      গ্রাহক: ${escapeHtml(rc.customerName)} (${escapeHtml(rc.phone)})<br />
       ${CFG.ADDRESS || ''}<br />
       📞 ${(CFG.PHONES || []).join(' | ')}
     </div>
@@ -2960,19 +3351,32 @@ function openTrackModal() {
 async function runOrderTrack() {
   const q = (document.getElementById('trackInput').value || '').trim();
   const box = document.getElementById('trackResults');
-  if (q.length < 5) return showToast('সঠিক অর্ডার নম্বর বা মোবাইল নম্বর দিন');
+  const isOrderId = /^DBB-\d{8}-\d{3,4}$/i.test(q);
+  let normPhone = q.replace(/[^0-9]/g, '');
+  if (normPhone.startsWith('880') && normPhone.length >= 13) normPhone = '0' + normPhone.slice(3);
+  else if (normPhone.startsWith('88') && normPhone.length >= 12) normPhone = normPhone.slice(2);
+  const isFullPhone = /^01[3-9]\d{8}$/.test(normPhone);
+
+  if (!isOrderId && !isFullPhone) {
+    showToast('সঠিক অর্ডার নম্বর (DBB-...) অথবা ১১ ডিজিটের মোবাইল নম্বর দিন');
+    return;
+  }
   box.innerHTML = '<p style="font-size:13px;color:var(--muted);">⏳ অর্ডার খোঁজা হচ্ছে...</p>';
 
+  let serverErr = '';
   if (CFG.APPS_SCRIPT_URL) {
     try {
       const res = await (await fetch(`${CFG.APPS_SCRIPT_URL}?action=trackOrder&query=${encodeURIComponent(q)}`)).json();
       if (res.ok && res.orders) { renderTrackCards(res.orders); return; }
+      if (res && res.error) serverErr = res.error;
     } catch (e) {}
   }
-  const cleanQ = q.replace(/[\s\-]/g, '').toLowerCase();
-  const localHit = localOrders.filter(o => o.orderId.toLowerCase() === cleanQ || (o.phone || '').replace(/[\s\-]/g, '').endsWith(cleanQ.slice(-10)));
+  const localHit = localOrders.filter(o =>
+    (isOrderId && String(o.orderId || '').toUpperCase() === q.toUpperCase()) ||
+    (isFullPhone && String(o.phone || '').replace(/[^0-9]/g, '').endsWith(normPhone.slice(-10)))
+  );
   if (localHit.length) renderTrackCards(localHit);
-  else box.innerHTML = '<p style="font-size:13px;color:#991B1B;">এই নম্বরে কোনো অর্ডার পাওয়া যায়নি। WhatsApp-এ মেমো নম্বর দিয়ে যোগাযোগ করুন।</p>';
+  else box.innerHTML = `<p style="font-size:13px;color:#991B1B;">${escapeHtml(serverErr || 'এই নম্বরে কোনো অর্ডার পাওয়া যায়নি। WhatsApp-এ মেমো নম্বর দিয়ে যোগাযোগ করুন।')}</p>`;
 }
 function renderTrackCards(orders) {
   const stages = ['Pending', 'Confirmed', 'Packed', 'Shipped', 'Delivered'];
@@ -2985,7 +3389,7 @@ function renderTrackCards(orders) {
           <strong style="color:var(--burgundy);">${o.orderId}</strong>
           <span style="color:var(--muted);">${o.date}</span>
         </div>
-        <div style="font-size:12px;color:var(--muted);margin:4px 0;">${o.summary || (o.items ? o.items.map(i=>i.name).join(' + ') : '')}</div>
+        <div style="font-size:12px;color:var(--muted);margin:4px 0;">${escapeHtml(o.summary || (o.items ? o.items.map(i=>i.name).join(' + ') : ''))}</div>
         <div style="font-size:13px;font-weight:700;">সর্বমোট: ৳${(o.total || 0).toLocaleString()}</div>
         ${o.status === 'Cancelled' ? '<div style="color:#991B1B;font-weight:700;margin-top:6px;">❌ অর্ডার বাতিল করা হয়েছে</div>' : `
           <div class="track-steps">
@@ -3023,10 +3427,20 @@ function renderOutfitBuilder() {
 }
 function addOutfitToBag() {
   const tops = PRODUCTS.filter(p => p.displayZone !== 'shelf'), accs = PRODUCTS.filter(p => p.displayZone === 'shelf');
-  if (tops.length) { const t = tops[obIdx.top % tops.length]; addItemToCart(t, (t.sizes && t.sizes[0]) || 'M', t.colors && t.colors[0] ? t.colors[0].name : ''); }
-  if (accs.length) { const a = accs[obIdx.acc % accs.length]; addItemToCart(a, (a.sizes && a.sizes[0]) || 'Free Size', a.colors && a.colors[0] ? a.colors[0].name : ''); }
+  const added = [];
+  if (tops.length) {
+    const t = tops[obIdx.top % tops.length];
+    if (addItemToCart(t, (t.sizes && t.sizes[0]) || 'M', t.colors && t.colors[0] ? t.colors[0].name : '', true)) added.push(t);
+  }
+  if (accs.length) {
+    const a = accs[obIdx.acc % accs.length];
+    if (addItemToCart(a, (a.sizes && a.sizes[0]) || 'Free Size', a.colors && a.colors[0] ? a.colors[0].name : '', true)) added.push(a);
+  }
+  if (!added.length) return;
+  const totalP = added.reduce((s, x) => s + (Number(x.price) || 0), 0);
+  speakCartAddition({ name: `${added.length} piece outfit`, category: 'আউটফিট', subCategory: '', price: totalP });
   playPaperBagRustle(); playBoutiqueChime(); haptic([14, 30, 12]);
-  closeOverlay('outfitOverlay'); showToast('✓ সম্পূর্ণ আউটফিট ব্যাগে যুক্ত হয়েছে!');
+  closeOverlay('outfitOverlay'); showToast(`✓ ${added.length} টি পণ্যসহ আউটফিট ব্যাগে যুক্ত হয়েছে!`);
 }
 
 function closeOverlay(id) { document.getElementById(id).classList.remove('open'); }
@@ -3066,6 +3480,8 @@ function applyLanguageUI() {
   setTxt('navRunway', t('tabRunway'));
   setTxt('navRail', t('tabRail'));
   setTxt('heroGlassCta', SITE_LANG === 'en' ? 'Shop Look →' : 'রানওয়ে শপিং →');
+  renderRunwayCats();
+  syncVoiceBtnUI();
   const sIn = document.getElementById('shopSearch');
   if (sIn) sIn.placeholder = t('searchPh');
   const sSort = document.getElementById('shopSort');
@@ -3183,7 +3599,7 @@ function renderFlashSaleBanner() {
 
 function openSecretAdminGate() {
   // If already unlocked in this tab session, open embedded studio directly!
-  const savedPin = sessionStorage.getItem('dbb_admin_pin_v60');
+  const savedPin = sessionStorage.getItem('dbb_admin_pin_v62');
   if (savedPin) {
     openEmbeddedAdminStudio();
     return;
@@ -3210,7 +3626,7 @@ async function submitSecretAdminPin() {
       body: JSON.stringify({ action: 'verifyPin', pin })
     })).json();
     if (res.ok) {
-      sessionStorage.setItem('dbb_admin_pin_v60', pin);
+      sessionStorage.setItem('dbb_admin_pin_v62', pin);
       closeSecretPinModal();
       openEmbeddedAdminStudio();
     } else {
@@ -3227,8 +3643,16 @@ async function submitSecretAdminPin() {
 function openEmbeddedAdminStudio() {
   const ov = document.getElementById('adminEmbedOverlay');
   const fr = document.getElementById('adminEmbedFrame');
-  fr.src = 'admin.html?embed=1&v=' + Date.now();
+  fr.onload = () => sendAuthToAdminFrame();
+  fr.src = 'dbb.html?embed=1&v=' + Date.now();
   ov.classList.add('open');
+}
+function sendAuthToAdminFrame() {
+  const pin = sessionStorage.getItem('dbb_admin_pin_v62');
+  const fr = document.getElementById('adminEmbedFrame');
+  if (pin && fr && fr.contentWindow) {
+    try { fr.contentWindow.postMessage({ type: 'dbb-init-auth', pin }, window.location.origin || '*'); } catch (e) {}
+  }
 }
 
 async function refreshLiveCatalogFresh() {
@@ -3236,7 +3660,7 @@ async function refreshLiveCatalogFresh() {
     const res = await fetch(CFG.APPS_SCRIPT_URL + '?action=getCatalog&fresh=1');
     const wrap = await res.json();
     if (wrap && wrap.ok && wrap.data) {
-      localStorage.setItem('dbb_drive_catalog_v613', JSON.stringify(wrap.data));
+      localStorage.setItem('dbb_drive_catalog_v621', JSON.stringify(wrap.data));
       applyCatalogData(wrap.data);
     }
   } catch (e) {}
@@ -3250,6 +3674,8 @@ window.addEventListener('message', e => {
     if (e.data.refresh) refreshLiveCatalogFresh();
   } else if (e.data.type === 'dbb-refresh-catalog') {
     refreshLiveCatalogFresh();
+  } else if (e.data.type === 'dbb-admin-ready') {
+    sendAuthToAdminFrame();
   }
 });
 
@@ -3536,7 +3962,7 @@ function renderProductReviews(sku) {
           <strong style="font-size:12.5px;color:var(--ink);">${r.customerName} <span style="color:#137333;font-size:10.5px;">✓ Verified</span></strong>
           <span style="color:#D97706;font-size:12.5px;">${stars}</span>
         </div>
-        <div style="font-size:12.5px;color:#3B2D31;margin-top:4px;line-height:1.45;">${r.comment}</div>
+        <div style="font-size:12.5px;color:#3B2D31;margin-top:4px;line-height:1.45;">${escapeHtml(r.comment)}</div>
         ${r.photoUrl ? `<a href="${r.photoUrl}" target="_blank"><img class="rev-photo-img" src="${r.photoUrl}" alt="Customer Photo" loading="lazy" /></a>` : ''}
         <div style="font-size:10px;color:var(--muted);margin-top:4px;">${r.date}</div>
       </div>
@@ -3606,33 +4032,99 @@ async function submitCustomerReview() {
 
 
 /* ============================================================
-   V6.1.2 OPTION 1: COMPACT 3D RUNWAY HERO ON FIRST PAGE
-   Tap center photo -> Jumps directly to Runway Shopping at exact look!
+   V6.2: COMPACT LOOP 3D RUNWAY HERO + RUNWAY CATEGORY SWITCH
+         + CART-ONLY SMART VOICE (QUIET HOURS 00:00–06:00)
    ============================================================ */
 let heroRunwayIdx = 0;
 let heroAutoTimer = null;
 
+function syncRunwayPool(cat, targetSku) {
+  const wanted = cat || 'All';
+  let pool = wanted === 'All' ? ALL_RUNWAY.slice() : ALL_RUNWAY.filter(p => p.category === wanted);
+  if (!pool.length) {
+    runwayCat = 'All';
+    pool = ALL_RUNWAY.slice();
+  } else {
+    runwayCat = wanted;
+  }
+  RUNWAY = pool;
+  if (targetSku) {
+    const found = RUNWAY.findIndex(x => x.sku === targetSku);
+    runwayIdx = found >= 0 ? found : 0;
+  } else if (runwayIdx >= RUNWAY.length) {
+    runwayIdx = 0;
+  }
+}
+
+function renderRunwayCats() {
+  const strip = document.getElementById('runwayCatStrip');
+  if (!strip) return;
+  const cats = ['All', ...new Set(ALL_RUNWAY.map(p => p.category).filter(Boolean))];
+  if (cats.length <= 2) {
+    strip.style.display = 'none';
+    return;
+  }
+  strip.style.display = 'flex';
+  strip.innerHTML = cats.map(c => {
+    const label = c === 'All' ? (SITE_LANG === 'en' ? 'All' : 'সব') : c;
+    return `<button class="cat-pill ${c === runwayCat ? 'active' : ''}" onclick="setRunwayCategory('${c.replace(/'/g, "\\'")}', '', false)">${escapeHtml(label)}</button>`;
+  }).join('');
+}
+
+function setRunwayCategory(cat, targetSku, silent) {
+  const prevCat = runwayCat;
+  const hadMatch = cat === 'All' || ALL_RUNWAY.some(p => p.category === cat);
+  syncRunwayPool(cat, targetSku);
+  runwayPickedSize = '';
+  runwayShowingBack = false;
+  renderRunwayCats();
+  buildRunwayFigures();
+  layoutRunway(true);
+  if (!silent && !hadMatch && cat !== 'All') {
+    showToast(SITE_LANG === 'en' ? 'No runway looks in this category — showing All' : 'এই ক্যাটাগরিতে রানওয়ে ছবি নেই — সব দেখানো হচ্ছে');
+  } else if (!silent && prevCat !== runwayCat && runwayCat !== 'All') {
+    showToast(`✨ ${runwayCat} রানওয়ে (${RUNWAY.length}টি লুক)`);
+  }
+}
+
+function openCurrentDetailInRunway() {
+  if (!curDetail) return;
+  const targetCat = curDetail.category || 'All';
+  const targetSku = curDetail.sku;
+  closeOverlay('detailOverlay');
+  haptic(8);
+  switchTab('runway', { category: targetCat, sku: targetSku });
+}
+
+/* ---- FIRST PAGE LOOP 3D RUNWAY (ALWAYS USES ALL_RUNWAY) ---- */
 function buildHeroRunway() {
   const stage = document.getElementById('heroRunwayStage');
   if (!stage) return;
   stage.querySelectorAll('.hero-figure').forEach(el => el.remove());
 
-  if (!RUNWAY.length) {
-    // Graceful luxury fallback if no real photos uploaded yet
+  const prevBtn = stage.querySelector('.hero-nav-arrow.prev');
+  const nextBtn = stage.querySelector('.hero-nav-arrow.next');
+  const pool = ALL_RUNWAY;
+
+  if (!pool.length) {
+    if (prevBtn) prevBtn.style.display = 'none';
+    if (nextBtn) nextBtn.style.display = 'none';
     const fig = document.createElement('div');
     fig.className = 'hero-figure';
     fig.innerHTML = `<img src="${CFG.BAG_IMAGE || 'bag.webp'}" alt="DHALUA BIG BAZAR" style="max-height:76%;margin-bottom:26px;" />`;
     fig.onclick = () => switchTab('runway');
     stage.appendChild(fig);
-    document.getElementById('heroRunwayBadge').textContent = '✨ DHALUA BIG BAZAR • 3D RUNWAY';
+    document.getElementById('heroRunwayBadge').textContent = '✨ DHALUA BIG BAZAR';
     document.getElementById('heroGlassName').textContent = 'Shopping Your Dream';
     document.getElementById('heroGlassPrice').textContent = '';
     return;
   }
 
-  if (heroRunwayIdx >= RUNWAY.length) heroRunwayIdx = 0;
+  if (prevBtn) prevBtn.style.display = pool.length > 1 ? 'flex' : 'none';
+  if (nextBtn) nextBtn.style.display = pool.length > 1 ? 'flex' : 'none';
+  if (heroRunwayIdx >= pool.length) heroRunwayIdx = 0;
 
-  RUNWAY.forEach((p, i) => {
+  pool.forEach((p, i) => {
     const fig = document.createElement('div');
     fig.className = 'hero-figure';
     fig.dataset.hidx = i;
@@ -3655,11 +4147,12 @@ function buildHeroRunway() {
 
 function layoutHeroRunway(animate, dragRatio) {
   const stage = document.getElementById('heroRunwayStage');
-  if (!stage || !RUNWAY.length) return;
-  const n = RUNWAY.length;
+  const pool = ALL_RUNWAY;
+  if (!stage || !pool.length) return;
+  const n = pool.length;
   const stageW = stage.clientWidth || 360;
   const dragR = dragRatio || 0;
-  const cur = RUNWAY[heroRunwayIdx];
+  const cur = pool[heroRunwayIdx];
 
   document.getElementById('heroRunwayBadge').textContent =
     `LOOK ${String(heroRunwayIdx + 1).padStart(2, '0')}/${String(n).padStart(2, '0')}`;
@@ -3673,6 +4166,8 @@ function layoutHeroRunway(animate, dragRatio) {
     if (n > 2) {
       if (rel > n / 2) rel -= n;
       if (rel < -n / 2) rel += n;
+    } else if (n === 2 && rel === -1) {
+      rel = 1; // Clean 2-dress loop without side-jump jitter
     }
     const r = rel + dragR;
     const absR = Math.abs(r);
@@ -3683,8 +4178,8 @@ function layoutHeroRunway(animate, dragRatio) {
       const sign = r < 0 ? -1 : 1;
       tPos = {
         x: sign * stageW * 0.34 * absR,
-        y: -12 - 28 * absR,
-        scale: 1.04 - 0.46 * absR,
+        y: -26 * absR,
+        scale: 1.0 - 0.42 * absR,
         opacity: 1 - 0.34 * absR,
         zIndex: 3,
         filter: `blur(${(1.2 * absR).toFixed(1)}px)`
@@ -3692,7 +4187,7 @@ function layoutHeroRunway(animate, dragRatio) {
     } else {
       tPos = {
         x: r < 0 ? -stageW * 0.62 : stageW * 0.62,
-        y: -48, scale: 0.42, opacity: 0, zIndex: 1, filter: 'blur(2.5px)'
+        y: -44, scale: 0.42, opacity: 0, zIndex: 1, filter: 'blur(2.5px)'
       };
     }
 
@@ -3716,30 +4211,29 @@ function layoutHeroRunway(animate, dragRatio) {
 }
 
 function moveHeroRunway(dir) {
-  if (RUNWAY.length < 2) return;
-  heroRunwayIdx = (heroRunwayIdx + dir + RUNWAY.length) % RUNWAY.length;
+  if (ALL_RUNWAY.length < 2) return;
+  heroRunwayIdx = (heroRunwayIdx + dir + ALL_RUNWAY.length) % ALL_RUNWAY.length;
   layoutHeroRunway(true);
   restartHeroAutoGlide();
 }
 
 function openHeroLookInRunway() {
-  if (RUNWAY.length) {
-    runwayIdx = heroRunwayIdx;
-    runwayPickedSize = '';
-    runwayShowingBack = false;
-  }
+  const cur = ALL_RUNWAY[heroRunwayIdx];
   haptic(8);
-  switchTab('runway');
-  layoutRunway(true);
+  if (cur) {
+    switchTab('runway', { category: cur.category || 'All', sku: cur.sku });
+  } else {
+    switchTab('runway');
+  }
 }
 
 function startHeroAutoGlide() {
   stopHeroAutoGlide();
-  if (RUNWAY.length < 2) return;
+  if (ALL_RUNWAY.length < 2) return;
   heroAutoTimer = setInterval(() => {
     const shopActive = document.getElementById('screenShop')?.classList.contains('active');
     if (shopActive && !document.hidden) {
-      heroRunwayIdx = (heroRunwayIdx + 1) % RUNWAY.length;
+      heroRunwayIdx = (heroRunwayIdx + 1) % ALL_RUNWAY.length;
       layoutHeroRunway(true);
     }
   }, 4200);
@@ -3760,7 +4254,7 @@ function restartHeroAutoGlide() {
   if (!stage) return;
   let sx = 0, lx = 0, drag = false, moved = false;
   stage.addEventListener('pointerdown', e => {
-    if (e.target.closest('button') || e.target.closest('.hero-glass-bar') || RUNWAY.length < 2) return;
+    if (e.target.closest('button') || e.target.closest('.hero-glass-bar') || ALL_RUNWAY.length < 2) return;
     drag = true; moved = false; sx = lx = e.clientX;
     stopHeroAutoGlide();
   });
@@ -3789,6 +4283,124 @@ function restartHeroAutoGlide() {
   stage.addEventListener('pointercancel', end);
   stage.addEventListener('pointerleave', end);
 })();
+
+/* ---- CART-ONLY SMART VOICE SYSTEM (00:00–06:00 QUIET HOURS) ---- */
+function isQuietHoursNow() {
+  const h = new Date().getHours();
+  return h >= 0 && h < 6;
+}
+
+function syncVoiceBtnUI() {
+  const btn = document.getElementById('voiceToggleBtn');
+  if (!btn) return;
+  btn.style.display = STORE_CONTROLS.enableCartVoice === false ? 'none' : 'inline-flex';
+  btn.textContent = voiceEnabled ? '🔊' : '🔇';
+  btn.classList.toggle('muted', !voiceEnabled);
+}
+
+function toggleCartVoice() {
+  voiceEnabled = !voiceEnabled;
+  localStorage.setItem('dbb_voice_enabled_v62', voiceEnabled ? '1' : '0');
+  syncVoiceBtnUI();
+  if (!voiceEnabled && 'speechSynthesis' in window) {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
+  showToast(voiceEnabled
+    ? (SITE_LANG === 'en' ? '🔊 Cart voice alert ON' : '🔊 কার্ট ভয়েস অ্যালার্ট চালু হয়েছে')
+    : (SITE_LANG === 'en' ? '🔇 Cart voice muted' : '🔇 কার্ট ভয়েস মিউট করা হয়েছে'));
+}
+
+let cachedSpeechVoices = [];
+if ('speechSynthesis' in window) {
+  const loadVoices = () => {
+    try { cachedSpeechVoices = window.speechSynthesis.getVoices() || []; } catch (e) {}
+  };
+  loadVoices();
+  if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+  }
+}
+
+function catToBanglaSpeech(cat) {
+  const map = {
+    'Three-Piece': 'থ্রি-পিস', 'Shirt': 'শার্ট', 'Pant': 'প্যান্ট', 'Panjabi': 'পাঞ্জাবি',
+    'Saree': 'শাড়ি', 'Kurti': 'কুর্তি', 'Borka': 'বোরকা', 'T-Shirt': 'টি-শার্ট',
+    'Polo': 'পোলো শার্ট', 'Blazer': 'ব্লেজার', 'Sunglass': 'সানগ্লাস', 'Perfume': 'পারফিউম',
+    'Cosmetics': 'কসমেটিকস', 'Watch': 'ঘড়ি', 'Shoes': 'জুতা', 'Bag': 'ব্যাগ',
+    'Boys Wear': 'বয়েজ ড্রেস', 'Girls Wear': 'গার্লস ড্রেস', 'Baby Set': 'বেবি সেট'
+  };
+  return map[cat] || cat || 'পোশাক';
+}
+
+function subCatToBanglaSpeech(sub) {
+  const map = {
+    'Formal': 'ফরমাল', 'Casual': 'ক্যাজুয়াল', 'Half Sleeve': 'হাফ স্লিভ', 'Check': 'চেক',
+    'Denim': 'ডেনিম', 'Oxford': 'অক্সফোর্ড', 'Chino': 'চিনো', 'Jeans': 'জিন্স',
+    'Gabardine': 'গ্যাবার্ডিন', 'Cargo': 'কার্গো', 'Cotton': 'কটন', 'Kabli': 'কাবলি',
+    'Festive': 'ফেস্টিভ', 'Embroidered': 'এমব্রয়ডারি', 'Silk': 'সিল্ক', 'Lawn': 'লন',
+    'Party Wear': 'পার্টি', 'Jamdani': 'জামদানি', 'Katan': 'কাতান', 'Dubai Cherry': 'দুবাই চেরি',
+    'Abaya': 'আবায়া', 'Kaftan': 'কাফতান', 'Polarized': 'পোলারাইজড', 'Aviator': 'এভিয়েটর'
+  };
+  if (!sub || sub === 'General') return '';
+  return map[sub] ? map[sub] + ' ' : '';
+}
+
+function numberToBanglaSpeech(n) {
+  const num = Math.round(Number(n) || 0);
+  if (num <= 0) return '';
+  const bnDig = (v) => String(v).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+  if (num >= 1000 && num < 100000) {
+    const k = Math.floor(num / 1000);
+    const rem = num % 1000;
+    const h = Math.floor(rem / 100);
+    const tail = rem % 100;
+    if (rem === 0) return `${bnDig(k)} হাজার`;
+    if (tail === 0) return `${bnDig(k)} হাজার ${bnDig(h)}শো`;
+    if (h === 0) return `${bnDig(k)} হাজার ${bnDig(tail)}`;
+    return `${bnDig(k)} হাজার ${bnDig(h)}শো ${bnDig(tail)}`;
+  }
+  if (num >= 100 && num < 1000) {
+    const h = Math.floor(num / 100);
+    const tail = num % 100;
+    return tail === 0 ? `${bnDig(h)}শো` : `${bnDig(h)}শো ${bnDig(tail)}`;
+  }
+  return bnDig(num);
+}
+
+function speakCartAddition(p) {
+  if (!p || !voiceEnabled || STORE_CONTROLS.enableCartVoice === false) return;
+  if (isQuietHoursNow()) return;
+  if (!('speechSynthesis' in window)) return;
+  try {
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    const voices = cachedSpeechVoices.length ? cachedSpeechVoices : (synth.getVoices ? synth.getVoices() : []);
+    const priceNum = Number(p.price) || 0;
+    const isEn = SITE_LANG === 'en';
+    const bnVoice = voices.find(v => /^bn/i.test(v.lang));
+    const enVoice = voices.find(v => /^en/i.test(v.lang));
+
+    if (!isEn) {
+      const catBn = catToBanglaSpeech(p.category);
+      const subBn = subCatToBanglaSpeech(p.subCategory);
+      const priceBn = numberToBanglaSpeech(priceNum);
+      const phrase = priceBn
+        ? `${priceBn} টাকা দামের ${subBn}${catBn} কার্টে যোগ হলো।`
+        : `${subBn}${catBn} কার্টে যোগ হলো।`;
+      const utt = new SpeechSynthesisUtterance(phrase);
+      if (bnVoice) utt.voice = bnVoice;
+      utt.lang = (bnVoice && bnVoice.lang) || 'bn-BD';
+      utt.rate = 0.96;
+      synth.speak(utt);
+    } else {
+      const utt = new SpeechSynthesisUtterance(`${p.name}, priced at ${priceNum} taka, added to cart.`);
+      if (enVoice) utt.voice = enVoice;
+      utt.lang = (enVoice && enVoice.lang) || 'en-US';
+      utt.rate = 0.98;
+      synth.speak(utt);
+    }
+  } catch (e) {}
+}
 
 </script>
 </body>

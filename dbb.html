@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Admin Studio V6.1.3 — DHALUA BIG BAZAR</title>
+  <title>Admin Studio V6.2.1 — DHALUA BIG BAZAR</title>
   <meta name="theme-color" content="#4A1221" />
   <link rel="icon" href="icon-192.png" />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -269,10 +269,16 @@
   </style>
 </head>
 <body>
+  <div id="directBlockScreen" style="display:none;position:fixed;inset:0;z-index:9999;background:#4A1221;color:#F5F1E8;align-items:center;justify-content:center;text-align:center;padding:24px;flex-direction:column;">
+    <div style="font-size:44px;margin-bottom:10px;">⛔</div>
+    <h2 style="margin:0 0 8px;font-family:'Cormorant Garamond',serif;font-size:26px;color:#F3E9D2;">সরাসরি অ্যাক্সেস অনুমোদিত নয়</h2>
+    <p style="margin:0 0 16px;font-size:13px;color:#E5C983;max-width:320px;line-height:1.5;">নিরাপত্তার কারণে এই প্যানেলটি সরাসরি ব্রাউজারে খোলা ব্লক করা হয়েছে। স্টোরে ফিরিয়ে নেওয়া হচ্ছে...</p>
+    <a href="index.html" style="background:#C8A24A;color:#2B0912;padding:9px 18px;border-radius:999px;font-weight:700;font-size:13px;text-decoration:none;">🛍️ স্টোরে ফিরে যান</a>
+  </div>
   <header>
     <div>
-      <h1>DHALUA ADMIN V6.1.3</h1>
-      <div style="font-size:10px;color:var(--gold-soft);">Clean Studio • Batch ZIP • Prompts • CRM • Profit</div>
+      <h1>DHALUA ADMIN V6.2.1</h1>
+      <div style="font-size:10px;color:var(--gold-soft);">Secure Portal • Batch ZIP • Voice • CRM • Profit</div>
     </div>
     <div class="hdr-actions">
       <button class="hdr-pill" id="lockBtn" style="display:none;" onclick="lockAdmin()">🔒 লক</button>
@@ -424,6 +430,13 @@
             <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--burgundy);">
               <input type="checkbox" id="autoTightCrop" checked /> অটো টাইট-ক্রপ (অতিরিক্ত মার্জিন কেটে মডেল ৩ডি রানওয়েতে বড় দেখাবে)
             </label>
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--burgundy);margin-top:2px;">
+              <span>🧹 ফ্লোর-শ্যাডো ক্লিন:</span>
+              <select id="shadowCleanLevel" class="field" style="width:auto;margin:0;padding:4px 8px;font-size:11.5px;">
+                <option value="normal" selected>স্বাভাবিক (সাদা/আইভরি ড্রেস নিরাপদ)</option>
+                <option value="strong">শক্তিশালী (মেঝের ধূসর দাগ পরিষ্কার)</option>
+              </select>
+            </div>
           </div>
 
           <div class="bulk-zip-box">
@@ -541,7 +554,7 @@
             </div>
             <div class="sw-row">
               <div class="sw-info"><div class="sw-title">ওয়েব অর্ডার (Web Checkout)</div><div class="sw-sub">ওয়েবসাইটের ফর্ম দিয়ে সরাসরি অর্ডার চালু রাখুন</div></div>
-              <label class="sw-toggle"><input type="checkbox" id="ctl_enableWebOrder" checked /><span class="sw-slider"></span></label>
+              <label class="sw-toggle"><input type="checkbox" id="ctl_enableWebOrder" /><span class="sw-slider"></span></label>
             </div>
             <div class="sw-row">
               <div class="sw-info"><div class="sw-title">WhatsApp ডাইরেক্ট অর্ডার বাটন</div><div class="sw-sub">Order in WhatsApp বাটন চালু/বন্ধ</div></div>
@@ -556,14 +569,12 @@
               <label class="sw-toggle"><input type="checkbox" id="ctl_enableReviews" checked /><span class="sw-slider"></span></label>
             </div>
             <div class="sw-row">
+              <div class="sw-info"><div class="sw-title">🔊 কার্ট ভয়েস অ্যালার্ট (শুধু কার্টে যোগে)</div><div class="sw-sub">রাত ১২টা–সকাল ৬টা কোয়ায়েট আওয়ার ও হেডার মিউটসহ</div></div>
+              <label class="sw-toggle"><input type="checkbox" id="ctl_enableCartVoice" checked /><span class="sw-slider"></span></label>
+            </div>
+            <div class="sw-row">
               <div class="sw-info"><div class="sw-title">রিসেন্টলি ভিউড ও কার্ট রিমাইন্ডার</div><div class="sw-sub">আগে দেখা পোশাক ও ব্যাগ রিমাইন্ডার</div></div>
               <label class="sw-toggle"><input type="checkbox" id="ctl_enableRecentReminder" checked /><span class="sw-slider"></span></label>
-            </div>
-<div class="sw-sub">ফ্রি ব্রাউজার ২ডি ট্রাই-অন সুইচ</div></div>
-              <label class="sw-toggle"><input type="checkbox" id="ctl_enableTryon2D" checked /><span class="sw-slider"></span></label>
-            </div>
-<div class="sw-sub">অপশনাল AI ট্রাই-অন বাটন সুইচ</div></div>
-              <label class="sw-toggle"><input type="checkbox" id="ctl_enableTryonAI" /><span class="sw-slider"></span></label>
             </div>
           </div>
 
@@ -735,8 +746,24 @@
 
 <script>
 const CFG = window.DBB_CONFIG || {};
-const SESSION_PIN_KEY = 'dbb_admin_pin_v60';
+const SESSION_PIN_KEY = 'dbb_admin_pin_v62';
 const IS_EMBED = new URLSearchParams(window.location.search).get('embed') === '1';
+const IS_FRAMED = (function(){ try { return window.self !== window.top; } catch (e) { return true; } })();
+
+function escapeHtml(str) {
+  return String(str === undefined || str === null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+async function adminPost(action, extra) {
+  const payload = Object.assign({ action, pin: ADMIN_PIN }, extra || {});
+  const res = await fetch(CFG.APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
+  return await res.json();
+}
 let ADMIN_COUPONS = [];
 let ADMIN_PIN = '';
 let ADMIN_PRODUCTS = [];
@@ -1000,7 +1027,7 @@ async function loadAdminProducts() {
   const el = document.getElementById('manageList');
   el.innerHTML = '<p style="font-size:13px;color:var(--muted);text-align:center;padding:18px 0;">⏳ Google Sheet থেকে সকল পণ্য লোড হচ্ছে...</p>';
   try {
-    const res = await (await fetch(`${CFG.APPS_SCRIPT_URL}?action=getAdminProducts&pin=${encodeURIComponent(ADMIN_PIN)}`)).json();
+    const res = await adminPost('getAdminProducts');
     if (!res.ok) { el.innerHTML = `<p style="color:var(--red);">${res.error}</p>`; return; }
     ADMIN_PRODUCTS = res.products || [];
     updateAdminKpis();
@@ -1052,7 +1079,7 @@ function renderManageList() {
               <span class="m-sku">${p.sku}</span>
               <span class="st-pill ${stClass}">${p.status}</span>
             </div>
-            <div class="m-name">${p.name}</div>
+            <div class="m-name">${escapeHtml(p.name)}</div>
             <div class="m-crumb">${[p.department, p.category, p.subCategory].filter(Boolean).join(' › ')} ${p.fabric ? '• ' + p.fabric : ''}</div>
           </div>
         </div>
@@ -1171,7 +1198,10 @@ function openFullEdit(sku) {
     const prev = document.getElementById('prev-' + slot);
     const badge = document.getElementById('badge-' + slot);
     if (mapExisting[slot]) {
-      prev.src = mapExisting[slot]; prev.style.display = 'block';
+      const rawPrev = String(mapExisting[slot]);
+      prev.src = rawPrev.indexOf('lh3.googleusercontent.com/d/') !== -1 && rawPrev.indexOf('#q=') === -1
+        ? rawPrev.replace(/=(w\d+(-r[wp])?|s\d+)$/, '=s0') : rawPrev;
+      prev.style.display = 'block';
       badge.textContent = '✓ আগের ছবি আছে (বদলাতে নতুন দিন)';
       badge.style.display = 'block';
     } else {
@@ -1248,12 +1278,25 @@ function getActiveSubCat() {
   if (sel === '__CUSTOM__') return document.getElementById('pSubCatCustom').value.trim() || 'General';
   return sel || 'General';
 }
+function buildUniqueSku(code, usedSet) {
+  const used = usedSet || new Set([
+    ...ADMIN_PRODUCTS.map(p => String(p.sku || '').toUpperCase()),
+    ...batchQueue.map(q => String(q.sku || '').toUpperCase())
+  ]);
+  for (let tries = 0; tries < 200; tries++) {
+    const candidate = `DBB-${code}-${Math.floor(105 + Math.random() * 890)}`;
+    if (!used.has(candidate)) { used.add(candidate); return candidate; }
+  }
+  const fallback = `DBB-${code}-${String(Date.now()).slice(-4)}`;
+  used.add(fallback);
+  return fallback;
+}
 function generateNextSku() {
   if (editingSku) return showToast('এডিট মোডে SKU পরিবর্তন করা যাবে না');
   const dept = document.getElementById('pDept').value;
   const cat = document.getElementById('pCat').value;
   const code = (TAXONOMY[dept] && TAXONOMY[dept][cat] && TAXONOMY[dept][cat].code) || 'IT';
-  document.getElementById('pSku').value = `DBB-${code}-${Math.floor(105 + Math.random() * 890)}`;
+  document.getElementById('pSku').value = buildUniqueSku(code);
   updateDrivePreview();
 }
 function updateDrivePreview() {
@@ -1400,10 +1443,10 @@ function processCanvasRegion(img, sx, sy, sw, sh, cleanBg) {
       const dist = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
       const maxC = Math.max(r, g, b);
       const minC = Math.min(r, g, b);
-      const isNeutralShadow =
-        (maxC - minC) < 22 &&
-        minC > 148 &&
-        (y > dh * 0.52 || x < dw * 0.25 || x > dw * 0.75);
+      const strongShadow = (document.getElementById('shadowCleanLevel')?.value === 'strong');
+      const isNeutralShadow = strongShadow
+        ? ((maxC - minC) < 24 && minC > 142 && (y > dh * 0.50 || x < dw * 0.28 || x > dw * 0.72))
+        : ((maxC - minC) < 16 && minC > 186 && (y > dh * 0.65 || x < dw * 0.18 || x > dw * 0.82));
 
       const isBg =
         a < 25 ||
@@ -1682,7 +1725,10 @@ async function handleBulkGeminiZip(e) {
     const defaultPrice = Number(document.getElementById('pPrice').value) || 2500;
     const defaultFabric = document.getElementById('pFabric').value.trim() || 'Premium Collection';
     const code = (TAXONOMY[dept] && TAXONOMY[dept][cat] && TAXONOMY[dept][cat].code) || 'IT';
-    let skuSeed = Math.floor(200 + Math.random() * 650);
+    const usedSkus = new Set([
+      ...ADMIN_PRODUCTS.map(p => String(p.sku || '').toUpperCase()),
+      ...batchQueue.map(q => String(q.sku || '').toUpperCase())
+    ]);
 
     let added = 0;
     for (let idx = 0; idx < folderNames.length; idx++) {
@@ -1702,7 +1748,7 @@ async function handleBulkGeminiZip(e) {
 
       const meta = csvMeta[fName.toLowerCase()] || {};
       const niceName = meta.name || cleanTitleFromFolder(fName);
-      const sku = `DBB-${code}-${skuSeed + idx}`;
+      const sku = buildUniqueSku(code, usedSkus);
 
       batchQueue.push({
         sku,
@@ -1759,15 +1805,30 @@ async function publishSingleNow() {
 async function publishBatchQueue() {
   if (!batchQueue.length) return;
   const btn = document.getElementById('pubQueueBtn');
-  btn.disabled = true; btn.textContent = '⏳ সেভ হচ্ছে...';
+  btn.disabled = true;
+  const total = batchQueue.length;
+  const CHUNK = 2; // 2 dresses per request avoids Apps Script timeout/payload limits
+  let savedTotal = 0;
   try {
-    const res = await (await fetch(CFG.APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'batchPublish', pin: ADMIN_PIN, items: batchQueue }) })).json();
-    if (res.ok) {
-      showToast(`✅ ${batchQueue.length} টি প্রোডাক্ট Drive ফোল্ডারে সেভ ও লাইভ হয়েছে!`);
-      batchQueue = []; renderQueue();
+    while (batchQueue.length) {
+      const slice = batchQueue.slice(0, CHUNK);
+      btn.textContent = `⏳ সেভ হচ্ছে (${savedTotal + 1}-${Math.min(total, savedTotal + slice.length)} / ${total})...`;
+      const res = await adminPost('batchPublish', { items: slice });
+      if (!res.ok) {
+        showToast(`❌ ${savedTotal}/${total} পর এরর: ${res.error}`);
+        break;
+      }
+      savedTotal += slice.length;
+      batchQueue.splice(0, slice.length);
+      renderQueue();
+    }
+    if (savedTotal > 0) {
+      showToast(`✅ ${savedTotal}/${total} টি প্রোডাক্ট Drive ফোল্ডারে সেভ ও লাইভ হয়েছে!`);
       loadAdminProducts();
-    } else showToast('❌ ' + res.error);
-  } catch (e) { showToast('❌ ' + e.message); }
+    }
+  } catch (e) {
+    showToast(`❌ ${savedTotal}/${total} পর নেটওয়ার্ক এরর: ` + e.message);
+  }
   btn.disabled = false; btn.textContent = '🚀 সব একসাথে Publish';
 }
 
@@ -1775,7 +1836,7 @@ async function pingBackend() {
   const log = document.getElementById('syncLog');
   log.textContent = '⏳ Apps Script API টেস্ট করা হচ্ছে...';
   try {
-    const res = await (await fetch(CFG.APPS_SCRIPT_URL + '?action=ping')).json();
+    const res = await adminPost('adminPing');
     if (res.ok) {
       if (res.driveUrl) document.getElementById('openDriveLink').href = res.driveUrl;
       log.textContent = `✅ কানেকশন সফল (${res.version || 'v5.2'})!
@@ -1813,7 +1874,7 @@ async function loadOrders() {
   const el = document.getElementById('ordersList');
   el.innerHTML = '<p style="font-size:13px;color:var(--muted);">⏳ অর্ডার ও কাস্টমার CRM ডেটা লোড হচ্ছে...</p>';
   try {
-    const res = await (await fetch(`${CFG.APPS_SCRIPT_URL}?action=getOrders&pin=${encodeURIComponent(ADMIN_PIN)}`)).json();
+    const res = await adminPost('getOrders');
     if (!res.ok) { el.innerHTML = `<p style="color:var(--red);">${res.error}</p>`; return; }
     ADMIN_ORDERS = res.orders || [];
     renderOrdersList();
@@ -1889,12 +1950,12 @@ function renderOrdersList() {
           <strong style="color:var(--burgundy);">${o.orderId}</strong>
           <span style="font-size:11px;color:var(--muted);">${o.date}</span>
         </div>
-        <div style="font-size:13px;font-weight:700;">${o.customerName} • <a href="tel:${o.phone}" style="color:var(--burgundy);">${o.phone}</a></div>
+        <div style="font-size:13px;font-weight:700;">${escapeHtml(o.customerName)} • <a href="tel:${escapeHtml(o.phone)}" style="color:var(--burgundy);">${escapeHtml(o.phone)}</a></div>
         <div class="crm-row">${badges.join('')}</div>
-        <div style="font-size:12px;color:var(--muted);margin:3px 0;">📍 ${o.address}</div>
+        <div style="font-size:12px;color:var(--muted);margin:3px 0;">📍 ${escapeHtml(o.address)}</div>
         <div style="font-size:12px;background:#fff;padding:6px 8px;border-radius:8px;margin:6px 0;">
-          ${o.summary}${o.couponCode ? ` <strong style="color:var(--green);">[${o.couponCode} -৳${o.discount}]</strong>` : ''}
-          ${o.notes ? `<div style="font-size:11px;color:#B91C1C;margin-top:3px;">📝 ${o.notes}</div>` : ''}
+          ${escapeHtml(o.summary)}${o.couponCode ? ` <strong style="color:var(--green);">[${escapeHtml(o.couponCode)} -৳${o.discount}]</strong>` : ''}
+          ${o.notes ? `<div style="font-size:11px;color:#B91C1C;margin-top:3px;">📝 ${escapeHtml(o.notes)}</div>` : ''}
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
           <strong style="color:var(--burgundy);">৳${Number(o.total || 0).toLocaleString()} (${o.paymentMethod})</strong>
@@ -1954,7 +2015,7 @@ async function loadProfitSummary() {
   const el = document.getElementById('profitContent');
   el.innerHTML = '<p style="font-size:13px;color:var(--muted);text-align:center;padding:18px 0;">⏳ লাভ-ক্ষতির হিসাব তৈরি হচ্ছে...</p>';
   try {
-    const res = await (await fetch(`${CFG.APPS_SCRIPT_URL}?action=getProfitSummary&pin=${encodeURIComponent(ADMIN_PIN)}`)).json();
+    const res = await adminPost('getProfitSummary');
     if (!res.ok) { el.innerHTML = `<p style="color:var(--red);">${res.error}</p>`; return; }
     const td = res.today || {}, mo = res.month || {}, inv = res.inventory || {}, at = res.allTime || {};
     const top = res.topSelling || [], low = res.lowStock || [], miss = res.missingBuyList || [];
@@ -2046,7 +2107,7 @@ async function loadAdminReviews() {
   const el = document.getElementById('reviewsAdminList');
   el.innerHTML = '<p style="font-size:13px;color:var(--muted);text-align:center;padding:18px 0;">⏳ রিভিউ লোড হচ্ছে...</p>';
   try {
-    const res = await (await fetch(`${CFG.APPS_SCRIPT_URL}?action=getAdminReviews&pin=${encodeURIComponent(ADMIN_PIN)}`)).json();
+    const res = await adminPost('getAdminReviews');
     if (!res.ok) { el.innerHTML = `<p style="color:var(--red);">${res.error}</p>`; return; }
     const list = res.reviews || [];
     if (!list.length) {
@@ -2059,14 +2120,14 @@ async function loadAdminReviews() {
       return `
         <div class="rev-card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-            <strong style="color:var(--burgundy);font-size:12.5px;">${r.sku} • ${r.customerName}</strong>
+            <strong style="color:var(--burgundy);font-size:12.5px;">${escapeHtml(r.sku)} • ${escapeHtml(r.customerName)}</strong>
             <span class="st-pill ${stClass}">${r.status}</span>
           </div>
           <div style="display:flex;gap:10px;align-items:flex-start;">
             ${r.photoUrl ? `<a href="${r.photoUrl}" target="_blank"><img class="rev-thumb" src="${r.photoUrl}" alt="Review Photo" /></a>` : ''}
             <div style="flex:1;min-width:0;">
               <div style="color:#D97706;font-size:13px;letter-spacing:1px;">${stars}</div>
-              <div style="font-size:12.5px;color:var(--ink);margin:3px 0;">${r.comment}</div>
+              <div style="font-size:12.5px;color:var(--ink);margin:3px 0;">${escapeHtml(r.comment)}</div>
               <div style="font-size:10.5px;color:var(--muted);">${r.date}${r.phone ? ' • 📞 ' + r.phone : ''}</div>
             </div>
           </div>
@@ -2139,7 +2200,7 @@ async function loadPosterImageAndRender() {
 
   const slot = document.getElementById('posterSlot').value || 'main';
   try {
-    const res = await (await fetch(`${CFG.APPS_SCRIPT_URL}?action=getProductImageData&pin=${encodeURIComponent(ADMIN_PIN)}&sku=${encodeURIComponent(curPosterProduct.sku)}&slot=${encodeURIComponent(slot)}`)).json();
+    const res = await adminPost('getProductImageData', { sku: curPosterProduct.sku, slot });
     if (res.ok && res.dataUrl) {
       await new Promise(resolve => {
         const im = new Image();
@@ -2345,7 +2406,7 @@ function appendLookSku(sku) {
 
 async function loadAdminSettings() {
   try {
-    const res = await (await fetch(`${CFG.APPS_SCRIPT_URL}?action=getAdminSettings&pin=${encodeURIComponent(ADMIN_PIN)}`)).json();
+    const res = await adminPost('getAdminSettings');
     if (!res.ok) return;
     const c = res.controls || {};
     const st = res.store || {};
@@ -2368,6 +2429,7 @@ async function loadAdminSettings() {
     setChk('ctl_enableFullLook', c.enableFullLook);
     setChk('ctl_enableWebOrder', c.enableWebOrder);
     setChk('ctl_enableWaOrder', c.enableWaOrder);
+    setChk('ctl_enableCartVoice', c.enableCartVoice !== false);
     setChk('ctl_enableSizeCalc', c.enableSizeCalc);
     setChk('ctl_enableReviews', c.enableReviews);
     setChk('ctl_enableRecentReminder', c.enableRecentReminder);
@@ -2403,6 +2465,7 @@ async function saveMasterControls() {
     ENABLE_FULL_LOOK: chk('ctl_enableFullLook'),
     ENABLE_WEB_ORDER: chk('ctl_enableWebOrder'),
     ENABLE_WA_ORDER: chk('ctl_enableWaOrder'),
+    ENABLE_CART_VOICE: chk('ctl_enableCartVoice'),
     ENABLE_SIZE_CALC: chk('ctl_enableSizeCalc'),
     ENABLE_REVIEWS: chk('ctl_enableReviews'),
     ENABLE_RECENT_REMINDER: chk('ctl_enableRecentReminder')
@@ -2512,8 +2575,32 @@ async function toggleWeeklyBackup(enable) {
   } catch (e) { showToast('❌ ' + e.message); }
 }
 
-// Auto-restore verified session on refresh (clears automatically when browser tab closes)
-(function bootSession() {
+// V6.2 Direct-Access Block + postMessage Auth Handshake
+(function bootSecurePortal() {
+  if (!IS_EMBED || !IS_FRAMED) {
+    document.querySelector('header').style.display = 'none';
+    document.querySelector('.container').style.display = 'none';
+    const blk = document.getElementById('directBlockScreen');
+    if (blk) blk.style.display = 'flex';
+    setTimeout(() => { window.location.replace('index.html'); }, 1100);
+    return;
+  }
+
+  window.addEventListener('message', e => {
+    if (window.location.origin && window.location.origin !== 'null' && e.origin !== window.location.origin) return;
+    if (!e.data || typeof e.data !== 'object') return;
+    if (e.data.type === 'dbb-init-auth' && e.data.pin && !ADMIN_PIN) {
+      verifyAdminPin(String(e.data.pin));
+    }
+  });
+
+  // Notify parent iframe host that dbb.html is ready for session handshake
+  try {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'dbb-admin-ready' }, window.location.origin || '*');
+    }
+  } catch (err) {}
+
   const saved = sessionStorage.getItem(SESSION_PIN_KEY);
   if (saved) verifyAdminPin(saved);
 })();
