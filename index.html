@@ -365,7 +365,7 @@ window.DBB_CONFIG = {
 
     /* ============ 4. TAB 2: SUNLIT ARCHWAY 3D RUNWAY ============ */
     .runway-studio {
-      position: relative; height: 57vh; min-height: 395px; max-height: 505px; overflow: hidden;
+      position: relative; height: 63vh; min-height: 430px; max-height: 590px; overflow: hidden;
       background: linear-gradient(180deg, #E8E1D7 0%, #EFEAE2 60%, #E5DDD2 100%);
       display: flex; align-items: flex-end; justify-content: center;
       touch-action: pan-y; user-select: none; cursor: grab;
@@ -401,7 +401,7 @@ window.DBB_CONFIG = {
     }
     .back-view-pill.show { opacity: 1; }
     .runway-figure {
-      position: absolute; bottom: 16px; height: 87%; width: 78%;
+      position: absolute; bottom: 8px; height: 95%; width: 84%;
       display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
       cursor: pointer; will-change: transform, opacity, filter; transform-origin: center bottom;
     }
@@ -411,8 +411,11 @@ window.DBB_CONFIG = {
     }
     .runway-figure img, .runway-figure video {
       max-height: 100%; max-width: 100%; object-fit: contain; object-position: bottom center;
-      pointer-events: none; filter: drop-shadow(0 18px 20px rgba(40, 26, 20, 0.18));
+      pointer-events: none; image-rendering: high-quality;
+      filter: drop-shadow(0 14px 18px rgba(40, 26, 20, 0.16));
     }
+    .runway-media-wrap { transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+    .runway-media-wrap.rw-dragging { transition: none; }
     .runway-figure video { border-radius: 140px 140px 12px 12px; mix-blend-mode: darken; }
     .runway-shadow { width: 48%; height: 13px; margin-top: -7px; border-radius: 50%; background: radial-gradient(ellipse, rgba(35, 22, 18, 0.30) 0%, transparent 72%); pointer-events: none; }
     .runway-nav-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 22px 6px; }
@@ -1105,6 +1108,191 @@ window.DBB_CONFIG = {
     .lb-pill.focus-type { border-color: rgba(200,162,74,0.5); color: #F3E9D2; font-size: 11px; padding: 4px 10px; }
     .lb-pill.focus-type.active { background: #F5F1E8; color: #4A1221; border-color: #F5F1E8; }
 
+
+    /* ============================================================
+       V6.3.1: AUTO DESKTOP/MOBILE SPLIT-SCREEN + UNIQUE BOUTIQUE UPGRADES
+       ============================================================ */
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    .runway-layout { display: block; }
+    .detail-body-grid { display: block; }
+
+    /* Desktop Split-Screen Runway & 2-Column Detail Modal (Auto-detected >= 900px) */
+    @media (min-width: 900px) {
+      .app-shell { max-width: 1220px; }
+      .top-bar { padding: 12px 24px 10px; }
+      .logo-script { font-size: 30px; }
+      .top-tabs { gap: 28px; }
+      .top-tab { font-size: 15px; }
+      .hero-runway-card { margin: 16px 24px 12px; }
+      .hero-runway-stage { height: 390px !important; }
+      .shop-toolbar { padding: 10px 24px 6px; }
+      .shop-section-head { padding: 10px 24px 8px; }
+      .shop-grid { padding: 0 24px 28px; gap: 16px; }
+
+      .runway-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.55fr) minmax(330px, 1fr);
+        gap: 20px;
+        align-items: start;
+        padding: 14px 24px 32px;
+      }
+      .runway-studio {
+        height: calc(100vh - 135px);
+        min-height: 540px;
+        max-height: 760px;
+        border-radius: 22px;
+        border: 1px solid var(--hairline);
+        box-shadow: 0 12px 34px rgba(74, 18, 33, 0.08);
+      }
+      .runway-side-panel {
+        position: sticky;
+        top: 78px;
+        background: #FFFDF9;
+        border: 1px solid var(--hairline);
+        border-radius: 22px;
+        padding: 14px 16px 18px;
+        box-shadow: 0 10px 28px rgba(74, 18, 33, 0.06);
+      }
+      .runway-cat-bar { background: transparent; padding: 2px 0 8px; }
+      .runway-nav-row { padding: 6px 4px 6px; }
+      .runway-dock { padding: 10px 2px 4px; max-width: none; }
+
+      #detailSheet {
+        max-width: 980px;
+        padding: 16px 24px 26px;
+        max-height: 92vh;
+      }
+      .detail-body-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+        gap: 24px;
+        align-items: start;
+      }
+      .detail-left-col { position: sticky; top: 8px; }
+      .detail-left-col .studio-stage { height: 420px; }
+    }
+
+    /* 1-Tap Hanger <-> Model Grid View Toggle */
+    .shop-subbar-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-top: 8px; flex-wrap: wrap;
+    }
+    .view-toggle-group {
+      display: inline-flex; background: #EFEAE2; border: 1px solid var(--hairline);
+      border-radius: 999px; padding: 2px; gap: 2px; flex-shrink: 0;
+    }
+    .view-tog-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-family: inherit; font-size: 11px; font-weight: 700;
+      padding: 4px 10px; border-radius: 999px; cursor: pointer; transition: all 0.18s;
+      white-space: nowrap;
+    }
+    .view-tog-btn.active {
+      background: var(--burgundy); color: #F5F1E8;
+      box-shadow: 0 2px 6px rgba(74,18,33,0.18);
+    }
+
+    /* 1-Tap Budget & In-Stock Quick Filter Pills */
+    .quick-filter-strip {
+      display: flex; align-items: center; gap: 6px;
+      overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0;
+    }
+    .quick-filter-strip::-webkit-scrollbar { display: none; }
+    .qf-pill {
+      padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(74,18,33,0.18);
+      background: #FFFDF9; color: var(--ink); font-family: inherit;
+      font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+      transition: all 0.16s;
+    }
+    .qf-pill.active {
+      background: #4A1221; color: #F5F1E8; border-color: #4A1221;
+    }
+    .qf-pill.stock-pill.active {
+      background: #137333; border-color: #137333; color: #FFFFFF;
+    }
+
+    /* Auto Fabric & Care Badges */
+    .care-badges-row {
+      display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 10px;
+    }
+    .care-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px;
+      background: #FAF6EE; border: 1px solid rgba(200,162,74,0.42);
+      color: #5C3A21; font-size: 10.5px; font-weight: 600;
+    }
+
+    /* Showroom Reserve Button */
+    .showroom-reserve-btn {
+      width: 100%; margin-top: 8px; padding: 9px 12px; border-radius: 11px;
+      border: 1px dashed rgba(74,18,33,0.38); background: #FFFDF9; color: var(--burgundy);
+      font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      transition: background 0.18s;
+    }
+    .showroom-reserve-btn:active { background: #F5EFE4; transform: scale(0.985); }
+
+    /* Compare Toggle on Shop Card + Floating Compare Bar + Side-by-Side Compare Modal */
+    .cmp-card-btn {
+      position: absolute; top: 42px; right: 8px; z-index: 4;
+      width: 28px; height: 28px; border-radius: 50%;
+      border: 1px solid rgba(74,18,33,0.16); background: rgba(255,253,249,0.92);
+      color: var(--ink); font-size: 12px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      backdrop-filter: blur(4px); transition: all 0.18s;
+    }
+    .cmp-card-btn.picked {
+      background: var(--burgundy); color: #F5F1E8; border-color: var(--gold);
+      box-shadow: 0 3px 8px rgba(74,18,33,0.28);
+    }
+    .compare-float-bar {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      z-index: 260; display: none; align-items: center; gap: 8px;
+      background: #4A1221; color: #F5F1E8; padding: 8px 12px;
+      border-radius: 999px; border: 1.5px solid #C8A24A;
+      box-shadow: 0 10px 28px rgba(42, 10, 18, 0.35);
+      max-width: calc(100vw - 24px);
+    }
+    .compare-float-bar.show { display: flex; }
+    .cmp-go-btn {
+      background: #C8A24A; color: #240810; border: none; border-radius: 999px;
+      padding: 6px 12px; font-family: inherit; font-size: 12px; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+    }
+    .cmp-go-btn:disabled { opacity: 0.65; cursor: default; }
+    .cmp-clear-btn {
+      background: rgba(255,255,255,0.14); color: #F5F1E8; border: none;
+      width: 24px; height: 24px; border-radius: 50%; cursor: pointer;
+      font-size: 12px; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .compare-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;
+    }
+    .cmp-col {
+      background: #FFFFFF; border: 1px solid var(--hairline); border-radius: 16px;
+      padding: 10px; display: flex; flex-direction: column; gap: 6px; position: relative;
+    }
+    .cmp-badge-ab {
+      position: absolute; top: 8px; left: 8px; z-index: 2;
+      background: var(--burgundy); color: #F3E9D2; font-size: 10px; font-weight: 800;
+      padding: 2px 8px; border-radius: 999px; border: 1px solid var(--gold);
+    }
+    .cmp-photo {
+      height: 190px; border-radius: 12px; background: var(--stage);
+      display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 6px;
+    }
+    .cmp-photo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .cmp-name { font-size: 13px; font-weight: 700; line-height: 1.25; color: var(--ink); min-height: 32px; }
+    .cmp-price { font-size: 15px; font-weight: 800; color: var(--burgundy); }
+    .cmp-meta-line { font-size: 11px; color: var(--muted); line-height: 1.35; }
+    .rw-zoom-pill {
+      position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 13;
+      background: rgba(74,18,33,0.88); color: #F5F1E8; border: 1px solid #C8A24A;
+      font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 999px;
+      display: none; align-items: center; gap: 6px; cursor: pointer;
+    }
+    .rw-zoom-pill.show { display: inline-flex; }
+
   </style>
 </head>
 <body>
@@ -1195,6 +1383,19 @@ window.DBB_CONFIG = {
       <div class="dept-strip" id="shopDeptStrip"></div>
       <div class="cat-strip" id="shopCatStrip"></div>
       <div class="cat-strip" id="shopSubStrip" style="display:none;"></div>
+      <div class="shop-subbar-row">
+        <div class="quick-filter-strip" id="shopQuickFilterStrip">
+          <button class="qf-pill stock-pill" id="qfStockBtn" onclick="toggleShopInStock()">✓ স্টকে আছে</button>
+          <button class="qf-pill active" data-budget="all" onclick="setShopBudget('all')">সব দাম</button>
+          <button class="qf-pill" data-budget="u2000" onclick="setShopBudget('u2000')">৳২,০০০-এর নিচে</button>
+          <button class="qf-pill" data-budget="2k35k" onclick="setShopBudget('2k35k')">৳২,০০০–৩,৫০০</button>
+          <button class="qf-pill" data-budget="o3500" onclick="setShopBudget('o3500')">৳৩,৫০০+</button>
+        </div>
+        <div class="view-toggle-group" id="shopViewToggle" title="হ্যাঙ্গার বা মডেল ভিউ বদলান">
+          <button class="view-tog-btn active" id="viewBtnHanger" onclick="setShopViewMode('hanger')">🧥 হ্যাঙ্গার</button>
+          <button class="view-tog-btn" id="viewBtnModel" onclick="setShopViewMode('model')">✨ মডেল</button>
+        </div>
+      </div>
     </div>
 
     <div class="shop-section-head">
@@ -1250,27 +1451,32 @@ window.DBB_CONFIG = {
 
   <!-- ==================== TAB 2: SUNLIT ARCHWAY 3D RUNWAY ==================== -->
   <main id="screenRunway" class="screen">
-    <div class="runway-studio" id="runwayStage">
-      <div class="archway-backdrop" id="archBackdrop"></div>
-      <div class="runway-floor-plane"></div>
-      <canvas id="dustCanvas"></canvas>
+    <div class="runway-layout">
+      <div class="runway-studio" id="runwayStage">
+        <div class="archway-backdrop" id="archBackdrop"></div>
+        <div class="runway-floor-plane"></div>
+        <canvas id="dustCanvas"></canvas>
 
-      <span class="back-view-pill" id="backViewPill">পেছনের ভিউ (BACK)</span>
-      <button class="stage-micro-btn tl" onclick="replayCurtain()" title="পর্দা ওপেনিং আবার দেখুন">↺</button>
-      <button class="stage-micro-btn tr" id="autoPlayBtn" onclick="toggleRunwayAutoPlay()" title="অটো ফ্যাশন শো">▸</button>
-      <button class="stage-micro-btn bl" onclick="openCurrentRunwayLightbox()" title="ফুল স্ক্রিন ভিউ ও জুম">⛶</button>
-      <button class="stage-micro-btn br" id="runwayTurnBtn" onclick="toggleCenterModelTurn()" title="মডেল ঘোরান (Front ↔ Back)">↻</button>
+        <span class="back-view-pill" id="backViewPill">পেছনের ভিউ (BACK)</span>
+        <button class="rw-zoom-pill" id="rwZoomPill" onclick="event.stopPropagation(); resetRunwayZoom();">🔍 1.0x • রিসেট ✕</button>
+        <button class="stage-micro-btn tl" onclick="replayCurtain()" title="পর্দা ওপেনিং আবার দেখুন">↺</button>
+        <button class="stage-micro-btn tr" id="autoPlayBtn" onclick="toggleRunwayAutoPlay()" title="অটো ফ্যাশন শো">▸</button>
+        <button class="stage-micro-btn bl" onclick="openCurrentRunwayLightbox()" title="ফুল স্ক্রিন ভিউ ও 5x জুম">⛶</button>
+        <button class="stage-micro-btn br" id="runwayTurnBtn" onclick="toggleCenterModelTurn()" title="মডেল ঘোরান (Front ↔ Back)">↻</button>
+      </div>
+      <div class="runway-side-panel">
+        <div class="runway-cat-bar" id="runwayCatStrip"></div>
+        <div class="runway-nav-row">
+          <button class="thin-arrow" onclick="moveRunway(-1)">←</button>
+          <div class="look-caption" id="runwayCounter">LOOK 01 / 04</div>
+          <button class="thin-arrow" onclick="moveRunway(1)">→</button>
+        </div>
+        <div class="look-progress-wrap">
+          <div class="look-progress-track"><div class="look-progress-fill" id="lookProgressFill"></div></div>
+        </div>
+        <div class="runway-dock" id="runwayDock"></div>
+      </div>
     </div>
-    <div class="runway-cat-bar" id="runwayCatStrip"></div>
-    <div class="runway-nav-row">
-      <button class="thin-arrow" onclick="moveRunway(-1)">←</button>
-      <div class="look-caption" id="runwayCounter">LOOK 01 / 04</div>
-      <button class="thin-arrow" onclick="moveRunway(1)">→</button>
-    </div>
-    <div class="look-progress-wrap">
-      <div class="look-progress-track"><div class="look-progress-fill" id="lookProgressFill"></div></div>
-    </div>
-    <div class="runway-dock" id="runwayDock"></div>
   </main>
 
   <!-- ==================== TAB 3: PENDULUM WOODEN RAIL & SHOWCASE ==================== -->
@@ -1307,6 +1513,7 @@ window.DBB_CONFIG = {
     <div class="sheet-head">
       <button class="circle-ghost" onclick="closeOverlay('detailOverlay')">←</button>
       <div style="display:flex;align-items:center;gap:6px;">
+        <button class="circle-ghost" id="detailCmpBtn" onclick="toggleCurrentCompare()" title="২টি ড্রেস তুলনা করুন" style="font-size:14px;">⚖️</button>
         <button class="circle-ghost" id="detailWishBtn" onclick="toggleCurrentWishlist()" title="সেভ করুন">♡</button>
         <button class="circle-ghost" onclick="shareCurrentProduct()" title="ফটো কার্ডসহ WhatsApp শেয়ার করুন" style="font-size:15px;">📸</button>
         <button class="icon-btn" onclick="closeOverlay('detailOverlay'); openBagSheet();">
@@ -1317,6 +1524,8 @@ window.DBB_CONFIG = {
       </div>
     </div>
 
+    <div class="detail-body-grid">
+    <div class="detail-left-col">
     <div class="studio-stage" id="studioStage">
       <div class="stage-arch-glow" id="stageArchGlow"></div>
       <div class="stage-wood-rail" id="stageWoodRail"></div>
@@ -1333,7 +1542,8 @@ window.DBB_CONFIG = {
     <div class="stage-instruction" id="stageHint">২ আঙুলে জুম বা ⛶ ফুল ভিউ চাপুন • বুক/বোতাম দেখতে নিচের ফোকাস ট্যাপ করুন</div>
     <div class="angle-pills" id="detailAngles"></div>
     <div class="focus-zoom-bar" id="detailFocusBar"></div>
-
+    </div>
+    <div class="detail-right-col">
     <div class="detail-title-row">
       <h2 class="detail-title" id="detailName"></h2>
       <span class="micro-sku" id="detailSku"></span>
@@ -1343,6 +1553,7 @@ window.DBB_CONFIG = {
       <span class="p-old" id="detailOldPrice"></span>
       <span class="fabric-pill" id="detailFabric" style="display:none;"></span>
     </div>
+    <div class="care-badges-row" id="detailCareBadges"></div>
 
     <div id="detailColorBlock" style="display:none;">
       <div class="size-label" style="margin-bottom:6px;">রঙ (COLOR)</div>
@@ -1361,6 +1572,9 @@ window.DBB_CONFIG = {
       <button class="burgundy-cta" id="detailPackBtn" onclick="triggerOrigamiPack()">🛍️ ব্যাগে রাখুন</button>
       <button class="wa-cta" id="detailWaBtn" onclick="instantOrderInWhatsApp()">💬 Order in WhatsApp</button>
     </div>
+    <button class="showroom-reserve-btn" id="detailReserveBtn" onclick="reserveInShowroom()">
+      🏬 শোরুমে দেখে নিন (১ পিস রিজার্ভ করুন)
+    </button>
     <button class="detail-runway-cta" id="detailRunwayJumpBtn" style="display:none;" onclick="openCurrentDetailInRunway()">
       ✨ এই ক্যাটাগরির ৩ডি রানওয়ে দেখুন →
     </button>
@@ -1399,10 +1613,29 @@ window.DBB_CONFIG = {
       <h4>✨ এর সাথে দারুণ মানাবে</h4>
       <div class="cross-row" id="crossSellRow"></div>
     </div>
+    </div>
+    </div>
   </div>
 </div>
 
 <!-- ==================== SHOPPING BAG & CHECKOUT SHEET ==================== -->
+<!-- ==================== V6.3.1 FLOATING COMPARE BAR & SIDE-BY-SIDE COMPARE MODAL ==================== -->
+<div class="compare-float-bar" id="compareFloatBar">
+  <span style="font-size:12px;font-weight:700;" id="cmpFloatText">⚖️ তুলনা: 1/2</span>
+  <button class="cmp-go-btn" id="cmpGoBtn" onclick="openCompareModal()">পাশাপাশি দেখুন →</button>
+  <button class="cmp-clear-btn" onclick="clearCompareList()" title="বাতিল">✕</button>
+</div>
+
+<div class="sheet-overlay" id="compareOverlay" onclick="if(event.target===this) closeOverlay('compareOverlay')">
+  <div class="atelier-sheet" style="max-width:620px;">
+    <div class="sheet-head">
+      <h2 style="font-family:'Cormorant Garamond','Hind Siliguri',serif;font-size:22px;margin:0;font-weight:700;">⚖️ ২টি ড্রেস পাশাপাশি তুলনা</h2>
+      <button class="circle-ghost" onclick="closeOverlay('compareOverlay')">✕</button>
+    </div>
+    <div id="compareBody"></div>
+  </div>
+</div>
+
 <!-- ==================== V6.3 FULLSCREEN PHOTO VIEWER (PINCH-ZOOM + QUICK-FOCUS + BACK) ==================== -->
 <div class="lightbox-overlay" id="lightboxOverlay">
   <div class="lb-topbar">
@@ -1830,7 +2063,7 @@ async function initStore() {
   }
 
   // 1. Instant 0ms load from browser cache, or show luxury shimmer skeleton on first visit
-  const cachedRaw = localStorage.getItem('dbb_drive_catalog_v630');
+  const cachedRaw = localStorage.getItem('dbb_drive_catalog_v631');
   if (cachedRaw) {
     try {
       const cJson = JSON.parse(cachedRaw);
@@ -1847,7 +2080,7 @@ async function initStore() {
     const wrap = await res.json();
     catalogLoaded = true;
     if (wrap && wrap.ok && wrap.data) {
-      localStorage.setItem('dbb_drive_catalog_v630', JSON.stringify(wrap.data));
+      localStorage.setItem('dbb_drive_catalog_v631', JSON.stringify(wrap.data));
       applyCatalogData(wrap.data);
     } else {
       renderShopGrid();
@@ -1919,6 +2152,7 @@ function applyCatalogData(json) {
   layoutHeroRunway(false);
 
   syncSavedCartWithCatalog();
+  syncCompareFloatBar();
   applyLanguageUI();
   syncVoiceBtnUI();
   renderFlashSaleBanner();
@@ -2073,10 +2307,16 @@ function renderShopGrid() {
     const mDept = shopDept === 'All' || (p.department || 'Men') === shopDept;
     const mCat  = shopCat === 'All' || p.category === shopCat;
     const mSub  = shopSub === 'All' || (p.subCategory || '') === shopSub;
+    const mStock = !shopInStockOnly || (p.status !== 'Out of Stock' && Number(p.stock) > 0);
+    const pr = Number(p.price) || 0;
+    const mBudget = shopBudget === 'all'
+      || (shopBudget === 'u2000' && pr > 0 && pr <= 2000)
+      || (shopBudget === '2k35k' && pr > 2000 && pr <= 3500)
+      || (shopBudget === 'o3500' && pr > 3500);
     const mQ = !q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) ||
                (p.fabric || '').toLowerCase().includes(q) || p.category.toLowerCase().includes(q) ||
                (p.department || '').toLowerCase().includes(q) || (p.subCategory || '').toLowerCase().includes(q);
-    return mDept && mCat && mSub && mQ;
+    return mDept && mCat && mSub && mStock && mBudget && mQ;
   });
 
   if (sort === 'priceAsc') list.sort((a, b) => (hasRealPhoto(b) - hasRealPhoto(a)) || (a.price - b.price));
@@ -2097,7 +2337,8 @@ function renderShopGrid() {
             ${out ? `<span class="stock-badge out">স্টক শেষ</span>` : (low ? `<span class="stock-badge">মাত্র ${p.stock} পিস বাকি</span>` : '')}
           </div>
           <button class="wish-heart ${isSaved ? 'saved' : ''}" onclick="event.stopPropagation(); toggleWish('${p.sku}')" aria-label="Wishlist">${isSaved ? '♥' : '♡'}</button>
-          ${renderSmartImgHtml(imgOf(p, 'main', 450), p.name, true)}
+          <button class="cmp-card-btn ${compareList.includes(p.sku) ? 'picked' : ''}" onclick="event.stopPropagation(); toggleCompareSku('${p.sku}')" title="পাশাপাশি তুলনা করুন" aria-label="Compare">⚖️</button>
+          ${renderSmartImgHtml(imgOf(p, (shopViewMode === 'model' && p.images && p.images.runway) ? 'runway' : 'main', 520), p.name, true)}
         </div>
         <div class="p-body">
           <div class="crumb-line">${[p.department, p.category, p.subCategory].filter(Boolean).join(' › ')}</div>
@@ -2171,7 +2412,7 @@ function initArchwayDust() {
     });
     requestAnimationFrame(tickDust);
   }
-  tick();
+  tickDust();
 }
 
 function buildRunwayFigures() {
@@ -2199,7 +2440,7 @@ function buildRunwayFigures() {
 function getOrbitTarget(rel, stageW) {
   // 5-Model 3D Depth Arc (Center zoomed large up front, side models smaller & softly recessed)
   const absR = Math.abs(rel);
-  if (absR === 0) return { x: 0, y: 0, scale: 1.01, opacity: 1, zIndex: 6, filter: 'blur(0px)' };
+  if (absR === 0) return { x: 0, y: 0, scale: 1, opacity: 1, zIndex: 6, filter: 'none' };
   if (absR <= 1) {
     const sign = rel < 0 ? -1 : 1;
     return { x: sign * stageW * 0.37 * absR, y: -46 * absR, scale: 1.07 - 0.53 * absR, opacity: 1 - 0.28 * absR, zIndex: 4, filter: `blur(${(1.2 * absR).toFixed(1)}px)` };
@@ -2362,7 +2603,7 @@ function renderRunwayDock() {
   `;
 }
 
-function moveRunway(dir) { if (!RUNWAY.length) return; runwayIdx = (runwayIdx + dir + RUNWAY.length) % RUNWAY.length; runwayPickedSize = ''; runwayShowingBack = false; haptic(8); layoutRunway(true); }
+function moveRunway(dir) { if (!RUNWAY.length) return; resetRunwayZoom(); runwayIdx = (runwayIdx + dir + RUNWAY.length) % RUNWAY.length; runwayPickedSize = ''; runwayShowingBack = false; haptic(8); layoutRunway(true); }
 function pickRunwaySize(sz) { runwayPickedSize = sz; haptic(6); renderRunwayDock(); }
 function openCurrentRunwayDetail() { if (RUNWAY[runwayIdx]) openProductDetail(RUNWAY[runwayIdx], runwayPickedSize); }
 function quickPackFromRunway() {
@@ -2376,6 +2617,7 @@ function quickPackFromRunway() {
 }
 
 function toggleCenterModelTurn() {
+  resetRunwayZoom();
   const cur = RUNWAY[runwayIdx], fig = document.querySelector(`.runway-figure[data-idx="${runwayIdx}"]`);
   if (!cur || !fig) return;
   const vid = fig.querySelector('video');
@@ -2403,14 +2645,108 @@ function toggleRunwayAutoPlay() {
   else { btn.textContent = '❚❚'; btn.classList.add('active-play'); showToast('✨ অটো ফ্যাশন শো চালু হয়েছে'); autoPlayInterval = setInterval(() => moveRunway(1), 3400); }
 }
 
+/* V6.3.1 Direct Runway Zoom (1x–2.6x Pinch & Double-Tap) + Smooth Swipe */
+let runwayZoomScale = 1;
+let runwayPanX = 0;
+let runwayPanY = 0;
+
+function getActiveRunwayMediaWrap() {
+  const fig = document.querySelector(`.runway-figure[data-idx="${runwayIdx}"]`);
+  return fig ? fig.querySelector('.runway-media-wrap') : null;
+}
+
+function applyRunwayZoomTransform(instant) {
+  const wrap = getActiveRunwayMediaWrap();
+  const stage = document.getElementById('runwayStage');
+  const pill = document.getElementById('rwZoomPill');
+  if (!wrap || !stage) return;
+  const maxX = ((stage.clientWidth || 360) * (runwayZoomScale - 1)) / 2;
+  const maxY = ((stage.clientHeight || 460) * (runwayZoomScale - 1)) / 2;
+  runwayPanX = Math.max(-maxX, Math.min(maxX, runwayPanX));
+  runwayPanY = Math.max(-maxY, Math.min(maxY, runwayPanY));
+  wrap.classList.toggle('rw-dragging', !!instant);
+  if (runwayZoomScale <= 1.04) {
+    wrap.style.transform = '';
+    if (pill) pill.classList.remove('show');
+  } else {
+    wrap.style.transform = `translate3d(${runwayPanX.toFixed(1)}px, ${runwayPanY.toFixed(1)}px, 0) scale(${runwayZoomScale.toFixed(3)})`;
+    if (pill) {
+      pill.textContent = `🔍 ${runwayZoomScale.toFixed(1)}x • রিসেট ✕`;
+      pill.classList.add('show');
+    }
+  }
+}
+
+function resetRunwayZoom() {
+  runwayZoomScale = 1; runwayPanX = 0; runwayPanY = 0;
+  document.querySelectorAll('.runway-media-wrap').forEach(w => {
+    w.classList.remove('rw-dragging');
+    w.style.transform = '';
+  });
+  const pill = document.getElementById('rwZoomPill');
+  if (pill) pill.classList.remove('show');
+}
+
 (function initRunwaySwipe() {
   const stage = document.getElementById('runwayStage'), arch = document.getElementById('archBackdrop');
+  const pts = new Map();
   let sx = 0, lx = 0, stTime = 0, drag = false, moved = false;
+  let lastTap = 0, pinchStartDist = 0, pinchStartScale = 1;
+  let panStartX = 0, panStartY = 0, panOriginX = 0, panOriginY = 0;
+
   stage.addEventListener('pointerdown', e => {
-    if (e.target.closest('button') || RUNWAY.length < 2) return;
-    drag = true; moved = false; sx = lx = e.clientX; stTime = Date.now();
+    if (e.target.closest('button')) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (pts.size === 2) {
+      drag = false;
+      const arr = Array.from(pts.values());
+      pinchStartDist = Math.hypot(arr[0].x - arr[1].x, arr[0].y - arr[1].y) || 1;
+      pinchStartScale = runwayZoomScale;
+      return;
+    }
+
+    if (pts.size === 1) {
+      const now = Date.now();
+      if (now - lastTap < 280) {
+        if (runwayZoomScale > 1.08) resetRunwayZoom();
+        else { runwayZoomScale = 2.2; runwayPanX = 0; runwayPanY = 0; applyRunwayZoomTransform(false); }
+        lastTap = 0;
+        drag = false;
+        return;
+      }
+      lastTap = now;
+
+      if (runwayZoomScale > 1.04) {
+        panStartX = e.clientX; panStartY = e.clientY;
+        panOriginX = runwayPanX; panOriginY = runwayPanY;
+        drag = false;
+        return;
+      }
+      if (RUNWAY.length < 2) return;
+      drag = true; moved = false; sx = lx = e.clientX; stTime = Date.now();
+    }
   });
+
   stage.addEventListener('pointermove', e => {
+    if (pts.has(e.pointerId)) pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (pts.size === 2) {
+      const arr = Array.from(pts.values());
+      const dist = Math.hypot(arr[0].x - arr[1].x, arr[0].y - arr[1].y) || 1;
+      runwayZoomScale = Math.max(1, Math.min(2.6, pinchStartScale * (dist / pinchStartDist)));
+      if (runwayZoomScale <= 1.04) { runwayPanX = 0; runwayPanY = 0; }
+      applyRunwayZoomTransform(true);
+      return;
+    }
+
+    if (pts.size === 1 && runwayZoomScale > 1.04) {
+      runwayPanX = panOriginX + (e.clientX - panStartX);
+      runwayPanY = panOriginY + (e.clientY - panStartY);
+      applyRunwayZoomTransform(true);
+      return;
+    }
+
     if (!drag) return;
     lx = e.clientX;
     const dx = lx - sx;
@@ -2420,7 +2756,18 @@ function toggleRunwayAutoPlay() {
     if (arch) arch.style.transform = `translateX(calc(-50% + ${dx * 0.09}px))`;
     layoutRunway(false, ratio);
   });
-  const end = () => {
+
+  const end = (e) => {
+    if (e && e.pointerId !== undefined) pts.delete(e.pointerId);
+    if (pts.size === 1 && runwayZoomScale > 1.04) {
+      const rem = Array.from(pts.values())[0];
+      panStartX = rem.x; panStartY = rem.y;
+      panOriginX = runwayPanX; panOriginY = runwayPanY;
+      return;
+    }
+    if (pts.size === 0 && runwayZoomScale <= 1.04 && runwayZoomScale !== 1) {
+      resetRunwayZoom();
+    }
     if (!drag) return;
     drag = false;
     const dx = lx - sx;
@@ -2433,7 +2780,9 @@ function toggleRunwayAutoPlay() {
       layoutRunway(true, 0);
     }
   };
-  stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end); stage.addEventListener('pointerleave', end);
+  stage.addEventListener('pointerup', end);
+  stage.addEventListener('pointercancel', end);
+  stage.addEventListener('pointerleave', end);
 })();
 
 /* ============================================================
@@ -2594,6 +2943,10 @@ function openProductDetail(p, preSize) {
   document.getElementById('detailPackBtn').textContent = out ? (SITE_LANG === 'en' ? 'Out of Stock' : 'স্টক শেষ') : t('addBag');
   const dwa = document.getElementById('detailWaBtn');
   if (dwa) { dwa.disabled = out; dwa.style.opacity = out ? '0.55' : '1'; }
+  const resBtn = document.getElementById('detailReserveBtn');
+  if (resBtn) resBtn.style.display = out ? 'none' : 'flex';
+  renderDetailCareBadges(p);
+  syncDetailCompareBtn();
 
   // Auto Cross-Sell ("সাথে মানাবে")
   const hasRealImg = (x) => !!(x.images && (x.images.main || x.images.runway || x.images.folded));
@@ -2688,15 +3041,15 @@ function getCategoryFocusPresets(p) {
   if (['three-piece', 'panjabi', 'kurti', 'borka', 'saree', 'lehenga'].indexOf(cat) !== -1) {
     return [
       { id: 'full',  label: isEn ? 'Full View' : 'ফুল ভিউ', scale: 1, x: 0, y: 0 },
-      { id: 'chest', label: isEn ? 'Neck & Chest' : 'গলা ও বুক', scale: 2.5, x: 0, y: 52 },
-      { id: 'hem',   label: isEn ? 'Sleeve & Hem' : 'হাতা ও পাড়', scale: 2.5, x: 0, y: -56 }
+      { id: 'chest', label: isEn ? 'Neck & Chest' : 'গলা ও বুক', scale: 2.8, x: 0, y: 56 },
+      { id: 'hem',   label: isEn ? 'Sleeve & Hem' : 'হাতা ও পাড়', scale: 2.8, x: 0, y: -58 }
     ];
   }
   if (['shirt', 't-shirt', 'polo', 'blazer'].indexOf(cat) !== -1) {
     return [
       { id: 'full',   label: isEn ? 'Full View' : 'ফুল ভিউ', scale: 1, x: 0, y: 0 },
-      { id: 'button', label: isEn ? 'Collar & Buttons' : 'কলার ও বোতাম', scale: 2.6, x: 0, y: 58 },
-      { id: 'weave',  label: isEn ? 'Fabric & Weave' : 'কাপড় ও বুনন', scale: 2.8, x: 0, y: -12 }
+      { id: 'button', label: isEn ? 'Collar & Buttons' : 'কলার ও বোতাম', scale: 2.9, x: 0, y: 60 },
+      { id: 'weave',  label: isEn ? 'Fabric & Weave' : 'কাপড় ও বুনন', scale: 3.1, x: 0, y: -12 }
     ];
   }
   if (cat === 'pant') {
@@ -3710,6 +4063,7 @@ function openWishlistModal() {
         <div style="font-weight:600;font-size:13.5px;">${p.name}</div>
         <div style="font-size:12px;color:var(--burgundy);font-weight:700;">৳${p.price.toLocaleString()} • ${p.sku}</div>
       </div>
+      <button class="circle-ghost" style="${compareList.includes(p.sku) ? 'background:var(--burgundy);color:#F5F1E8;' : ''}" onclick="event.stopPropagation(); toggleCompareSku('${p.sku}'); openWishlistModal();" title="তুলনা করুন">⚖️</button>
       <button class="circle-ghost" onclick="event.stopPropagation(); toggleWish('${p.sku}'); openWishlistModal();">✕</button>
     </div>
   `).join('') : '<p style="text-align:center;color:var(--muted);padding:20px 0;">এখনো কোনো পছন্দের পণ্য সেভ করা হয়নি।</p>';
@@ -4072,7 +4426,7 @@ async function refreshLiveCatalogFresh() {
     const res = await fetch(CFG.APPS_SCRIPT_URL + '?action=getCatalog&fresh=1');
     const wrap = await res.json();
     if (wrap && wrap.ok && wrap.data) {
-      localStorage.setItem('dbb_drive_catalog_v630', JSON.stringify(wrap.data));
+      localStorage.setItem('dbb_drive_catalog_v631', JSON.stringify(wrap.data));
       applyCatalogData(wrap.data);
     }
   } catch (e) {}
@@ -4484,6 +4838,7 @@ function renderRunwayCats() {
 }
 
 function setRunwayCategory(cat, targetSku, silent) {
+  resetRunwayZoom();
   const prevCat = runwayCat;
   const hadMatch = cat === 'All' || ALL_RUNWAY.some(p => p.category === cat);
   syncRunwayPool(cat, targetSku);
@@ -4973,7 +5328,7 @@ function resetLightboxTransform() {
 }
 
 function stepLightboxZoom(delta) {
-  lbScale = Math.max(1, Math.min(4, +(lbScale + delta).toFixed(2)));
+  lbScale = Math.max(1, Math.min(5, +(lbScale + delta).toFixed(2)));
   if (lbScale <= 1.04) { lbScale = 1; lbPanX = 0; lbPanY = 0; lbActiveFocus = 'full'; }
   else { lbActiveFocus = ''; }
   applyLightboxTransform(false);
@@ -5032,7 +5387,7 @@ function applyLightboxFocus(fid) {
     if (pts.size === 2) {
       const arr = Array.from(pts.values());
       const dist = Math.hypot(arr[0].x - arr[1].x, arr[0].y - arr[1].y) || 1;
-      lbScale = Math.max(1, Math.min(4, pinchStartScale * (dist / pinchStartDist)));
+      lbScale = Math.max(1, Math.min(5, pinchStartScale * (dist / pinchStartDist)));
       if (lbScale <= 1.04) { lbPanX = 0; lbPanY = 0; }
       applyLightboxTransform(true);
     } else if (pts.size === 1 && lbScale > 1.04) {
@@ -5060,6 +5415,356 @@ function applyLightboxFocus(fid) {
     stepLightboxZoom(e.deltaY < 0 ? 0.35 : -0.35);
   }, { passive: false });
 })();
+
+
+/* ============================================================
+   V6.3.1: AUTO DESKTOP/MOBILE DETECT + HANGER/MODEL TOGGLE
+           + BUDGET/STOCK PILLS + FABRIC CARE BADGES
+           + SHOWROOM RESERVE + 2-DRESS COMPARE WHATSAPP CARD
+   ============================================================ */
+let shopViewMode = localStorage.getItem('dbb_shop_view_v631') === 'model' ? 'model' : 'hanger';
+let shopInStockOnly = false;
+let shopBudget = 'all';
+let compareList = JSON.parse(sessionStorage.getItem('dbb_compare_v631') || '[]');
+
+function syncDeviceLayoutMode() {
+  const w = window.innerWidth || 390;
+  const finePtr = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const mode = w >= 900 ? 'desktop' : (w >= 640 ? 'tablet' : 'mobile');
+  document.documentElement.dataset.device = mode;
+  document.documentElement.dataset.input = finePtr ? 'mouse' : 'touch';
+}
+syncDeviceLayoutMode();
+let resizeLayoutTimer = null;
+window.addEventListener('resize', () => {
+  syncDeviceLayoutMode();
+  clearTimeout(resizeLayoutTimer);
+  resizeLayoutTimer = setTimeout(() => {
+    if (document.getElementById('screenRunway')?.classList.contains('active')) layoutRunway(false);
+    if (document.getElementById('screenShop')?.classList.contains('active')) layoutHeroRunway(false);
+  }, 150);
+});
+
+function setShopViewMode(mode) {
+  shopViewMode = mode === 'model' ? 'model' : 'hanger';
+  localStorage.setItem('dbb_shop_view_v631', shopViewMode);
+  document.getElementById('viewBtnHanger')?.classList.toggle('active', shopViewMode === 'hanger');
+  document.getElementById('viewBtnModel')?.classList.toggle('active', shopViewMode === 'model');
+  haptic(6);
+  renderShopGrid();
+}
+(function initShopViewToggleUI() {
+  document.getElementById('viewBtnHanger')?.classList.toggle('active', shopViewMode === 'hanger');
+  document.getElementById('viewBtnModel')?.classList.toggle('active', shopViewMode === 'model');
+})();
+
+function toggleShopInStock() {
+  shopInStockOnly = !shopInStockOnly;
+  document.getElementById('qfStockBtn')?.classList.toggle('active', shopInStockOnly);
+  haptic(6);
+  renderShopGrid();
+}
+
+function setShopBudget(key) {
+  shopBudget = key || 'all';
+  document.querySelectorAll('#shopQuickFilterStrip .qf-pill[data-budget]').forEach(b => {
+    b.classList.toggle('active', b.dataset.budget === shopBudget);
+  });
+  haptic(6);
+  renderShopGrid();
+}
+
+/* ---- AUTO FABRIC & CARE BADGES (ZERO EXTRA SHEET COLUMNS) ---- */
+function getAutoCareBadges(p) {
+  const f = String((p && p.fabric) || '').toLowerCase();
+  const isEn = SITE_LANG === 'en';
+  const badges = [];
+  if (/cotton|lawn|voile|cambric|malmal|poplin|oxford/.test(f)) {
+    badges.push(isEn ? '🌬️ Breathable Cotton' : '🌬️ আরামদায়ক কটন');
+    badges.push(isEn ? '🧼 Gentle Wash' : '🧼 হালকা ওয়াশ');
+  } else if (/silk|muslin|jamdani|katan|organza|chiffon|georgette|velvet/.test(f)) {
+    badges.push(isEn ? '✨ Luxury Drape' : '✨ প্রিমিয়াম ফিনিশ');
+    badges.push(isEn ? '🧴 Dry Clean Recommended' : '🧴 ড্রাই ওয়াশ / যত্নশীল ব্যবহার');
+  } else if (/linen/.test(f)) {
+    badges.push(isEn ? '🌿 Airy Linen' : '🌿 ব্রিদেবল লিনেন');
+    badges.push(isEn ? '🧼 Cold Wash' : '🧼 ঠান্ডা পানিতে ওয়াশ');
+  } else if (/denim|twill|gabardine|chino/.test(f)) {
+    badges.push(isEn ? '🧵 Durable Weave' : '🧵 টেকসই বুনন');
+    badges.push(isEn ? '🧼 Inside-Out Wash' : '🧼 উল্টো করে ওয়াশ');
+  } else if (f) {
+    badges.push(isEn ? '🧵 Quality Checked' : '🧵 বাছাইকৃত কাপড়');
+    badges.push(isEn ? '🧼 Gentle Care' : '🧼 হালকা ওয়াশ');
+  }
+  badges.push(isEn ? '✓ Check on Delivery' : '✓ ডেলিভারিম্যানের সামনে চেক');
+  return badges;
+}
+
+function renderDetailCareBadges(p) {
+  const el = document.getElementById('detailCareBadges');
+  if (!el) return;
+  const badges = getAutoCareBadges(p);
+  el.innerHTML = badges.map(b => `<span class="care-badge">${escapeHtml(b)}</span>`).join('');
+}
+
+/* ---- SHOWROOM RESERVE (1-TAP WHATSAPP) ---- */
+function reserveInShowroom() {
+  if (!curDetail) return;
+  const p = curDetail;
+  if (getAvailableStock(p.sku) <= 0) {
+    showToast(`⚠️ ${p.name} বর্তমানে স্টকে নেই!`);
+    return;
+  }
+  const sz = curDetailSize || (p.sizes && p.sizes[0]) || 'Free Size';
+  const clr = curDetailColor || (p.colors && p.colors[0] ? p.colors[0].name : '');
+  const txt =
+    `আসসালামু আলাইকুম, আমি *DHALUA BIG BAZAR* শোরুমে এসে এই ড্রেসটি দেখে নিতে চাই—অনুগ্রহ করে ১ পিস রিজার্ভ করে রাখবেন:\n\n` +
+    `• পণ্য: *${p.name}*\n` +
+    `• SKU: \`${p.sku}\`\n` +
+    `• সাইজ: *${sz}*${clr ? `\n• রঙ: *${clr}*` : ''}\n` +
+    `• মূল্য: *৳${p.price.toLocaleString()}*\n` +
+    `• শোরুম: ${CFG.ADDRESS || 'Sulaiman Bhuiyan Shopping Complex, Dhalua Bi-pass, Nanglkot, Cumilla'}\n` +
+    `• ওয়েবসাইট: tinyurl.com/dhaluabigbazar\n\n` +
+    `আমি আজ/আগামীকাল শোরুমে আসব।`;
+  window.open(`https://wa.me/${CFG.WHATSAPP_NUMBER || '8801713607313'}?text=${encodeURIComponent(txt)}`, '_blank');
+  showToast('🏬 শোরুম রিজার্ভ মেসেজ খোলা হয়েছে!');
+}
+
+/* ---- 2-DRESS SIDE-BY-SIDE COMPARE + "কোনটা ভালো?" WHATSAPP CARD ---- */
+function syncCompareFloatBar() {
+  compareList = compareList.filter(sku => PRODUCTS.some(p => p.sku === sku));
+  sessionStorage.setItem('dbb_compare_v631', JSON.stringify(compareList));
+  const bar = document.getElementById('compareFloatBar');
+  const txt = document.getElementById('cmpFloatText');
+  const btn = document.getElementById('cmpGoBtn');
+  if (!bar) return;
+  if (!compareList.length) {
+    bar.classList.remove('show');
+    return;
+  }
+  bar.classList.add('show');
+  if (compareList.length === 1) {
+    txt.textContent = '⚖️ তুলনা: ১/২ (আরও ১টি বেছে নিন)';
+    btn.disabled = true;
+    btn.textContent = 'আরও ১টি দিন';
+  } else {
+    txt.textContent = '⚖️ ২টি ড্রেস নির্বাচিত';
+    btn.disabled = false;
+    btn.textContent = 'পাশাপাশি দেখুন →';
+  }
+}
+
+function syncDetailCompareBtn() {
+  const b = document.getElementById('detailCmpBtn');
+  if (!b || !curDetail) return;
+  const picked = compareList.includes(curDetail.sku);
+  b.style.background = picked ? 'var(--burgundy)' : '';
+  b.style.color = picked ? '#F5F1E8' : '';
+}
+
+function toggleCompareSku(sku) {
+  if (!sku) return;
+  const pos = compareList.indexOf(sku);
+  if (pos !== -1) {
+    compareList.splice(pos, 1);
+    showToast('তুলনা তালিকা থেকে সরানো হয়েছে');
+  } else {
+    if (compareList.length >= 2) compareList.shift();
+    compareList.push(sku);
+    showToast(compareList.length === 2 ? '⚖️ ২টি ড্রেস সিলেক্ট হয়েছে — পাশাপাশি দেখুন!' : '⚖️ ১টি ড্রেস সিলেক্ট হয়েছে — তুলনার জন্য আরও ১টি বেছে নিন');
+  }
+  haptic(8);
+  syncCompareFloatBar();
+  syncDetailCompareBtn();
+  renderShopGrid();
+}
+
+function toggleCurrentCompare() {
+  if (!curDetail) return;
+  toggleCompareSku(curDetail.sku);
+}
+
+function clearCompareList() {
+  compareList = [];
+  syncCompareFloatBar();
+  syncDetailCompareBtn();
+  renderShopGrid();
+}
+
+function openCompareModal() {
+  const items = compareList.map(sku => PRODUCTS.find(p => p.sku === sku)).filter(Boolean);
+  if (items.length < 2) {
+    showToast('তুলনা করতে ২টি ড্রেস বেছে নিন');
+    return;
+  }
+  const [a, b] = items;
+  const renderCol = (p, tag) => {
+    const disc = p.oldPrice > p.price ? Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100) : 0;
+    const out = p.status === 'Out of Stock' || p.stock <= 0;
+    return `
+      <div class="cmp-col">
+        <span class="cmp-badge-ab">${tag}</span>
+        <div class="cmp-photo">${renderSmartImgHtml(imgOf(p, (p.images && p.images.runway) ? 'runway' : 'main', 520), p.name, false)}</div>
+        <div class="cmp-name">${escapeHtml(p.name)}</div>
+        <div class="cmp-price">${CFG.CURRENCY || '৳'}${p.price.toLocaleString()}${disc ? ` <span style="font-size:11px;color:#137333;font-weight:700;">(-${disc}%)</span>` : ''}</div>
+        <div class="cmp-meta-line"><strong>SKU:</strong> ${escapeHtml(p.sku)}</div>
+        <div class="cmp-meta-line"><strong>কাপড়:</strong> ${escapeHtml(p.fabric || 'Premium')}</div>
+        <div class="cmp-meta-line"><strong>সাইজ:</strong> ${escapeHtml((p.sizes || ['Free Size']).join(', '))}</div>
+        <div class="cmp-meta-line"><strong>স্টক:</strong> ${out ? '<span style="color:#B91C1C;font-weight:700;">স্টক শেষ</span>' : `<span style="color:#137333;font-weight:700;">আছে (${p.stock})</span>`}</div>
+        <button class="burgundy-cta" style="height:36px;font-size:12px;margin-top:auto;" onclick="closeOverlay('compareOverlay'); openBySku('${escapeJsArg(p.sku)}');">বিস্তারিত দেখুন →</button>
+      </div>`;
+  };
+  document.getElementById('compareBody').innerHTML = `
+    <div class="compare-grid">
+      ${renderCol(a, 'অপশন A')}
+      ${renderCol(b, 'অপশন B')}
+    </div>
+    <button class="wa-cta" style="width:100%;height:46px;font-size:13.5px;" onclick="shareCompareCanvas()">
+      💬 "কোনটা ভালো?" — WhatsApp ফটো কার্ড পাঠান
+    </button>
+    <button style="display:block;width:100%;margin-top:8px;padding:7px;background:none;border:none;color:var(--muted);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;" onclick="clearCompareList(); closeOverlay('compareOverlay');">
+      ✕ তুলনা তালিকা খালি করুন
+    </button>
+  `;
+  openModalOverlay('compareOverlay');
+}
+
+function drawQuadAwarePhoto(ctx, loaded, boxX, boxY, boxW, boxH) {
+  const imgObj = loaded && loaded.img;
+  const imgQuad = (loaded && loaded.quad) || '';
+  if (!imgObj) return;
+  let sx = 0, sy = 0, sw = imgObj.width, sh = imgObj.height;
+  if (imgQuad) {
+    const hw = Math.floor(sw / 2), hh = Math.floor(sh / 2);
+    const mx = Math.floor(hw * 0.025), my = Math.floor(hh * 0.025);
+    if (imgQuad === 'tl') { sx = mx; sy = my; sw = hw - mx * 2; sh = hh - my * 2; }
+    else if (imgQuad === 'tr') { sx = hw + mx; sy = my; sw = hw - mx * 2; sh = hh - my * 2; }
+    else if (imgQuad === 'bl') { sx = mx; sy = hh + my; sw = hw - mx * 2; sh = hh - my * 2; }
+    else if (imgQuad === 'br') { sx = hw + mx; sy = hh + my; sw = hw - mx * 2; sh = hh - my * 2; }
+  }
+  const sc = Math.min(boxW / sw, boxH / sh);
+  const dw = sw * sc, dh = sh * sc;
+  ctx.save();
+  ctx.shadowColor = 'rgba(40,20,15,0.20)';
+  ctx.shadowBlur = 20; ctx.shadowOffsetY = 10;
+  ctx.drawImage(imgObj, sx, sy, sw, sh, boxX + (boxW - dw) / 2, boxY + (boxH - dh) / 2, dw, dh);
+  ctx.restore();
+}
+
+async function shareCompareCanvas() {
+  const items = compareList.map(sku => PRODUCTS.find(p => p.sku === sku)).filter(Boolean);
+  if (items.length < 2) return showToast('২টি ড্রেস বেছে নিন');
+  const [a, b] = items;
+  showToast('📸 "কোনটা ভালো?" তুলনা ফটো তৈরি হচ্ছে...');
+
+  const slotA = (a.images && a.images.runway) ? 'runway' : 'main';
+  const slotB = (b.images && b.images.runway) ? 'runway' : 'main';
+  const [imgA, imgB] = await Promise.all([
+    fetchPublicShareImageObj(a.sku, slotA),
+    fetchPublicShareImageObj(b.sku, slotB)
+  ]);
+
+  const W = 1080, H = 1350;
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+
+  // Ivory Backdrop & Burgundy Header/Footer
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#FAF7F0'); bg.addColorStop(1, '#EFE7D8');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  ctx.fillStyle = '#4A1221';
+  ctx.fillRect(0, 0, W, 165);
+  ctx.fillRect(0, H - 150, W, 150);
+  ctx.strokeStyle = '#C8A24A'; ctx.lineWidth = 4;
+  ctx.strokeRect(20, 20, W - 40, H - 40);
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#F5F1E8'; ctx.font = 'bold 44px Georgia, serif';
+  ctx.fillText('DHALUA BIG BAZAR', W / 2, 76);
+  ctx.fillStyle = '#E5C983'; ctx.font = 'bold 28px "Hind Siliguri", sans-serif';
+  ctx.fillText('A বনাম B — কোনটা বেশি ভালো লাগছে?', W / 2, 130);
+
+  // Two side-by-side panels
+  const panels = [
+    { p: a, img: imgA, tag: 'অপশন A', x: 44 },
+    { p: b, img: imgB, tag: 'অপশন B', x: 556 }
+  ];
+  panels.forEach(item => {
+    const px = item.x, py = 195, pw = 480, ph = 975;
+    ctx.fillStyle = '#FFFDF9';
+    drawShareRoundedRect(ctx, px, py, pw, ph, 26);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(200,162,74,0.48)'; ctx.lineWidth = 3; ctx.stroke();
+
+    // Option pill
+    ctx.fillStyle = '#4A1221';
+    drawShareRoundedRect(ctx, px + 140, py + 18, 200, 46, 23);
+    ctx.fill();
+    ctx.fillStyle = '#F3E9D2'; ctx.font = 'bold 24px "Hind Siliguri", sans-serif';
+    ctx.fillText(item.tag, px + pw / 2, py + 50);
+
+    // Dress photo
+    drawQuadAwarePhoto(ctx, item.img, px + 24, py + 80, pw - 48, 660);
+
+    // Name, Price & SKU
+    ctx.fillStyle = '#221519'; ctx.font = 'bold 27px "Hind Siliguri", sans-serif';
+    ctx.fillText(String(item.p.name || item.p.sku).slice(0, 26), px + pw / 2, py + 792);
+
+    ctx.fillStyle = '#4A1221'; ctx.font = 'bold 40px sans-serif';
+    ctx.fillText(`৳${item.p.price.toLocaleString()}`, px + pw / 2, py + 848);
+
+    ctx.fillStyle = '#6E5D62'; ctx.font = '600 20px sans-serif';
+    ctx.fillText(`SKU: ${item.p.sku}`, px + pw / 2, py + 890);
+    if (item.p.fabric) {
+      ctx.font = '20px sans-serif';
+      ctx.fillText(String(item.p.fabric).slice(0, 28), px + pw / 2, py + 930);
+    }
+  });
+
+  // VS badge in the middle
+  ctx.fillStyle = '#C8A24A';
+  ctx.beginPath(); ctx.arc(W / 2, 560, 42, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#4A1221'; ctx.lineWidth = 4; ctx.stroke();
+  ctx.fillStyle = '#240810'; ctx.font = 'bold 30px sans-serif';
+  ctx.fillText('VS', W / 2, 571);
+
+  // Footer
+  ctx.fillStyle = '#C8A24A';
+  drawShareRoundedRect(ctx, W / 2 - 335, H - 122, 670, 50, 25);
+  ctx.fill();
+  ctx.fillStyle = '#2B0912'; ctx.font = 'bold 25px sans-serif';
+  ctx.fillText('ওয়েবসাইট: tinyurl.com/dhaluabigbazar', W / 2, H - 88);
+  ctx.fillStyle = 'rgba(245,241,232,0.88)'; ctx.font = '20px sans-serif';
+  ctx.fillText('WhatsApp / Showroom: 01713-607313  |  01842-143088', W / 2, H - 28);
+
+  const shareText =
+    `এই দুটোর মধ্যে কোন ড্রেসটা বেশি ভালো লাগছে? 🤔\n\n` +
+    `• *অপশন A:* ${a.name} — ৳${a.price.toLocaleString()} (${a.sku})\n` +
+    `• *অপশন B:* ${b.name} — ৳${b.price.toLocaleString()} (${b.sku})\n\n` +
+    `✨ DHALUA BIG BAZAR • tinyurl.com/dhaluabigbazar`;
+
+  try {
+    const blob = await new Promise(resolve => cv.toBlob(bl => resolve(bl), 'image/png'));
+    if (blob) {
+      const file = new File([blob], `DHALUA-Compare-${a.sku}-vs-${b.sku}.png`, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], text: shareText });
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const lnk = document.createElement('a');
+      lnk.href = url; lnk.download = `DHALUA-Compare-${a.sku}-vs-${b.sku}.png`; lnk.click();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+  }
+
+  try { await navigator.clipboard.writeText(shareText); } catch (e) {}
+  showToast('📥 তুলনা ফটো সেভ ও টেক্সট কপি হয়েছে — WhatsApp-এ পাঠান!');
+  window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank');
+}
 
 </script>
 </body>

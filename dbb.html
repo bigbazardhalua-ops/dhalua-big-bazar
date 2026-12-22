@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Admin Studio V6.3 — DHALUA BIG BAZAR</title>
+  <title>Admin Studio V6.3.1 — DHALUA BIG BAZAR</title>
   <meta name="theme-color" content="#4A1221" />
   <link rel="icon" href="icon-192.png" />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -277,7 +277,7 @@
   </div>
   <header>
     <div>
-      <h1>DHALUA ADMIN V6.3</h1>
+      <h1>DHALUA ADMIN V6.3.1</h1>
       <div style="font-size:10px;color:var(--gold-soft);">Secure Portal • Batch ZIP • Voice • CRM • Profit</div>
     </div>
     <div class="hdr-actions">
@@ -1396,7 +1396,7 @@ function copyLiteralText(txt, label) {
 
 /* IMAGE PROCESSING + SAFARI-SAFE ENCODING + 4-IN-1 SPLITTER */
 function processCanvasRegion(img, sx, sy, sw, sh, cleanBg) {
-  const maxDim = 900;
+  const maxDim = 1600;
   let dw = sw, dh = sh;
   if (dw > maxDim || dh > maxDim) {
     const r = Math.min(maxDim / dw, maxDim / dh);
@@ -1515,7 +1515,7 @@ function processCanvasRegion(img, sx, sy, sw, sh, cleanBg) {
     }
   }
 
-  let out = finalCanvas.toDataURL('image/webp', 0.86);
+  let out = finalCanvas.toDataURL('image/webp', 0.92);
   if (!out.startsWith('data:image/webp')) out = finalCanvas.toDataURL('image/png');
   return out;
 }
