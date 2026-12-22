@@ -883,14 +883,20 @@ window.DBB_CONFIG = {
     .cart-reminder-pill {
       position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(90px);
       z-index: 120; background: #2D0A14; color: #F5F1E8; border: 1.5px solid var(--gold);
-      border-radius: 999px; padding: 9px 14px; display: flex; align-items: center; gap: 10px;
-      font-size: 12.5px; font-weight: 600; box-shadow: 0 12px 30px rgba(30,8,14,0.32);
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s;
-      opacity: 0; pointer-events: none; max-width: 92vw;
+      border-radius: 999px; padding: 8px 10px 8px 14px; display: flex; align-items: center; gap: 9px;
+      width: max-content; max-width: calc(100vw - 24px); white-space: nowrap; flex-wrap: nowrap;
+      font-size: 12px; font-weight: 600; box-shadow: 0 12px 30px rgba(30,8,14,0.32);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s, bottom 0.25s ease;
+      opacity: 0; pointer-events: none;
     }
+    .cart-reminder-pill #cartReminderTxt {
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
+    }
+    .cart-reminder-pill button { flex-shrink: 0; }
     .cart-reminder-pill.show {
       transform: translateX(-50%) translateY(0); opacity: 1; pointer-events: auto;
     }
+    body.has-cmp-bar .cart-reminder-pill.show { bottom: 68px; }
     .cart-rem-go {
       background: var(--gold); color: #2D0A14; border: none; border-radius: 999px;
       padding: 4px 10px; font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer;
@@ -1251,8 +1257,10 @@ window.DBB_CONFIG = {
       background: #4A1221; color: #F5F1E8; padding: 8px 12px;
       border-radius: 999px; border: 1.5px solid #C8A24A;
       box-shadow: 0 10px 28px rgba(42, 10, 18, 0.35);
-      max-width: calc(100vw - 24px);
+      width: max-content; max-width: calc(100vw - 24px); white-space: nowrap; flex-wrap: nowrap;
     }
+    .compare-float-bar button { flex-shrink: 0; }
+    #cmpFloatText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .compare-float-bar.show { display: flex; }
     .cmp-go-btn {
       background: #C8A24A; color: #240810; border: none; border-radius: 999px;
@@ -1334,25 +1342,27 @@ window.DBB_CONFIG = {
       margin-bottom: 8px; font-size: 12px; font-weight: 700; color: var(--burgundy);
     }
     .lookbook-track {
-      display: flex; gap: 9px; overflow-x: auto; scrollbar-width: none;
-      padding: 2px 2px 8px;
+      position: relative; display: flex; gap: 9px; overflow-x: auto; scrollbar-width: none;
+      padding: 4px 2px 8px; overscroll-behavior-x: contain;
     }
     .lookbook-track::-webkit-scrollbar { display: none; }
     .lb-thumb-card {
-      flex: 0 0 88px; background: #FFFDF9; border: 1.5px solid var(--hairline);
+      flex: 0 0 92px; width: 92px; max-width: 92px; min-width: 0; overflow: hidden; box-sizing: border-box;
+      background: #FFFDF9; border: 1.5px solid var(--hairline);
       border-radius: 13px; padding: 5px; cursor: pointer; text-align: center;
-      transition: all 0.18s;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
     }
     .lb-thumb-card.active {
       border-color: #C8A24A; background: #FAF3E3;
       box-shadow: 0 6px 16px rgba(74,18,33,0.16); transform: translateY(-2px);
     }
     .lb-thumb-img {
-      height: 92px; border-radius: 9px; background: var(--stage);
+      width: 100%; height: 92px; border-radius: 9px; background: var(--stage);
       display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 3px;
     }
     .lb-thumb-img img { max-width: 100%; max-height: 100%; object-fit: contain; }
     .lb-thumb-name {
+      display: block; width: 100%; max-width: 100%;
       font-size: 10px; font-weight: 700; color: var(--ink); margin-top: 4px;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
@@ -1414,6 +1424,171 @@ window.DBB_CONFIG = {
     .smart-pair-block h4 {
       margin: 0 0 8px; font-size: 13px; color: var(--burgundy); font-weight: 700;
       display: flex; align-items: center; justify-content: space-between;
+    }
+
+
+    /* ============================================================
+       V6.3.4: COLLAPSIBLE FILTER DRAWER + 5 PURE CSS 3D UPGRADES
+       ============================================================ */
+    /* Collapsible Filter Toggle & Smooth Drawer */
+    .filter-toggle-left { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .filter-toggle-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 999px;
+      border: 1.5px solid rgba(74,18,33,0.22); background: #FFFDF9;
+      color: var(--burgundy); font-family: inherit; font-size: 12px; font-weight: 700;
+      cursor: pointer; transition: all 0.2s ease; white-space: nowrap;
+    }
+    .filter-toggle-btn.open, .filter-toggle-btn.has-active {
+      background: #4A1221; color: #F5F1E8; border-color: #4A1221;
+    }
+    .filter-count-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 17px; height: 17px; padding: 0 5px; border-radius: 999px;
+      background: #C8A24A; color: #240810; font-size: 10px; font-weight: 800; line-height: 1;
+    }
+    .ft-chev { display: inline-block; transition: transform 0.22s ease; font-size: 11px; }
+    .filter-toggle-btn.open .ft-chev { transform: rotate(180deg); }
+    .filter-reset-mini {
+      padding: 5px 9px; border-radius: 999px; border: 1px solid rgba(185,28,28,0.28);
+      background: #FEF2F2; color: #991B1B; font-family: inherit; font-size: 11px;
+      font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .shop-filter-drawer {
+      display: grid; grid-template-rows: 0fr; opacity: 0;
+      transition: grid-template-rows 0.26s ease, opacity 0.22s ease, margin-top 0.24s ease;
+      margin-top: 0;
+    }
+    .shop-filter-drawer.open { grid-template-rows: 1fr; opacity: 1; margin-top: 8px; }
+    .filter-drawer-inner {
+      overflow: hidden; background: #FFFDF9; border: 1px solid transparent;
+      border-radius: 16px; padding: 0 12px;
+      transition: padding 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+    }
+    .shop-filter-drawer.open .filter-drawer-inner {
+      padding: 11px 12px 10px; border-color: rgba(200,162,74,0.45);
+      box-shadow: 0 8px 22px rgba(74,18,33,0.07);
+    }
+    .fd-group { margin-bottom: 9px; }
+    .fd-group:last-of-type { margin-bottom: 6px; }
+    .fd-label {
+      display: block; font-size: 10.5px; font-weight: 700; color: var(--muted);
+      margin-bottom: 4px; letter-spacing: 0.2px;
+    }
+    .fd-footer {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-top: 7px; border-top: 1px solid var(--hairline);
+    }
+    .fd-reset-btn {
+      background: none; border: none; color: #991B1B; font-family: inherit;
+      font-size: 11.5px; font-weight: 700; cursor: pointer; padding: 4px 2px;
+    }
+    .fd-done-btn {
+      background: var(--burgundy); color: #F5F1E8; border: none; border-radius: 999px;
+      padding: 6px 14px; font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+
+    /* 3D Upgrade #1: 4-Layer Gyroscope / Tilt-Parallax Runway */
+    .runway-studio { --px: 0px; --py: 0px; perspective: 1100px; }
+    .archway-backdrop {
+      transform: translate3d(calc(-50% + var(--px) * -1.1), calc(var(--py) * -0.7), 0);
+      transition: transform 0.14s ease-out;
+    }
+    #dustCanvas {
+      transform: translate3d(calc(var(--px) * 1.4), calc(var(--py) * 1.05), 0);
+      will-change: transform;
+    }
+    .runway-floor-plane {
+      transform: translate3d(calc(var(--px) * -0.4), calc(var(--py) * 0.25), 0);
+      will-change: transform;
+    }
+    .runway-spotlight-beam {
+      position: absolute; top: -18%; left: 50%; width: 78%; max-width: 440px; height: 98%;
+      transform: translate3d(calc(-50% + var(--px) * 1.8), 0, 0);
+      background: radial-gradient(ellipse 56% 62% at 50% 18%, rgba(255,248,228,0.52) 0%, rgba(200,162,74,0.08) 46%, transparent 78%);
+      pointer-events: none; z-index: 2; will-change: transform;
+    }
+
+    /* 3D Upgrade #2: True 3D Flip Support + CSS Fallback */
+    .runway-figure { perspective: 1100px; }
+    .runway-media-wrap { transform-style: preserve-3d; backface-visibility: hidden; }
+    .runway-media-wrap.flip-3d-active {
+      transform: perspective(1100px) rotateY(90deg) scale(0.95); opacity: 0.72;
+      transition: transform 0.18s ease-in, opacity 0.18s ease-in;
+    }
+    .stage-garment-wrap { transform-style: preserve-3d; backface-visibility: hidden; }
+
+    /* 3D Upgrade #3: 3D Glass-Pedestal Showcase (`রেইল` Tab) */
+    .shelf-scroll {
+      padding: 18px 16px 26px;
+      background: linear-gradient(180deg, rgba(255,250,238,0.55) 0%, rgba(242,236,226,0.28) 70%, transparent 100%);
+      border-radius: 18px;
+    }
+    .shelf-track { padding-bottom: 10px; perspective: 900px; }
+    .shelf-ledge-line {
+      top: 120px; height: 14px; border-radius: 6px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.88) 0%, rgba(226,232,236,0.52) 38%, rgba(196,184,168,0.42) 72%, rgba(92,66,52,0.14) 100%);
+      border-top: 1.5px solid rgba(255,255,255,0.95);
+      border-bottom: 1px solid rgba(200,162,74,0.34);
+      backdrop-filter: blur(6px);
+      box-shadow: 0 12px 24px rgba(55,32,22,0.14), inset 0 2px 5px rgba(255,255,255,0.9);
+      transform: perspective(700px) rotateX(22deg);
+    }
+    .shelf-item {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      padding-top: 6px;
+    }
+    .shelf-item::before {
+      content: ''; position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+      width: 96px; height: 112px; border-radius: 50%;
+      background: radial-gradient(ellipse at 50% 0%, rgba(255,244,214,0.85) 0%, rgba(200,162,74,0.14) 48%, transparent 74%);
+      pointer-events: none; z-index: 0;
+    }
+    .shelf-item:hover, .shelf-item:active { transform: translateY(-6px) scale(1.03); }
+    .shelf-item-box {
+      position: relative; z-index: 2; height: 112px;
+      padding-bottom: 2px;
+    }
+    .shelf-item-box img {
+      max-width: 90%; max-height: 90%; object-fit: contain;
+      filter: drop-shadow(0 12px 12px rgba(32,18,12,0.24));
+      -webkit-box-reflect: below 2px linear-gradient(transparent 62%, rgba(255,255,255,0.34) 100%);
+      transition: transform 0.28s ease;
+    }
+    .shelf-item:hover .shelf-item-box img { transform: translateY(-3px) scale(1.05); }
+    .shelf-pedestal-cap {
+      position: relative; z-index: 1; width: 78%; height: 9px; margin-top: 1px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(74,18,33,0.22) 0%, rgba(200,162,74,0.16) 52%, transparent 76%);
+      pointer-events: none;
+    }
+    .shelf-item .item-meta { margin-top: 24px; position: relative; z-index: 2; }
+
+    /* 3D Upgrade #5: Product Card 3D Tilt & Champagne-Gold Foil Sheen */
+    .p-card {
+      position: relative; transform-style: preserve-3d; will-change: transform;
+      --foil-x: -85%; --foil-o: 0; --tilt-rx: 0deg; --tilt-ry: 0deg;
+      transform: perspective(800px) rotateX(var(--tilt-rx)) rotateY(var(--tilt-ry));
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+    }
+    .p-card.tilting { transition: transform 0.06s linear, box-shadow 0.2s ease; }
+    .p-card::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3;
+      border-radius: 16px;
+      background: linear-gradient(115deg, transparent 28%, rgba(200,162,74,0.16) 44%, rgba(255,248,225,0.38) 50%, rgba(200,162,74,0.14) 56%, transparent 72%);
+      background-size: 220% 220%;
+      background-position: var(--foil-x) 50%;
+      opacity: var(--foil-o);
+      transition: opacity 0.26s ease, background-position 0.32s ease;
+      mix-blend-mode: soft-light;
+    }
+    .p-card:hover { box-shadow: 0 14px 30px rgba(74,18,33,0.13); }
+    .p-card:hover::after { --foil-o: 1; }
+    @media (prefers-reduced-motion: reduce) {
+      .archway-backdrop, #dustCanvas, .runway-floor-plane, .runway-spotlight-beam, .p-card {
+        transform: none !important; transition: none !important;
+      }
+      .p-card::after { display: none; }
     }
 
   </style>
@@ -1507,34 +1682,56 @@ window.DBB_CONFIG = {
       <div class="cat-strip" id="shopCatStrip"></div>
       <div class="cat-strip" id="shopSubStrip" style="display:none;"></div>
       <div class="shop-subbar-row">
-        <div class="quick-filter-strip" id="shopQuickFilterStrip">
-          <button class="qf-pill stock-pill" id="qfStockBtn" onclick="toggleShopInStock()">✓ স্টকে আছে</button>
-          <button class="qf-pill active" data-budget="all" onclick="setShopBudget('all')">সব দাম</button>
-          <button class="qf-pill" data-budget="u2000" onclick="setShopBudget('u2000')">৳২,০০০-এর নিচে</button>
-          <button class="qf-pill" data-budget="2k35k" onclick="setShopBudget('2k35k')">৳২,০০০–৩,৫০০</button>
-          <button class="qf-pill" data-budget="o3500" onclick="setShopBudget('o3500')">৳৩,৫০০+</button>
+        <div class="filter-toggle-left">
+          <button type="button" class="filter-toggle-btn" id="shopFilterToggleBtn" onclick="toggleShopFilterDrawer()" aria-expanded="false" aria-controls="shopFilterDrawer">
+            🎛️ ফিল্টার <span class="filter-count-badge" id="filterCountBadge" style="display:none;">0</span>
+            <span class="ft-chev" id="filterToggleChev">▾</span>
+          </button>
+          <button type="button" class="filter-reset-mini" id="filterQuickResetBtn" onclick="resetExtraShopFilters()" style="display:none;">✕ রিসেট</button>
         </div>
         <div class="view-toggle-group" id="shopViewToggle" title="হ্যাঙ্গার বা মডেল ভিউ বদলান">
           <button class="view-tog-btn active" id="viewBtnHanger" onclick="setShopViewMode('hanger')">🧥 হ্যাঙ্গার</button>
           <button class="view-tog-btn" id="viewBtnModel" onclick="setShopViewMode('model')">✨ মডেল</button>
         </div>
       </div>
-      <div class="shop-extra-filters">
-        <div class="quick-filter-strip" id="shopOccasionStrip">
-          <button class="qf-pill active" data-occ="all" onclick="setShopOccasion('all')">সব উপলক্ষ</button>
-          <button class="qf-pill" data-occ="formal" onclick="setShopOccasion('formal')">💼 অফিস / ফরমাল</button>
-          <button class="qf-pill" data-occ="party" onclick="setShopOccasion('party')">✨ দাওয়াত / পার্টি</button>
-          <button class="qf-pill" data-occ="casual" onclick="setShopOccasion('casual')">🌿 দৈনন্দিন / ক্যাজুয়াল</button>
-        </div>
-        <div class="color-mood-strip" id="shopColorMoodStrip">
-          <button class="cm-dot-btn active" data-cm="all" onclick="setShopColorMood('all')"><span class="cm-swatch" style="background:conic-gradient(#1B6B4D,#7A1C33,#1E3A8A,#C8A24A,#1B6B4D);"></span>সব রঙ</button>
-          <button class="cm-dot-btn" data-cm="green" onclick="setShopColorMood('green')"><span class="cm-swatch" style="background:#1B6B4D;"></span>সবুজ</button>
-          <button class="cm-dot-btn" data-cm="maroon" onclick="setShopColorMood('maroon')"><span class="cm-swatch" style="background:#7A1C33;"></span>মেরুন/লাল</button>
-          <button class="cm-dot-btn" data-cm="black" onclick="setShopColorMood('black')"><span class="cm-swatch" style="background:#1F1F23;"></span>কালো</button>
-          <button class="cm-dot-btn" data-cm="white" onclick="setShopColorMood('white')"><span class="cm-swatch" style="background:#F5F0E6;"></span>সাদা/আইভরি</button>
-          <button class="cm-dot-btn" data-cm="blue" onclick="setShopColorMood('blue')"><span class="cm-swatch" style="background:#254E8A;"></span>নীল</button>
-          <button class="cm-dot-btn" data-cm="pink" onclick="setShopColorMood('pink')"><span class="cm-swatch" style="background:#D46A8E;"></span>গোলাপি</button>
-          <button class="cm-dot-btn" data-cm="gold" onclick="setShopColorMood('gold')"><span class="cm-swatch" style="background:#C8A24A;"></span>বেইজ/গোল্ড</button>
+      <div class="shop-filter-drawer" id="shopFilterDrawer">
+        <div class="filter-drawer-inner">
+          <div class="fd-group">
+            <span class="fd-label">স্টক ও বাজেট</span>
+            <div class="quick-filter-strip" id="shopQuickFilterStrip">
+              <button class="qf-pill stock-pill" id="qfStockBtn" onclick="toggleShopInStock()">✓ স্টকে আছে</button>
+              <button class="qf-pill active" data-budget="all" onclick="setShopBudget('all')">সব দাম</button>
+              <button class="qf-pill" data-budget="u2000" onclick="setShopBudget('u2000')">৳২,০০০-এর নিচে</button>
+              <button class="qf-pill" data-budget="2k35k" onclick="setShopBudget('2k35k')">৳২,০০০–৩,৫০০</button>
+              <button class="qf-pill" data-budget="o3500" onclick="setShopBudget('o3500')">৳৩,৫০০+</button>
+            </div>
+          </div>
+          <div class="fd-group">
+            <span class="fd-label">উপলক্ষ</span>
+            <div class="quick-filter-strip" id="shopOccasionStrip">
+              <button class="qf-pill active" data-occ="all" onclick="setShopOccasion('all')">সব উপলক্ষ</button>
+              <button class="qf-pill" data-occ="formal" onclick="setShopOccasion('formal')">💼 অফিস / ফরমাল</button>
+              <button class="qf-pill" data-occ="party" onclick="setShopOccasion('party')">✨ দাওয়াত / পার্টি</button>
+              <button class="qf-pill" data-occ="casual" onclick="setShopOccasion('casual')">🌿 দৈনন্দিন / ক্যাজুয়াল</button>
+            </div>
+          </div>
+          <div class="fd-group">
+            <span class="fd-label">রঙের পছন্দ</span>
+            <div class="color-mood-strip" id="shopColorMoodStrip">
+              <button class="cm-dot-btn active" data-cm="all" onclick="setShopColorMood('all')"><span class="cm-swatch" style="background:conic-gradient(#1B6B4D,#7A1C33,#1E3A8A,#C8A24A,#1B6B4D);"></span>সব রঙ</button>
+              <button class="cm-dot-btn" data-cm="green" onclick="setShopColorMood('green')"><span class="cm-swatch" style="background:#1B6B4D;"></span>সবুজ</button>
+              <button class="cm-dot-btn" data-cm="maroon" onclick="setShopColorMood('maroon')"><span class="cm-swatch" style="background:#7A1C33;"></span>মেরুন/লাল</button>
+              <button class="cm-dot-btn" data-cm="black" onclick="setShopColorMood('black')"><span class="cm-swatch" style="background:#1F1F23;"></span>কালো</button>
+              <button class="cm-dot-btn" data-cm="white" onclick="setShopColorMood('white')"><span class="cm-swatch" style="background:#F5F0E6;"></span>সাদা/আইভরি</button>
+              <button class="cm-dot-btn" data-cm="blue" onclick="setShopColorMood('blue')"><span class="cm-swatch" style="background:#254E8A;"></span>নীল</button>
+              <button class="cm-dot-btn" data-cm="pink" onclick="setShopColorMood('pink')"><span class="cm-swatch" style="background:#D46A8E;"></span>গোলাপি</button>
+              <button class="cm-dot-btn" data-cm="gold" onclick="setShopColorMood('gold')"><span class="cm-swatch" style="background:#C8A24A;"></span>বেইজ/গোল্ড</button>
+            </div>
+          </div>
+          <div class="fd-footer">
+            <button type="button" class="fd-reset-btn" onclick="resetExtraShopFilters()">↺ সব ফিল্টার ক্লিয়ার</button>
+            <button type="button" class="fd-done-btn" onclick="toggleShopFilterDrawer(false)">✓ দেখুন</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1596,6 +1793,7 @@ window.DBB_CONFIG = {
     <div class="runway-layout">
       <div class="runway-studio" id="runwayStage">
         <div class="archway-backdrop" id="archBackdrop"></div>
+        <div class="runway-spotlight-beam" id="runwaySpotlightBeam"></div>
         <div class="runway-floor-plane"></div>
         <canvas id="dustCanvas"></canvas>
 
@@ -1952,7 +2150,7 @@ window.DBB_CONFIG = {
 
 <!-- V6.1 GENTLE CART REMINDER PILL -->
 <div class="cart-reminder-pill" id="cartReminderPill">
-  <span id="cartReminderTxt">🛍️ আপনার ব্যাগে পণ্য অপেক্ষা করছে</span>
+  <span id="cartReminderTxt">🛍️ ব্যাগে পণ্য অপেক্ষা করছে</span>
   <button class="cart-rem-go" onclick="dismissCartReminder(); openBagSheet();">চেকআউট →</button>
   <button class="cart-rem-x" onclick="dismissCartReminder()" aria-label="Close">✕</button>
 </div>
@@ -2247,7 +2445,7 @@ async function initStore() {
   }
 
   // 1. Instant 0ms load from browser cache, or show luxury shimmer skeleton on first visit
-  const cachedRaw = localStorage.getItem('dbb_drive_catalog_v632');
+  const cachedRaw = localStorage.getItem('dbb_drive_catalog_v635');
   if (cachedRaw) {
     try {
       const cJson = JSON.parse(cachedRaw);
@@ -2264,7 +2462,8 @@ async function initStore() {
     const wrap = await res.json();
     catalogLoaded = true;
     if (wrap && wrap.ok && wrap.data) {
-      localStorage.setItem('dbb_drive_catalog_v632', JSON.stringify(wrap.data));
+      lastCatalogSyncAt = Date.now();
+      localStorage.setItem('dbb_drive_catalog_v635', JSON.stringify(wrap.data));
       applyCatalogData(wrap.data);
     } else {
       renderShopGrid();
@@ -2829,14 +3028,29 @@ function toggleCenterModelTurn() {
   if (backSrc) {
     runwayShowingBack = !runwayShowingBack;
     document.getElementById('backViewPill').classList.toggle('show', runwayShowingBack);
+    syncRunwayTurnHint();
+    renderRunwayDock();
+    const targetSrc = runwayShowingBack ? backSrc : imgOf(cur, 'runway');
+    const flipDir = runwayShowingBack ? 1 : -1;
     if (HAS_GSAP) {
+      gsap.killTweensOf(wrap);
       gsap.timeline()
-        .to(wrap, { scaleX: 0.72, opacity: 0.65, duration: 0.19, ease: 'power2.in' })
-        .call(() => { setSmartImgEl(img, runwayShowingBack ? backSrc : imgOf(cur, 'runway')); })
-        .to(wrap, { scaleX: 1, opacity: 1, duration: 0.34, ease: 'back.out(1.4)' });
-    } else setSmartImgEl(img, runwayShowingBack ? backSrc : imgOf(cur, 'runway'));
+        .to(wrap, { transformPerspective: 1100, rotateY: flipDir * 90, opacity: 0.78, scale: 0.96, duration: 0.22, ease: 'power2.in', force3D: true })
+        .call(() => {
+          setSmartImgEl(img, targetSrc);
+          gsap.set(wrap, { rotateY: -flipDir * 90 });
+        })
+        .to(wrap, { rotateY: 0, opacity: 1, scale: 1, duration: 0.36, ease: 'power3.out', clearProps: 'transform,opacity', force3D: true });
+    } else {
+      wrap.classList.add('flip-3d-active');
+      setTimeout(() => { setSmartImgEl(img, targetSrc); wrap.classList.remove('flip-3d-active'); }, 180);
+    }
   } else if (HAS_GSAP) {
-    gsap.timeline().to(wrap, { scale: 1.05, rotateY: 16, duration: 0.28 }).to(wrap, { scale: 1.05, rotateY: -16, duration: 0.42 }).to(wrap, { scale: 1, rotateY: 0, duration: 0.32 });
+    gsap.killTweensOf(wrap);
+    gsap.timeline()
+      .to(wrap, { transformPerspective: 1100, scale: 1.04, rotateY: 18, duration: 0.26, ease: 'sine.out' })
+      .to(wrap, { rotateY: -18, duration: 0.40, ease: 'sine.inOut' })
+      .to(wrap, { scale: 1, rotateY: 0, duration: 0.30, clearProps: 'transform' });
   }
 }
 
@@ -3028,6 +3242,7 @@ function renderRailScreen() {
     ${shelf.length ? shelf.map(p => `
       <div class="shelf-item" onclick="openBySku('${p.sku}')">
         <div class="shelf-item-box">${renderSmartImgHtml(imgOf(p, 'main', 450), p.name, true)}</div>
+        <div class="shelf-pedestal-cap"></div>
         <div class="item-meta"><div class="item-name">${p.name}</div><div class="item-sub"><span>${CFG.CURRENCY||'৳'}${p.price.toLocaleString()}</span></div></div>
       </div>
     `).join('') : '<div style="padding:34px 8px;color:var(--muted);font-size:13px;">শোকেসে নতুন অ্যাক্সেসরিজ যোগ করুন</div>'}
@@ -3206,6 +3421,7 @@ function syncStudioBackdrop(slot, animate) {
 function setDetailAngle(slot) {
   if (!curDetail || isPacking) return;
   if (slot === curDetailAngle) return;
+  const prevSlot = curDetailAngle;
   resetFabricZoom();
   curDetailAngle = slot;
   document.querySelectorAll('.angle-pill').forEach(b => b.classList.toggle('active', b.dataset.slot === slot));
@@ -3215,12 +3431,46 @@ function setDetailAngle(slot) {
   const wrap = document.getElementById('stageGarmentWrap');
   const img  = document.getElementById('detailImg');
   const nextSrc = imgOf(curDetail, slot);
+  const is3dFlip = (prevSlot === 'main' && slot === 'back') || (prevSlot === 'back' && slot === 'main')
+                || (prevSlot === 'runway' && slot === 'runwayBack') || (prevSlot === 'runwayBack' && slot === 'runway');
+  const isUnfoldFromPack = (prevSlot === 'folded' && slot !== 'folded');
+  const isFoldToPack = (prevSlot !== 'folded' && slot === 'folded');
+
   if (HAS_GSAP) {
     gsap.killTweensOf(wrap);
-    gsap.timeline()
-      .to(wrap, { opacity: 0, scale: 0.95, y: 6, duration: 0.14, ease: 'power2.in', force3D: true })
-      .call(() => { setSmartImgEl(img, nextSrc); })
-      .to(wrap, { opacity: 1, scale: 1, y: 0, duration: 0.30, ease: 'power3.out', force3D: true });
+    if (is3dFlip) {
+      const dir = (slot === 'back' || slot === 'runwayBack') ? 1 : -1;
+      gsap.timeline()
+        .to(wrap, { transformPerspective: 1000, transformOrigin: 'center center', rotateY: dir * 90, opacity: 0.72, scale: 0.94, duration: 0.21, ease: 'power2.in', force3D: true })
+        .call(() => {
+          setSmartImgEl(img, nextSrc);
+          gsap.set(wrap, { rotateY: -dir * 90 });
+        })
+        .to(wrap, { rotateY: 0, opacity: 1, scale: 1, duration: 0.34, ease: 'power3.out', force3D: true });
+    } else if (isUnfoldFromPack) {
+      // 3D Folded-to-Hanger/Model Unfold Transition
+      gsap.timeline()
+        .to(wrap, { transformPerspective: 950, transformOrigin: 'center bottom', rotateX: 68, scale: 0.86, opacity: 0.45, y: 12, duration: 0.20, ease: 'power2.in', force3D: true })
+        .call(() => {
+          setSmartImgEl(img, nextSrc);
+          gsap.set(wrap, { transformOrigin: 'center top', rotateX: -72, scale: 0.88, y: -14 });
+        })
+        .to(wrap, { rotateX: 0, scale: 1, opacity: 1, y: 0, duration: 0.42, ease: 'back.out(1.25)', force3D: true });
+    } else if (isFoldToPack) {
+      // 3D Garment-to-Folded Pack Transition
+      gsap.timeline()
+        .to(wrap, { transformPerspective: 950, transformOrigin: 'center top', rotateX: -64, scale: 0.88, opacity: 0.45, y: -10, duration: 0.20, ease: 'power2.in', force3D: true })
+        .call(() => {
+          setSmartImgEl(img, nextSrc);
+          gsap.set(wrap, { transformOrigin: 'center bottom', rotateX: 64, scale: 0.86, y: 10 });
+        })
+        .to(wrap, { rotateX: 0, scale: 1, opacity: 1, y: 0, duration: 0.38, ease: 'back.out(1.2)', force3D: true });
+    } else {
+      gsap.timeline()
+        .to(wrap, { opacity: 0, scale: 0.95, y: 6, duration: 0.14, ease: 'power2.in', force3D: true })
+        .call(() => { setSmartImgEl(img, nextSrc); })
+        .to(wrap, { opacity: 1, scale: 1, y: 0, duration: 0.30, ease: 'power3.out', force3D: true });
+    }
   } else {
     setSmartImgEl(img, nextSrc);
   }
@@ -4419,6 +4669,11 @@ function closeOverlay(id, fromPopstate) {
   if (el) el.classList.remove('open');
   if (id === 'lightboxOverlay') resetLightboxTransform();
   if (id === 'detailOverlay') resetFabricZoom();
+  if (id === 'adminEmbedOverlay') {
+    const fr = document.getElementById('adminEmbedFrame');
+    if (fr) fr.src = 'about:blank';
+    if (fromPopstate) refreshLiveCatalogFresh();
+  }
   const pos = modalHistoryStack.lastIndexOf(id);
   if (pos !== -1) {
     modalHistoryStack.splice(pos, 1);
@@ -4638,43 +4893,91 @@ async function submitSecretAdminPin() {
   btn.disabled = false; btn.textContent = '🔓 আনলক করুন';
 }
 
-function openEmbeddedAdminStudio() {
-  const ov = document.getElementById('adminEmbedOverlay');
-  const fr = document.getElementById('adminEmbedFrame');
-  fr.onload = () => sendAuthToAdminFrame();
-  fr.src = 'dbb.html?embed=1&v=' + Date.now();
-  ov.classList.add('open');
+let lastCatalogSyncAt = 0;
+let bgCatalogRefreshInFlight = false;
+let bgCatalogRefreshQueued = false;
+
+function getTrustedOrigin() {
+  return (window.location.origin && window.location.origin !== 'null') ? window.location.origin : '*';
 }
+
+function openEmbeddedAdminStudio() {
+  const fr = document.getElementById('adminEmbedFrame');
+  if (fr) {
+    fr.onload = () => sendAuthToAdminFrame();
+    fr.src = 'dbb.html?embed=1&v=' + Date.now();
+  }
+  openModalOverlay('adminEmbedOverlay');
+}
+
 function sendAuthToAdminFrame() {
   const pin = sessionStorage.getItem('dbb_admin_pin_v62');
   const fr = document.getElementById('adminEmbedFrame');
   if (pin && fr && fr.contentWindow) {
-    try { fr.contentWindow.postMessage({ type: 'dbb-init-auth', pin }, window.location.origin || '*'); } catch (e) {}
+    try { fr.contentWindow.postMessage({ type: 'dbb-init-auth', pin }, getTrustedOrigin()); } catch (e) {}
   }
 }
 
 async function refreshLiveCatalogFresh() {
+  if (!CFG.APPS_SCRIPT_URL) return;
+  if (bgCatalogRefreshInFlight) {
+    bgCatalogRefreshQueued = true;
+    return;
+  }
+  bgCatalogRefreshInFlight = true;
   try {
     const res = await fetch(CFG.APPS_SCRIPT_URL + '?action=getCatalog&fresh=1');
     const wrap = await res.json();
     if (wrap && wrap.ok && wrap.data) {
-      localStorage.setItem('dbb_drive_catalog_v632', JSON.stringify(wrap.data));
+      lastCatalogSyncAt = Date.now();
+      localStorage.setItem('dbb_drive_catalog_v635', JSON.stringify(wrap.data));
       applyCatalogData(wrap.data);
     }
-  } catch (e) {}
+  } catch (e) {
+  } finally {
+    bgCatalogRefreshInFlight = false;
+    if (bgCatalogRefreshQueued) {
+      bgCatalogRefreshQueued = false;
+      refreshLiveCatalogFresh();
+    }
+  }
 }
 
 window.addEventListener('message', e => {
+  if (window.location.origin && window.location.origin !== 'null' && e.origin !== window.location.origin) return;
+  const fr = document.getElementById('adminEmbedFrame');
+  if (fr && fr.contentWindow && e.source && e.source !== fr.contentWindow) return;
   if (!e.data || typeof e.data !== 'object') return;
   if (e.data.type === 'dbb-close-admin') {
-    document.getElementById('adminEmbedOverlay').classList.remove('open');
-    document.getElementById('adminEmbedFrame').src = 'about:blank';
+    closeOverlay('adminEmbedOverlay');
     if (e.data.refresh) refreshLiveCatalogFresh();
   } else if (e.data.type === 'dbb-refresh-catalog') {
     refreshLiveCatalogFresh();
   } else if (e.data.type === 'dbb-admin-ready') {
     sendAuthToAdminFrame();
   }
+});
+
+// Smart 3-minute tab-focus background sync (catches edits from another phone or direct Sheet edits)
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  const adminOpen = document.getElementById('adminEmbedOverlay')?.classList.contains('open');
+  if (adminOpen) return;
+  if (lastCatalogSyncAt > 0 && (Date.now() - lastCatalogSyncAt) >= 180000) {
+    refreshLiveCatalogFresh();
+  }
+});
+
+// Zero-cost instant cross-tab sync when catalog updates in another tab of the same browser
+window.addEventListener('storage', e => {
+  if (e.key !== 'dbb_drive_catalog_v635' || !e.newValue) return;
+  try {
+    const parsed = JSON.parse(e.newValue);
+    if (parsed && Array.isArray(parsed.products)) {
+      lastCatalogSyncAt = Date.now();
+      applyCatalogData(parsed);
+    }
+  } catch (err) {}
 });
 
 
@@ -4783,8 +5086,8 @@ function scheduleCartReminder() {
     const txt = document.getElementById('cartReminderTxt');
     if (pill && txt) {
       txt.textContent = SITE_LANG === 'en'
-        ? `🛍️ ${qty} item${qty > 1 ? 's' : ''} waiting in your bag`
-        : `🛍️ আপনার ব্যাগে ${qty}টি পণ্য অপেক্ষা করছে`;
+        ? `🛍️ ${qty} item${qty > 1 ? 's' : ''} in bag`
+        : `🛍️ ব্যাগে ${qty}টি পণ্য`;
       pill.classList.add('show');
       sessionStorage.setItem('dbb_cart_rem_seen', '1');
       setTimeout(() => pill.classList.remove('show'), 9500);
@@ -5705,6 +6008,7 @@ function toggleShopInStock() {
   shopInStockOnly = !shopInStockOnly;
   document.getElementById('qfStockBtn')?.classList.toggle('active', shopInStockOnly);
   haptic(6);
+  syncShopFilterBadge();
   renderShopGrid();
 }
 
@@ -5714,6 +6018,7 @@ function setShopBudget(key) {
     b.classList.toggle('active', b.dataset.budget === shopBudget);
   });
   haptic(6);
+  syncShopFilterBadge();
   renderShopGrid();
 }
 
@@ -5782,17 +6087,19 @@ function syncCompareFloatBar() {
   if (!bar) return;
   if (!compareList.length) {
     bar.classList.remove('show');
+    document.body.classList.remove('has-cmp-bar');
     return;
   }
   bar.classList.add('show');
+  document.body.classList.add('has-cmp-bar');
   if (compareList.length === 1) {
-    txt.textContent = '⚖️ তুলনা: ১/২ (আরও ১টি বেছে নিন)';
+    txt.textContent = '⚖️ ১/২ সিলেক্ট';
     btn.disabled = true;
-    btn.textContent = 'আরও ১টি দিন';
+    btn.textContent = 'আরও ১টি নিন';
   } else {
-    txt.textContent = '⚖️ ২টি ড্রেস নির্বাচিত';
+    txt.textContent = '⚖️ ২টি সিলেক্ট';
     btn.disabled = false;
-    btn.textContent = 'পাশাপাশি দেখুন →';
+    btn.textContent = 'তুলনা দেখুন →';
   }
 }
 
@@ -6024,6 +6331,7 @@ function setShopOccasion(occ) {
     b.classList.toggle('active', b.dataset.occ === shopOccasion);
   });
   haptic(6);
+  syncShopFilterBadge();
   renderShopGrid();
 }
 
@@ -6033,6 +6341,7 @@ function setShopColorMood(cm) {
     b.classList.toggle('active', b.dataset.cm === shopColorMood);
   });
   haptic(6);
+  syncShopFilterBadge();
   renderShopGrid();
 }
 
@@ -6105,9 +6414,12 @@ function renderRunwayLookbook() {
       <div class="lb-thumb-price">${CFG.CURRENCY || '৳'}${p.price.toLocaleString()}</div>
     </div>
   `).join('');
+  // Horizontal-only scroll inside lookbook track — NEVER scrolls the page downward!
   const activeCard = track.querySelector('.lb-thumb-card.active');
-  if (activeCard && activeCard.scrollIntoView) {
-    try { activeCard.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (e) {}
+  if (activeCard) {
+    const targetLeft = Math.max(0, activeCard.offsetLeft - (track.clientWidth / 2) + (activeCard.offsetWidth / 2));
+    try { track.scrollTo({ left: targetLeft, behavior: 'smooth' }); }
+    catch (e) { track.scrollLeft = targetLeft; }
   }
 }
 
@@ -6119,6 +6431,12 @@ function jumpToRunwayLook(index) {
   runwayShowingBack = false;
   haptic(6);
   layoutRunway(true);
+  // Only scroll back UP if user tapped a lookbook card after scrolling past the stage
+  const st = document.getElementById('runwayStage');
+  if (st && st.getBoundingClientRect().top < -24) {
+    const topPos = Math.max(0, st.getBoundingClientRect().top + window.scrollY - 68);
+    window.scrollTo({ top: topPos, behavior: 'smooth' });
+  }
 }
 
 /* ---- RUNWAY QUICK-FOCUS ZOOM (BACK-SAFE AUTO FRONT FLIP!) ---- */
@@ -6302,6 +6620,168 @@ function updateShowroomLiveBadges() {
 }
 updateShowroomLiveBadges();
 setInterval(updateShowroomLiveBadges, 60000);
+
+
+/* ============================================================
+   V6.3.4: COLLAPSIBLE FILTER DRAWER + 3D GYRO/TILT PARALLAX
+           + 3D PRODUCT CARD TILT & CHAMPAGNE-GOLD FOIL SHEEN
+   ============================================================ */
+function getExtraFilterCount() {
+  let c = 0;
+  if (shopInStockOnly) c++;
+  if (shopBudget && shopBudget !== 'all') c++;
+  if (shopOccasion && shopOccasion !== 'all') c++;
+  if (shopColorMood && shopColorMood !== 'all') c++;
+  return c;
+}
+
+function syncShopFilterBadge() {
+  const count = getExtraFilterCount();
+  const badge = document.getElementById('filterCountBadge');
+  const btn = document.getElementById('shopFilterToggleBtn');
+  const miniReset = document.getElementById('filterQuickResetBtn');
+  if (badge) {
+    badge.textContent = count;
+    badge.style.display = count > 0 ? 'inline-flex' : 'none';
+  }
+  if (btn) btn.classList.toggle('has-active', count > 0);
+  if (miniReset) miniReset.style.display = count > 0 ? 'inline-flex' : 'none';
+}
+
+function toggleShopFilterDrawer(forceState) {
+  const drawer = document.getElementById('shopFilterDrawer');
+  const btn = document.getElementById('shopFilterToggleBtn');
+  if (!drawer || !btn) return;
+  const open = typeof forceState === 'boolean' ? forceState : !drawer.classList.contains('open');
+  drawer.classList.toggle('open', open);
+  btn.classList.toggle('open', open);
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  haptic(6);
+}
+
+function resetExtraShopFilters() {
+  shopInStockOnly = false;
+  shopBudget = 'all';
+  shopOccasion = 'all';
+  shopColorMood = 'all';
+  document.getElementById('qfStockBtn')?.classList.remove('active');
+  document.querySelectorAll('#shopQuickFilterStrip .qf-pill[data-budget]').forEach(b => {
+    b.classList.toggle('active', b.dataset.budget === 'all');
+  });
+  document.querySelectorAll('#shopOccasionStrip .qf-pill[data-occ]').forEach(b => {
+    b.classList.toggle('active', b.dataset.occ === 'all');
+  });
+  document.querySelectorAll('#shopColorMoodStrip .cm-dot-btn[data-cm]').forEach(b => {
+    b.classList.toggle('active', b.dataset.cm === 'all');
+  });
+  syncShopFilterBadge();
+  renderShopGrid();
+  haptic(8);
+  showToast('✓ ফিল্টার রিসেট করা হয়েছে');
+}
+syncShopFilterBadge();
+
+/* ---- 3D UPGRADE #1: GYROSCOPE / MOUSE TILT-PARALLAX RUNWAY ---- */
+(function initRunway3DParallax() {
+  const stage = document.getElementById('runwayStage');
+  if (!stage) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  let curX = 0, curY = 0, tgtX = 0, tgtY = 0, rafId = 0;
+  let baseBeta = null, baseGamma = null;
+
+  function applyStep() {
+    curX += (tgtX - curX) * 0.14;
+    curY += (tgtY - curY) * 0.14;
+    stage.style.setProperty('--px', curX.toFixed(2) + 'px');
+    stage.style.setProperty('--py', curY.toFixed(2) + 'px');
+    if (Math.abs(tgtX - curX) > 0.08 || Math.abs(tgtY - curY) > 0.08) {
+      rafId = requestAnimationFrame(applyStep);
+    } else {
+      rafId = 0;
+    }
+  }
+  function kick() { if (!rafId) rafId = requestAnimationFrame(applyStep); }
+
+  stage.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    const r = stage.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
+    const ny = ((e.clientY - r.top) / r.height) * 2 - 1;
+    tgtX = Math.max(-14, Math.min(14, nx * 13));
+    tgtY = Math.max(-9, Math.min(9, ny * 8));
+    kick();
+  });
+  stage.addEventListener('pointerleave', () => { tgtX = 0; tgtY = 0; kick(); });
+
+  // Android / supported gyroscope subtle tilt parallax (no iOS permission popup)
+  if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== 'function') {
+    window.addEventListener('deviceorientation', e => {
+      const scr = document.getElementById('screenRunway');
+      if (!scr || !scr.classList.contains('active')) return;
+      if (e.gamma === null || e.beta === null) return;
+      if (baseGamma === null) { baseGamma = e.gamma; baseBeta = e.beta; }
+      const dg = Math.max(-24, Math.min(24, e.gamma - baseGamma));
+      const db = Math.max(-18, Math.min(18, e.beta - baseBeta));
+      tgtX = (dg / 24) * 14;
+      tgtY = (db / 18) * 8;
+      kick();
+    }, { passive: true });
+  }
+})();
+
+/* ---- 3D UPGRADE #5: EVENT-DELEGATED PRODUCT CARD 3D TILT & GOLD FOIL SHEEN ---- */
+(function initProductCard3DTilt() {
+  const grid = document.getElementById('shopGrid');
+  if (!grid) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  let activeCard = null;
+  function clearCard(card) {
+    if (!card) return;
+    card.classList.remove('tilting');
+    card.style.setProperty('--tilt-rx', '0deg');
+    card.style.setProperty('--tilt-ry', '0deg');
+    card.style.setProperty('--foil-o', '0');
+    card.style.setProperty('--foil-x', '-85%');
+  }
+
+  grid.addEventListener('pointermove', e => {
+    const card = e.target.closest('.p-card');
+    if (activeCard && activeCard !== card) clearCard(activeCard);
+    if (!card) { activeCard = null; return; }
+    if (e.pointerType !== 'mouse') return;
+    activeCard = card;
+    const r = card.getBoundingClientRect();
+    const px = Math.max(0, Math.min(1, (e.clientX - r.left) / (r.width || 1)));
+    const py = Math.max(0, Math.min(1, (e.clientY - r.top) / (r.height || 1)));
+    const ry = ((px - 0.5) * 9.5).toFixed(2) + 'deg';
+    const rx = ((0.5 - py) * 8.5).toFixed(2) + 'deg';
+    card.classList.add('tilting');
+    card.style.setProperty('--tilt-rx', rx);
+    card.style.setProperty('--tilt-ry', ry);
+    card.style.setProperty('--foil-x', (10 + px * 80).toFixed(1) + '%');
+    card.style.setProperty('--foil-o', '1');
+  });
+
+  grid.addEventListener('pointerdown', e => {
+    const card = e.target.closest('.p-card');
+    if (!card) return;
+    activeCard = card;
+    const r = card.getBoundingClientRect();
+    const px = Math.max(0, Math.min(1, (e.clientX - r.left) / (r.width || 1)));
+    card.style.setProperty('--tilt-rx', '-2.5deg');
+    card.style.setProperty('--tilt-ry', ((px - 0.5) * 7).toFixed(2) + 'deg');
+    card.style.setProperty('--foil-x', '85%');
+    card.style.setProperty('--foil-o', '1');
+  });
+
+  const endTilt = () => { if (activeCard) { clearCard(activeCard); activeCard = null; } };
+  grid.addEventListener('pointerup', endTilt);
+  grid.addEventListener('pointercancel', endTilt);
+  grid.addEventListener('pointerleave', endTilt);
+})();
 
 </script>
 </body>

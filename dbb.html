@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Admin Studio V6.3.3 — DHALUA BIG BAZAR</title>
+  <title>Admin Studio V6.3.5 — DHALUA BIG BAZAR</title>
   <meta name="theme-color" content="#4A1221" />
   <link rel="icon" href="icon-192.png" />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -277,7 +277,7 @@
   </div>
   <header>
     <div>
-      <h1>DHALUA ADMIN V6.3.3</h1>
+      <h1>DHALUA ADMIN V6.3.5</h1>
       <div style="font-size:10px;color:var(--gold-soft);">Secure Portal • Batch ZIP • Voice • CRM • Profit</div>
     </div>
     <div class="hdr-actions">
@@ -755,6 +755,16 @@ const SESSION_PIN_KEY = 'dbb_admin_pin_v62';
 const IS_EMBED = new URLSearchParams(window.location.search).get('embed') === '1';
 const IS_FRAMED = (function(){ try { return window.self !== window.top; } catch (e) { return true; } })();
 
+function getParentTargetOrigin() {
+  return (window.location.origin && window.location.origin !== 'null') ? window.location.origin : '*';
+}
+
+function notifyParentCatalogRefresh() {
+  if (IS_EMBED && window.parent && window.parent !== window) {
+    try { window.parent.postMessage({ type: 'dbb-refresh-catalog' }, getParentTargetOrigin()); } catch (e) {}
+  }
+}
+
 function escapeHtml(str) {
   return String(str === undefined || str === null ? '' : str)
     .replace(/&/g, '&amp;')
@@ -1185,7 +1195,7 @@ function lockAdmin() {
 function handleBackToStore(e) {
   if (IS_EMBED && window.parent && window.parent !== window) {
     e.preventDefault();
-    window.parent.postMessage({ type: 'dbb-close-admin', refresh: true }, '*');
+    window.parent.postMessage({ type: 'dbb-close-admin', refresh: true }, getParentTargetOrigin());
     return false;
   }
   return true;
@@ -1324,8 +1334,15 @@ async function saveQuickEdit(sku, safeSku) {
       if (p) { p.price = price; p.stock = stock; p.status = status; }
       updateAdminKpis(); renderManageList();
       showToast(`✅ ${sku} আপডেট হয়েছে (৳${price}, স্টক: ${stock}, ${status})`);
-    } else showToast('❌ ' + res.error);
-  } catch (e) { showToast('❌ ' + e.message); }
+      notifyParentCatalogRefresh();
+    } else {
+      showToast('❌ ' + res.error);
+      btn.disabled = false; btn.textContent = '💾 সেভ';
+    }
+  } catch (e) {
+    showToast('❌ ' + e.message);
+    btn.disabled = false; btn.textContent = '💾 সেভ';
+  }
 }
 
 function startNewProduct() {
@@ -1429,6 +1446,7 @@ async function deleteProductConfirm(sku) {
       ADMIN_PRODUCTS = ADMIN_PRODUCTS.filter(p => p.sku !== sku);
       updateAdminKpis(); renderManageList();
       showToast(`🗑️ ${sku} সফলভাবে ডিলিট হয়েছে!`);
+      notifyParentCatalogRefresh();
     } else showToast('❌ ' + res.error);
   } catch (e) { showToast('❌ ' + e.message); }
 }
@@ -1990,6 +2008,7 @@ async function publishSingleNow() {
       showToast(wasEdit ? `✅ ${item.sku} আপডেট সফল!` : `✅ সেভ ও লাইভ: ${(res.paths && res.paths[0]) || item.sku}`);
       cancelEditMode();
       await loadAdminProducts();
+      notifyParentCatalogRefresh();
       if (wasEdit) showTab('manage', document.getElementById('tabBtn-manage'));
     } else showToast('❌ ' + res.error);
   } catch (e) { showToast('❌ ' + e.message); }
@@ -2019,6 +2038,7 @@ async function publishBatchQueue() {
     if (savedTotal > 0) {
       showToast(`✅ ${savedTotal}/${total} টি প্রোডাক্ট Drive ফোল্ডারে সেভ ও লাইভ হয়েছে!`);
       loadAdminProducts();
+      notifyParentCatalogRefresh();
     }
   } catch (e) {
     showToast(`❌ ${savedTotal}/${total} পর নেটওয়ার্ক এরর: ` + e.message);
@@ -2057,6 +2077,7 @@ async function triggerDriveSync() {
 এখন লাইভ স্টোর রিফ্রেশ করলেই নতুন ছবি দেখতে পাবেন!`;
       showToast('✅ লাইভ সাইট আপডেট হয়েছে!');
       loadAdminProducts();
+      notifyParentCatalogRefresh();
     } else log.textContent = '❌ ' + res.error;
   } catch (e) { log.textContent = '❌ ' + e.message; }
   btn.disabled = false; btn.textContent = '🔄 Google Drive স্ক্যান ও লাইভ সাইট আপডেট করুন';
@@ -2092,9 +2113,7 @@ async function triggerSheetRepair() {
       showToast('✅ শিট অটো-ফিক্স সফল হয়েছে!');
       loadAdminProducts();
       loadAdminSettings();
-      if (IS_EMBED && window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'dbb-refresh-catalog' }, '*');
-      }
+      notifyParentCatalogRefresh();
     } else {
       log.textContent = '❌ রিপেয়ার এরর: ' + ((res && res.error) || 'অজানা ত্রুটি');
       showToast('❌ ' + ((res && res.error) || 'রিপেয়ার ব্যর্থ'));
@@ -2378,7 +2397,7 @@ async function loadAdminReviews() {
 async function moderateReview(reviewId, status) {
   try {
     const res = await adminPost('updateReviewStatus', { reviewId, status });
-    if (res.ok) { showToast(`✓ রিভিউ ${status} হয়েছে`); loadAdminReviews(); }
+    if (res.ok) { showToast(`✓ রিভিউ ${status} হয়েছে`); loadAdminReviews(); notifyParentCatalogRefresh(); }
   } catch (e) { showToast('❌ ' + e.message); }
 }
 
@@ -2386,7 +2405,7 @@ async function removeReview(reviewId) {
   if (!confirm('এই রিভিউটি স্থায়ীভাবে ডিলিট করবেন?')) return;
   try {
     const res = await adminPost('deleteReview', { reviewId });
-    if (res.ok) { showToast('🗑️ রিভিউ ডিলিট হয়েছে'); loadAdminReviews(); }
+    if (res.ok) { showToast('🗑️ রিভিউ ডিলিট হয়েছে'); loadAdminReviews(); notifyParentCatalogRefresh(); }
   } catch (e) { showToast('❌ ' + e.message); }
 }
 
@@ -2712,9 +2731,7 @@ async function saveMasterControls() {
     const res = await adminPost('saveStoreSettings', { settings });
     if (res.ok) {
       showToast('✅ সব মাস্টার কন্ট্রোল ও অফার লাইভ আপডেট হয়েছে!');
-      if (IS_EMBED && window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'dbb-refresh-catalog' }, '*');
-      }
+      notifyParentCatalogRefresh();
     } else showToast('❌ ' + res.error);
   } catch (e) { showToast('❌ ' + e.message); }
   btn.disabled = false; btn.textContent = '💾 সব কন্ট্রোল ও অফার সেভ করুন (লাইভ আপডেট)';
@@ -2752,6 +2769,7 @@ async function createOrUpdateCoupon() {
       ['ncCode','ncVal','ncMin','ncDesc'].forEach(id => document.getElementById(id).value = '');
       showToast(`✅ কুপন ${code} সেভ হয়েছে!`);
       loadAdminSettings();
+      notifyParentCatalogRefresh();
     } else showToast('❌ ' + res.error);
   } catch (e) { showToast('❌ ' + e.message); }
 }
@@ -2760,8 +2778,11 @@ async function toggleCouponActive(idx, active) {
   const c = ADMIN_COUPONS[idx]; if (!c) return;
   c.active = active;
   try {
-    await adminPost('saveCoupon', { coupon: c });
-    showToast(`${c.code} ${active ? 'চালু' : 'বন্ধ'} করা হয়েছে`);
+    const res = await adminPost('saveCoupon', { coupon: c });
+    if (res && res.ok) {
+      showToast(`${c.code} ${active ? 'চালু' : 'বন্ধ'} করা হয়েছে`);
+      notifyParentCatalogRefresh();
+    } else showToast('❌ ' + ((res && res.error) || 'কুপন আপডেট ব্যর্থ'));
   } catch (e) { showToast('❌ ' + e.message); }
 }
 
@@ -2769,7 +2790,7 @@ async function deleteAdminCoupon(code) {
   if (!confirm(`কুপন "${code}" ডিলিট করবেন?`)) return;
   try {
     const res = await adminPost('deleteCoupon', { code });
-    if (res.ok) { showToast(`🗑️ ${code} ডিলিট হয়েছে`); loadAdminSettings(); }
+    if (res.ok) { showToast(`🗑️ ${code} ডিলিট হয়েছে`); loadAdminSettings(); notifyParentCatalogRefresh(); }
   } catch (e) { showToast('❌ ' + e.message); }
 }
 
@@ -2817,7 +2838,7 @@ async function toggleWeeklyBackup(enable) {
   // Notify parent iframe host that dbb.html is ready for session handshake
   try {
     if (window.parent && window.parent !== window) {
-      window.parent.postMessage({ type: 'dbb-admin-ready' }, window.location.origin || '*');
+      window.parent.postMessage({ type: 'dbb-admin-ready' }, getParentTargetOrigin());
     }
   } catch (err) {}
 
