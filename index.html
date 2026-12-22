@@ -125,6 +125,9 @@ window.DBB_CONFIG = {
       font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 700;
       font-size: 26px; color: var(--burgundy); background: none; border: none; padding: 0;
       text-align: left; cursor: pointer; letter-spacing: -0.5px; line-height: 1;
+      position: relative;
+      user-select: none !important; -webkit-user-select: none !important;
+      -webkit-touch-callout: none !important; touch-action: manipulation;
     }
     .top-tabs { display: flex; align-items: center; justify-content: center; gap: 16px; }
     .top-tab {
@@ -734,11 +737,7 @@ window.DBB_CONFIG = {
 
   
     /* V6.0 Secret Long-Press Logo Protection + Subtle Hold Progress */
-    .logo-script {
-      position: relative;
-      user-select: none !important; -webkit-user-select: none !important;
-      -webkit-touch-callout: none !important; touch-action: manipulation;
-    }
+
     .logo-hold-bar {
       position: absolute; left: 2px; right: 2px; bottom: 1px; height: 2.5px;
       border-radius: 99px; background: rgba(200,162,74,0.22); overflow: hidden;
@@ -971,6 +970,20 @@ window.DBB_CONFIG = {
     }
     .detail-runway-cta:active { transform: scale(0.985); }
 
+  
+    /* V6.2.3 Compact 360px-390px Mobile Header Protection */
+    @media (max-width: 400px) {
+      .top-bar { padding: 8px 10px 7px; gap: 5px; }
+      .logo-script { font-size: 22px; }
+      .top-tabs { gap: 10px; }
+      .top-tab { font-size: 12.5px; padding: 4px 1px 5px; }
+      .top-right { gap: 4px; }
+      .lang-pill { padding: 3px 6px; font-size: 10px; }
+      .voice-pill { padding: 3px 5px; font-size: 11px; }
+      .icon-btn { padding: 3px; }
+      .icon-btn svg { width: 17px; height: 17px; }
+    }
+
   </style>
 </head>
 <body>
@@ -1173,7 +1186,7 @@ window.DBB_CONFIG = {
       <button class="circle-ghost" onclick="closeOverlay('detailOverlay')">←</button>
       <div style="display:flex;align-items:center;gap:6px;">
         <button class="circle-ghost" id="detailWishBtn" onclick="toggleCurrentWishlist()" title="সেভ করুন">♡</button>
-        <button class="circle-ghost" onclick="shareCurrentProduct()" title="ক্যানভাস ফটো ও তথ্য WhatsApp শেয়ার করুন">🔗</button>
+        <button class="circle-ghost" onclick="shareCurrentProduct()" title="ফটো কার্ডসহ WhatsApp শেয়ার করুন" style="font-size:15px;">📸</button>
         <button class="icon-btn" onclick="closeOverlay('detailOverlay'); openBagSheet();">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>
           <span class="dot-badge" id="modalBagBadge">0</span>
@@ -1477,6 +1490,12 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 }
+function escapeJsArg(str) {
+  return String(str === undefined || str === null ? '' : str)
+    .replace(/\\/g, '\\\\')
+    .replace(/'/g, "\\'")
+    .replace(/"/g, '&quot;');
+}
 let lastReceiptData = null;
 let revPickedStars = 5;
 let revPhotoBase64 = '';
@@ -1663,7 +1682,7 @@ async function initStore() {
   }
 
   // 1. Instant 0ms load from browser cache, or show luxury shimmer skeleton on first visit
-  const cachedRaw = localStorage.getItem('dbb_drive_catalog_v621');
+  const cachedRaw = localStorage.getItem('dbb_drive_catalog_v623');
   if (cachedRaw) {
     try {
       const cJson = JSON.parse(cachedRaw);
@@ -1680,7 +1699,7 @@ async function initStore() {
     const wrap = await res.json();
     catalogLoaded = true;
     if (wrap && wrap.ok && wrap.data) {
-      localStorage.setItem('dbb_drive_catalog_v621', JSON.stringify(wrap.data));
+      localStorage.setItem('dbb_drive_catalog_v623', JSON.stringify(wrap.data));
       applyCatalogData(wrap.data);
     } else {
       renderShopGrid();
@@ -1743,6 +1762,7 @@ function applyCatalogData(json) {
   buildHeroRunway();
   layoutHeroRunway(false);
 
+  syncSavedCartWithCatalog();
   applyLanguageUI();
   syncVoiceBtnUI();
   renderFlashSaleBanner();
@@ -1984,7 +2004,7 @@ function initArchwayDust() {
     x: Math.random() * W, y: Math.random() * H, r: 0.9 + Math.random() * 1.8,
     vx: (Math.random() - 0.5) * 0.18, vy: -0.12 - Math.random() * 0.22, a: 0.2 + Math.random() * 0.5
   }));
-  function tick() {
+  function tickDust() {
     ctx.clearRect(0, 0, W, H);
     motes.forEach(m => {
       m.x += m.vx; m.y += m.vy;
@@ -1993,7 +2013,7 @@ function initArchwayDust() {
       ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
       ctx.fillStyle = `rgba(212, 174, 86, ${m.a})`; ctx.fill();
     });
-    requestAnimationFrame(tick);
+    requestAnimationFrame(tickDust);
   }
   tick();
 }
@@ -2169,13 +2189,13 @@ function renderRunwayDock() {
           <span class="micro-sku">${cur.sku}</span>
         </div>
         <div class="inline-sizes">
-          ${sizes.map(sz => `<button class="mini-size ${sz === runwayPickedSize ? 'active' : ''}" onclick="pickRunwaySize('${sz}')">${sz}</button>`).join('')}
+          ${sizes.map(sz => `<button class="mini-size ${sz === runwayPickedSize ? 'active' : ''}" onclick="pickRunwaySize('${escapeJsArg(sz)}')">${escapeHtml(sz)}</button>`).join('')}
         </div>
       </div>
     </div>
     <div class="cta-pair">
       <button class="burgundy-cta" ${getAvailableStock(cur.sku) <= 0 ? 'disabled' : ''} onclick="quickPackFromRunway()">${getAvailableStock(cur.sku) <= 0 ? (SITE_LANG === 'en' ? 'Out of Stock' : 'স্টক শেষ') : t('addBag')}</button>
-      ${STORE_CONTROLS.enableWaOrder ? `<button class="wa-cta" ${getAvailableStock(cur.sku) <= 0 ? 'disabled' : ''} onclick="directWhatsAppSku('${cur.sku}', '${runwayPickedSize}')">${t('waOrder')}</button>` : ''}
+      ${STORE_CONTROLS.enableWaOrder ? `<button class="wa-cta" ${getAvailableStock(cur.sku) <= 0 ? 'disabled' : ''} onclick="directWhatsAppSku('${escapeJsArg(cur.sku)}', '${escapeJsArg(runwayPickedSize)}')">${t('waOrder')}</button>` : ''}
     </div>
     ${lookHtml}
   `;
@@ -2389,8 +2409,8 @@ function openProductDetail(p, preSize) {
   if (p.colors && p.colors.length) {
     cBlock.style.display = 'block';
     document.getElementById('detailColors').innerHTML = p.colors.map(c => `
-      <button class="color-chip ${c.name === curDetailColor ? 'active' : ''}" onclick="pickDetailColor('${c.name}')">
-        <span class="swatch-dot" style="background:${c.hex}"></span>${c.name}
+      <button class="color-chip ${c.name === curDetailColor ? 'active' : ''}" onclick="pickDetailColor('${escapeJsArg(c.name)}')">
+        <span class="swatch-dot" style="background:${escapeHtml(c.hex)}"></span>${escapeHtml(c.name)}
       </button>
     `).join('');
   } else cBlock.style.display = 'none';
@@ -2398,7 +2418,7 @@ function openProductDetail(p, preSize) {
   // Sizes
   const szGrid = document.getElementById('detailSizes');
   szGrid.style.gridTemplateColumns = `repeat(${Math.min(5, Math.max(1, sizes.length))}, 1fr)`;
-  szGrid.innerHTML = sizes.map(sz => `<button class="size-box ${sz === curDetailSize ? 'active' : ''}" onclick="pickDetailSize('${sz}')">${sz}</button>`).join('');
+  szGrid.innerHTML = sizes.map(sz => `<button class="size-box ${sz === curDetailSize ? 'active' : ''}" onclick="pickDetailSize('${escapeJsArg(sz)}')">${escapeHtml(sz)}</button>`).join('');
 
   // Wishlist heart state
   const wb = document.getElementById('detailWishBtn');
@@ -2717,16 +2737,19 @@ async function fetchPublicShareImageObj(sku, slot) {
       const res = await (await fetch(`${CFG.APPS_SCRIPT_URL}?action=getPublicShareImage&sku=${encodeURIComponent(sku)}&slot=${encodeURIComponent(slot || 'runway')}`)).json();
       if (res && res.ok && res.dataUrl) {
         const im = await loadIm(res.dataUrl);
-        if (im) return im;
+        if (im) return { img: im, quad: String(res.quad || '').toLowerCase() };
       }
     } catch (e) {}
   }
-  return await loadIm(CFG.BAG_IMAGE || 'bag.webp');
+  const fallbackIm = await loadIm(CFG.BAG_IMAGE || 'bag.webp');
+  return { img: fallbackIm, quad: '' };
 }
 
 async function buildProductShareCanvasBlob(p) {
   const slot = (p.images && p.images.runway) ? 'runway' : ((p.images && p.images.main) ? 'main' : 'folded');
-  const imgObj = await fetchPublicShareImageObj(p.sku, slot);
+  const loaded = await fetchPublicShareImageObj(p.sku, slot);
+  const imgObj = loaded && loaded.img;
+  const imgQuad = (loaded && loaded.quad) || '';
 
   const W = 1080, H = 1350;
   const cv = document.createElement('canvas');
@@ -2774,12 +2797,21 @@ async function buildProductShareCanvasBlob(p) {
 
   if (imgObj) {
     const availW = W - 180, availH = stageH - 36;
-    const sc = Math.min(availW / imgObj.width, availH / imgObj.height);
-    const dw = imgObj.width * sc, dh = imgObj.height * sc;
+    let sx = 0, sy = 0, sw = imgObj.width, sh = imgObj.height;
+    if (imgQuad) {
+      const hw = Math.floor(sw / 2), hh = Math.floor(sh / 2);
+      const mx = Math.floor(hw * 0.025), my = Math.floor(hh * 0.025);
+      if (imgQuad === 'tl') { sx = mx; sy = my; sw = hw - mx * 2; sh = hh - my * 2; }
+      else if (imgQuad === 'tr') { sx = hw + mx; sy = my; sw = hw - mx * 2; sh = hh - my * 2; }
+      else if (imgQuad === 'bl') { sx = mx; sy = hh + my; sw = hw - mx * 2; sh = hh - my * 2; }
+      else if (imgQuad === 'br') { sx = hw + mx; sy = hh + my; sw = hw - mx * 2; sh = hh - my * 2; }
+    }
+    const sc = Math.min(availW / sw, availH / sh);
+    const dw = sw * sc, dh = sh * sc;
     ctx.save();
     ctx.shadowColor = 'rgba(40,20,15,0.22)';
     ctx.shadowBlur = 26; ctx.shadowOffsetY = 12;
-    ctx.drawImage(imgObj, (W - dw) / 2, stageTop + (stageH - dh) / 2, dw, dh);
+    ctx.drawImage(imgObj, sx, sy, sw, sh, (W - dw) / 2, stageTop + (stageH - dh) / 2, dw, dh);
     ctx.restore();
   }
 
@@ -2881,6 +2913,25 @@ async function shareCurrentProduct() {
 /* ============================================================
    8. BAG, FREE DELIVERY BAR, COUPONS & THERMAL RECEIPT -> WHATSAPP
    ============================================================ */
+
+function syncSavedCartWithCatalog() {
+  if (!cart.length || !PRODUCTS.length) return;
+  let changed = false;
+  const prodBySku = {};
+  PRODUCTS.forEach(p => { prodBySku[p.sku] = p; });
+  cart.forEach(it => {
+    const live = prodBySku[it.sku];
+    if (!live) return;
+    if (Number(it.price) !== Number(live.price)) { it.price = live.price; changed = true; }
+    if (it.name !== live.name) { it.name = live.name; changed = true; }
+    const freshImg = imgOf(live, 'main');
+    if (freshImg && it.img !== freshImg) { it.img = freshImg; changed = true; }
+    const avail = getAvailableStock(live.sku);
+    if (avail > 0 && it.qty > avail) { it.qty = avail; changed = true; }
+  });
+  if (changed) localStorage.setItem('dbb_cart_v4', JSON.stringify(cart));
+}
+
 function getAvailableStock(sku) {
   const p = PRODUCTS.find(x => x.sku === sku);
   if (!p) return 0;
@@ -3051,9 +3102,13 @@ function renderBagSheet() {
         <option value="bKash" ${(savedCustProfile && savedCustProfile.paymentMethod==='bKash')?'selected':''}>বিকাশ (bKash)</option>
         <option value="Store Pickup" ${(savedCustProfile && savedCustProfile.paymentMethod==='Store Pickup')?'selected':''}>শোরুম থেকে নেব (Store Pickup)</option>
       </select>
-      <button class="wa-cta" id="oSubmitBtn" type="submit" style="height:48px;font-size:14.5px;">
-        ${STORE_CONTROLS.enableWebOrder ? '💬 Order in WhatsApp ও ক্যাশ মেমো তৈরি করুন' : '💬 WhatsApp-এ সরাসরি অর্ডার পাঠান'}
-      </button>
+      ${(!STORE_CONTROLS.enableWebOrder && !STORE_CONTROLS.enableWaOrder)
+        ? `<div style="background:#FEE2E2;border:1px solid #FCA5A5;border-radius:12px;padding:10px;font-size:12.5px;color:#991B1B;text-align:center;">অনলাইন অর্ডার সাময়িকভাবে বন্ধ আছে। সরাসরি কল করুন: <a href="tel:01713607313" style="color:#991B1B;font-weight:700;">01713-607313</a></div>`
+        : `<button class="wa-cta" id="oSubmitBtn" type="submit" style="height:48px;font-size:14.5px;">
+            ${STORE_CONTROLS.enableWebOrder ? '💬 Order in WhatsApp ও ক্যাশ মেমো তৈরি করুন' : '💬 WhatsApp-এ সরাসরি অর্ডার পাঠান'}
+          </button>`
+      }
+      ${!STORE_CONTROLS.enableWebOrder ? `<button type="button" onclick="clearBagAfterWa()" style="display:block;width:100%;margin-top:8px;padding:7px;background:none;border:none;color:var(--muted);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;">🗑️ অর্ডার পাঠানো হয়ে গেলে ব্যাগ খালি করুন</button>` : ''}
     </form>
   `;
 }
@@ -3075,6 +3130,17 @@ function verifyCartStockBeforeOrder() {
     }
   }
   return true;
+}
+
+function clearBagAfterWa() {
+  if (!cart.length) return;
+  if (!confirm('শপিং ব্যাগটি খালি করতে চান?')) return;
+  cart = [];
+  appliedCoupon = null;
+  localStorage.setItem('dbb_cart_v4', '[]');
+  syncBadges();
+  renderBagSheet();
+  showToast('✓ শপিং ব্যাগ খালি করা হয়েছে');
 }
 
 function orderBagInWhatsApp(e) {
@@ -3529,7 +3595,7 @@ function renderFlashSaleBanner() {
     return;
   }
   bar.classList.add('active');
-  function tick() {
+  function tickFlashTimer() {
     const diff = endTs - Date.now();
     if (diff <= 0) {
       bar.classList.remove('active');
@@ -3541,8 +3607,8 @@ function renderFlashSaleBanner() {
     const secs = Math.floor((diff % 60000) / 1000);
     timerEl.textContent = `${String(hrs).padStart(2,'0')}:${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
   }
-  tick();
-  flashTimerInterval = setInterval(tick, 1000);
+  tickFlashTimer();
+  flashTimerInterval = setInterval(tickFlashTimer, 1000);
 }
 
 /* ============================================================
@@ -3660,7 +3726,7 @@ async function refreshLiveCatalogFresh() {
     const res = await fetch(CFG.APPS_SCRIPT_URL + '?action=getCatalog&fresh=1');
     const wrap = await res.json();
     if (wrap && wrap.ok && wrap.data) {
-      localStorage.setItem('dbb_drive_catalog_v621', JSON.stringify(wrap.data));
+      localStorage.setItem('dbb_drive_catalog_v623', JSON.stringify(wrap.data));
       applyCatalogData(wrap.data);
     }
   } catch (e) {}

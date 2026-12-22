@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Admin Studio V6.2.1 — DHALUA BIG BAZAR</title>
+  <title>Admin Studio V6.2.3 — DHALUA BIG BAZAR</title>
   <meta name="theme-color" content="#4A1221" />
   <link rel="icon" href="icon-192.png" />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -277,7 +277,7 @@
   </div>
   <header>
     <div>
-      <h1>DHALUA ADMIN V6.2.1</h1>
+      <h1>DHALUA ADMIN V6.2.3</h1>
       <div style="font-size:10px;color:var(--gold-soft);">Secure Portal • Batch ZIP • Voice • CRM • Profit</div>
     </div>
     <div class="hdr-actions">
@@ -644,8 +644,11 @@
           <p style="font-size:12.5px;color:var(--muted);margin:0 0 12px;line-height:1.5;">
             আপনি সরাসরি Google Drive-এর <strong>DBB_Store / Department / Category / SubCategory / SKU /</strong> ফোল্ডারে কোনো ছবি রাখলে বা বদলালে নিচের বাটনে চাপলেই Google Sheet ও লাইভ সাইট সাথে সাথে আপডেট হয়ে যাবে।
           </p>
-          <button class="btn" style="width:100%;padding:13px;font-size:15px;margin-bottom:10px;" id="syncBtn" onclick="triggerDriveSync()">
+          <button class="btn" style="width:100%;padding:13px;font-size:15px;margin-bottom:8px;" id="syncBtn" onclick="triggerDriveSync()">
             🔄 Google Drive স্ক্যান ও লাইভ সাইট আপডেট করুন
+          </button>
+          <button class="btn green" style="width:100%;padding:12px;font-size:14px;margin-bottom:10px;" id="repairSheetBtn" onclick="triggerSheetRepair()">
+            🛠️ ১-ক্লিক শিট অটো-ফিক্স ও রিপেয়ার (ডেটা সুরক্ষিত রেখে)
           </button>
           <div class="row2" style="margin-bottom:12px;">
             <button class="btn secondary" onclick="pingBackend()">🔍 কানেকশন টেস্ট</button>
@@ -1120,10 +1123,7 @@ async function saveQuickEdit(sku, safeSku) {
   const btn = document.getElementById('qbtn-' + safeSku);
   btn.disabled = true; btn.textContent = '⏳...';
   try {
-    const res = await (await fetch(CFG.APPS_SCRIPT_URL, {
-      method: 'POST',
-      body: JSON.stringify({ action: 'quickUpdateProduct', pin: ADMIN_PIN, sku, price, stock, status })
-    })).json();
+    const res = await adminPost('quickUpdateProduct', { sku, price, stock, status });
     if (res.ok) {
       const p = ADMIN_PRODUCTS.find(x => x.sku === sku);
       if (p) { p.price = price; p.stock = stock; p.status = status; }
@@ -1228,10 +1228,7 @@ async function deleteProductConfirm(sku) {
   if (!confirm(`⚠️ আপনি কি নিশ্চিত "${sku}" পণ্যটি ওয়েবসাইট, Google Sheet এবং Drive ফোল্ডার থেকে ডিলিট করতে চান?`)) return;
   showToast(`⏳ ${sku} ডিলিট করা হচ্ছে...`);
   try {
-    const res = await (await fetch(CFG.APPS_SCRIPT_URL, {
-      method: 'POST',
-      body: JSON.stringify({ action: 'deleteProduct', pin: ADMIN_PIN, sku, trashDrive: true })
-    })).json();
+    const res = await adminPost('deleteProduct', { sku, trashDrive: true });
     if (res.ok) {
       ADMIN_PRODUCTS = ADMIN_PRODUCTS.filter(p => p.sku !== sku);
       updateAdminKpis(); renderManageList();
@@ -1791,7 +1788,7 @@ async function publishSingleNow() {
   const btn = document.getElementById('pubNowBtn');
   btn.disabled = true; btn.textContent = wasEdit ? '⏳ আপডেট সেভ হচ্ছে...' : '⏳ Drive ফোল্ডারে সেভ হচ্ছে...';
   try {
-    const res = await (await fetch(CFG.APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'addProduct', pin: ADMIN_PIN, item }) })).json();
+    const res = await adminPost('addProduct', { item });
     if (res.ok) {
       showToast(wasEdit ? `✅ ${item.sku} আপডেট সফল!` : `✅ সেভ ও লাইভ: ${(res.paths && res.paths[0]) || item.sku}`);
       cancelEditMode();
@@ -1839,7 +1836,7 @@ async function pingBackend() {
     const res = await adminPost('adminPing');
     if (res.ok) {
       if (res.driveUrl) document.getElementById('openDriveLink').href = res.driveUrl;
-      log.textContent = `✅ কানেকশন সফল (${res.version || 'v5.2'})!
+      log.textContent = `✅ কানেকশন সফল (${res.version || 'v6.2.3'})!
 Mode: ${res.mode}
 Store: ${res.store}
 Drive: ${res.driveUrl}
@@ -1853,7 +1850,7 @@ async function triggerDriveSync() {
   btn.disabled = true; btn.textContent = '⏳ Drive স্ক্যান হচ্ছে...';
   log.textContent = '⏳ DBB_Store → Department → Category → SubCategory → SKU স্ক্যান করা হচ্ছে...';
   try {
-    const res = await (await fetch(CFG.APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'syncDrive', pin: ADMIN_PIN }) })).json();
+    const res = await adminPost('syncDrive');
     if (res.ok) {
       log.textContent = `✅ ৩-ধাপের Drive আপডেট সফল!
 • নতুন SKU যোগ: ${res.addedCount || 0} টি
@@ -1866,6 +1863,55 @@ async function triggerDriveSync() {
     } else log.textContent = '❌ ' + res.error;
   } catch (e) { log.textContent = '❌ ' + e.message; }
   btn.disabled = false; btn.textContent = '🔄 Google Drive স্ক্যান ও লাইভ সাইট আপডেট করুন';
+}
+
+async function triggerSheetRepair() {
+  const btn = document.getElementById('repairSheetBtn');
+  const log = document.getElementById('syncLog');
+  btn.disabled = true;
+  btn.textContent = '⏳ শিট চেক ও অটো-ফিক্স হচ্ছে...';
+  log.textContent = '🛠️ Google Sheet-এর ৫টি ট্যাব (Products, Orders, Coupons, Settings, Reviews), হেডার, =s0 ছবির লিংক ও অর্ডার ফর্মুলা চেক করা হচ্ছে...';
+  try {
+    const res = await adminPost('repairSheets');
+    if (res && res.ok) {
+      const createdTxt = (res.createdTabs && res.createdTabs.length) ? res.createdTabs.join(', ') : 'কোনোটি নয় (সব ঠিক আছে)';
+      const colsTxt = (res.addedCols && res.addedCols.length) ? res.addedCols.join(', ') : 'কোনোটি নয় (সব কলাম ঠিক আছে)';
+      const dupTxt = (res.duplicateSkus && res.duplicateSkus.length)
+        ? `
+⚠️ ডুপ্লিকেট SKU সতর্কতা (ডেটা সুরক্ষার জন্য ডিলিট করা হয়নি):
+   ${res.duplicateSkus.join('
+   ')}`
+        : '
+✅ কোনো ডুপ্লিকেট SKU পাওয়া যায়নি।';
+
+      log.textContent =
+`✅ Google Sheet অটো-ফিক্স ও রিপেয়ার সম্পন্ন! (${res.time || ''})
+• নতুন ট্যাব তৈরি: ${createdTxt}
+• মিসিং কলাম যোগ: ${colsTxt}
+• স্বচ্ছ (=s0) ছবির লিংক ফিক্স: ${res.fixedUrls || 0} টি
+• স্টক ও স্ট্যাটাস ফিক্স: ${res.fixedStockStatus || 0} টি
+• বিভাগ/ক্যাটাগরি/সাইজ ফিক্স: ${res.fixedMeta || 0} টি
+• অর্ডার ফর্মুলা ও ফোন ফিক্স: ${res.fixedOrders || 0} টি
+• কুপন ও রিভিউ ফিক্স: ${(res.fixedCoupons || 0) + (res.fixedReviews || 0)} টি
+• মিসিং ডিফল্ট সেটিংস যোগ: ${res.addedSettings || 0} টি${dupTxt}
+
+🔄 ক্যাটালগ ক্যাশ ক্লিয়ার করে লাইভ স্টোর রিফ্রেশ করা হয়েছে!`;
+      showToast('✅ শিট অটো-ফিক্স সফল হয়েছে!');
+      loadAdminProducts();
+      loadAdminSettings();
+      if (IS_EMBED && window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'dbb-refresh-catalog' }, '*');
+      }
+    } else {
+      log.textContent = '❌ রিপেয়ার এরর: ' + ((res && res.error) || 'অজানা ত্রুটি');
+      showToast('❌ ' + ((res && res.error) || 'রিপেয়ার ব্যর্থ'));
+    }
+  } catch (e) {
+    log.textContent = '❌ নেটওয়ার্ক এরর: ' + e.message;
+    showToast('❌ ' + e.message);
+  }
+  btn.disabled = false;
+  btn.textContent = '🛠️ ১-ক্লিক শিট অটো-ফিক্স ও রিপেয়ার (ডেটা সুরক্ষিত রেখে)';
 }
 
 let ADMIN_ORDERS = [];
@@ -1977,7 +2023,7 @@ function renderOrdersList() {
 
 async function changeOrderStatus(orderId, status) {
   try {
-    const res = await (await fetch(CFG.APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'updateOrderStatus', pin: ADMIN_PIN, orderId, status }) })).json();
+    const res = await adminPost('updateOrderStatus', { orderId, status });
     if (res.ok) {
       const ord = ADMIN_ORDERS.find(x => x.orderId === orderId);
       if (ord) ord.status = status;
@@ -1997,10 +2043,7 @@ function promptPhoneFlag(phone) {
 
 async function togglePhoneFlag(phone, mode, reason) {
   try {
-    const res = await (await fetch(CFG.APPS_SCRIPT_URL, {
-      method: 'POST',
-      body: JSON.stringify({ action: 'toggleFlagPhone', pin: ADMIN_PIN, phone, mode, reason: reason || '' })
-    })).json();
+    const res = await adminPost('toggleFlagPhone', { phone, mode, reason: reason || '' });
     if (res.ok) {
       showToast(mode === 'clear' ? '✓ নম্বরটি ফ্ল্যাগ মুক্ত করা হয়েছে' : (mode === 'block' ? '🚫 নম্বরটি ব্লক করা হয়েছে!' : '🚩 নম্বরটি সতর্কতায় ফ্ল্যাগ করা হয়েছে'));
       loadOrders();
@@ -2091,10 +2134,7 @@ async function saveInlineBuyPrice(sku, safe) {
   const val = Number(document.getElementById('bp-' + safe)?.value) || 0;
   if (!val) return showToast('সঠিক কেনা দাম লিখুন');
   try {
-    const res = await (await fetch(CFG.APPS_SCRIPT_URL, {
-      method: 'POST',
-      body: JSON.stringify({ action: 'quickUpdateProduct', pin: ADMIN_PIN, sku, buyPrice: val })
-    })).json();
+    const res = await adminPost('quickUpdateProduct', { sku, buyPrice: val });
     if (res.ok) { showToast(`✓ ${sku} কেনা দাম ৳${val} সেভ হয়েছে`); loadProfitSummary(); }
     else showToast('❌ ' + res.error);
   } catch (e) { showToast('❌ ' + e.message); }
@@ -2144,10 +2184,7 @@ async function loadAdminReviews() {
 
 async function moderateReview(reviewId, status) {
   try {
-    const res = await (await fetch(CFG.APPS_SCRIPT_URL, {
-      method: 'POST',
-      body: JSON.stringify({ action: 'updateReviewStatus', pin: ADMIN_PIN, reviewId, status })
-    })).json();
+    const res = await adminPost('updateReviewStatus', { reviewId, status });
     if (res.ok) { showToast(`✓ রিভিউ ${status} হয়েছে`); loadAdminReviews(); }
   } catch (e) { showToast('❌ ' + e.message); }
 }
@@ -2155,10 +2192,7 @@ async function moderateReview(reviewId, status) {
 async function removeReview(reviewId) {
   if (!confirm('এই রিভিউটি স্থায়ীভাবে ডিলিট করবেন?')) return;
   try {
-    const res = await (await fetch(CFG.APPS_SCRIPT_URL, {
-      method: 'POST',
-      body: JSON.stringify({ action: 'deleteReview', pin: ADMIN_PIN, reviewId })
-    })).json();
+    const res = await adminPost('deleteReview', { reviewId });
     if (res.ok) { showToast('🗑️ রিভিউ ডিলিট হয়েছে'); loadAdminReviews(); }
   } catch (e) { showToast('❌ ' + e.message); }
 }
@@ -2168,6 +2202,7 @@ async function removeReview(reviewId) {
    ============================================================ */
 let curPosterProduct = null;
 let curPosterImgObj = null;
+let curPosterQuad = '';
 
 function openPosterStudio(sku) {
   const p = ADMIN_PRODUCTS.find(x => x.sku === sku);
@@ -2201,6 +2236,7 @@ async function loadPosterImageAndRender() {
   const slot = document.getElementById('posterSlot').value || 'main';
   try {
     const res = await adminPost('getProductImageData', { sku: curPosterProduct.sku, slot });
+    curPosterQuad = (res && res.quad) ? String(res.quad).toLowerCase() : '';
     if (res.ok && res.dataUrl) {
       await new Promise(resolve => {
         const im = new Image();
@@ -2305,14 +2341,23 @@ function renderPosterCanvas() {
   if (curPosterImgObj) {
     const padX = 110, padY = 24;
     const availW = W - padX * 2, availH = stageH - padY * 2;
-    const scale = Math.min(availW / curPosterImgObj.width, availH / curPosterImgObj.height);
-    const dw = curPosterImgObj.width * scale;
-    const dh = curPosterImgObj.height * scale;
+    let sx = 0, sy = 0, sw = curPosterImgObj.width, sh = curPosterImgObj.height;
+    if (curPosterQuad) {
+      const hw = Math.floor(sw / 2), hh = Math.floor(sh / 2);
+      const mx = Math.floor(hw * 0.025), my = Math.floor(hh * 0.025);
+      if (curPosterQuad === 'tl') { sx = mx; sy = my; sw = hw - mx * 2; sh = hh - my * 2; }
+      else if (curPosterQuad === 'tr') { sx = hw + mx; sy = my; sw = hw - mx * 2; sh = hh - my * 2; }
+      else if (curPosterQuad === 'bl') { sx = mx; sy = hh + my; sw = hw - mx * 2; sh = hh - my * 2; }
+      else if (curPosterQuad === 'br') { sx = hw + mx; sy = hh + my; sw = hw - mx * 2; sh = hh - my * 2; }
+    }
+    const scale = Math.min(availW / sw, availH / sh);
+    const dw = sw * scale;
+    const dh = sh * scale;
     ctx.save();
     ctx.shadowColor = 'rgba(40, 20, 15, 0.22)';
     ctx.shadowBlur = 30;
     ctx.shadowOffsetY = 14;
-    ctx.drawImage(curPosterImgObj, (W - dw) / 2, stageTop + (stageH - dh) / 2, dw, dh);
+    ctx.drawImage(curPosterImgObj, sx, sy, sw, sh, (W - dw) / 2, stageTop + (stageH - dh) / 2, dw, dh);
     ctx.restore();
   }
 
@@ -2471,10 +2516,7 @@ async function saveMasterControls() {
     ENABLE_RECENT_REMINDER: chk('ctl_enableRecentReminder')
   };
   try {
-    const res = await (await fetch(CFG.APPS_SCRIPT_URL, {
-      method: 'POST',
-      body: JSON.stringify({ action: 'saveStoreSettings', pin: ADMIN_PIN, settings })
-    })).json();
+    const res = await adminPost('saveStoreSettings', { settings });
     if (res.ok) {
       showToast('✅ সব মাস্টার কন্ট্রোল ও অফার লাইভ আপডেট হয়েছে!');
       if (IS_EMBED && window.parent && window.parent !== window) {
@@ -2512,10 +2554,7 @@ async function createOrUpdateCoupon() {
   const description = (document.getElementById('ncDesc').value || '').trim();
   if (!code || !value) return showToast('কুপন কোড ও ছাড়ের পরিমাণ দিন');
   try {
-    const res = await (await fetch(CFG.APPS_SCRIPT_URL, {
-      method: 'POST',
-      body: JSON.stringify({ action: 'saveCoupon', pin: ADMIN_PIN, coupon: { code, type, value, minOrder, active: true, description } })
-    })).json();
+    const res = await adminPost('saveCoupon', { coupon: { code, type, value, minOrder, active: true, description } });
     if (res.ok) {
       ['ncCode','ncVal','ncMin','ncDesc'].forEach(id => document.getElementById(id).value = '');
       showToast(`✅ কুপন ${code} সেভ হয়েছে!`);
@@ -2528,10 +2567,7 @@ async function toggleCouponActive(idx, active) {
   const c = ADMIN_COUPONS[idx]; if (!c) return;
   c.active = active;
   try {
-    await fetch(CFG.APPS_SCRIPT_URL, {
-      method: 'POST',
-      body: JSON.stringify({ action: 'saveCoupon', pin: ADMIN_PIN, coupon: c })
-    });
+    await adminPost('saveCoupon', { coupon: c });
     showToast(`${c.code} ${active ? 'চালু' : 'বন্ধ'} করা হয়েছে`);
   } catch (e) { showToast('❌ ' + e.message); }
 }
@@ -2539,10 +2575,7 @@ async function toggleCouponActive(idx, active) {
 async function deleteAdminCoupon(code) {
   if (!confirm(`কুপন "${code}" ডিলিট করবেন?`)) return;
   try {
-    const res = await (await fetch(CFG.APPS_SCRIPT_URL, {
-      method: 'POST',
-      body: JSON.stringify({ action: 'deleteCoupon', pin: ADMIN_PIN, code })
-    })).json();
+    const res = await adminPost('deleteCoupon', { code });
     if (res.ok) { showToast(`🗑️ ${code} ডিলিট হয়েছে`); loadAdminSettings(); }
   } catch (e) { showToast('❌ ' + e.message); }
 }
@@ -2551,10 +2584,7 @@ async function runBackupNow() {
   const btn = document.getElementById('backupNowBtn');
   btn.disabled = true; btn.textContent = '⏳ ব্যাকআপ তৈরি হচ্ছে...';
   try {
-    const res = await (await fetch(CFG.APPS_SCRIPT_URL, {
-      method: 'POST',
-      body: JSON.stringify({ action: 'backupNow', pin: ADMIN_PIN })
-    })).json();
+    const res = await adminPost('backupNow');
     if (res.ok) showToast(`💾 ব্যাকআপ সফল: ${res.backupName} (${res.totalKept}/4 কপি)`);
     else showToast('❌ ' + res.error);
   } catch (e) { showToast('❌ ' + e.message); }
@@ -2563,10 +2593,7 @@ async function runBackupNow() {
 
 async function toggleWeeklyBackup(enable) {
   try {
-    const res = await (await fetch(CFG.APPS_SCRIPT_URL, {
-      method: 'POST',
-      body: JSON.stringify({ action: 'toggleWeeklyBackup', pin: ADMIN_PIN, enable })
-    })).json();
+    const res = await adminPost('toggleWeeklyBackup', { enable });
     if (res.ok) {
       const bst = document.getElementById('backupStatusTxt');
       if (bst) bst.textContent = enable ? '✅ চালু আছে (শেষ ৪ কপি সংরক্ষিত)' : '⏸️ বর্তমানে বন্ধ আছে';
