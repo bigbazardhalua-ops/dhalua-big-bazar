@@ -1,14 +1,19 @@
-name: DHALUA BIG BAZAR — Auto-Deploy (Drive ZIP + GAS + Pages)
+name: DHALUA BIG BAZAR — Secure Auto-Deploy (Pages + Private GAS)
 
 on:
   workflow_dispatch:
     inputs:
       drive_link:
-        description: "Google Drive Share Link or File ID of dhalua-big-bazar-v5.1-3level-drive.zip"
+        description: "Google Drive Link/ID of Site ZIP (dhalua-big-bazar-v6.2-site.zip)"
         required: true
         type: string
+      gas_link:
+        description: "(Optional) Google Drive Link/ID of Code.gs.txt — only when backend changes"
+        required: false
+        default: ""
+        type: string
       force_gas_deploy:
-        description: "Force Code.gs deploy even if unchanged"
+        description: "Force Code.gs deploy even if hash unchanged"
         required: false
         default: false
         type: boolean
@@ -31,27 +36,59 @@ jobs:
         with:
           fetch-depth: 2
 
-      - name: Download & Extract V5.1 ZIP from Google Drive
+      - name: Download Site ZIP & Stage Code.gs Outside Repo (/tmp/gas)
+        id: stage
+        env:
+          SITE_INPUT: ${{ github.event.inputs.drive_link }}
+          GAS_INPUT: ${{ github.event.inputs.gas_link }}
+          FORCE_GAS: ${{ github.event.inputs.force_gas_deploy }}
         run: |
-          INPUT="${{ github.event.inputs.drive_link }}"
-          FILE_ID=$(echo "$INPUT" | sed -nE 's|.*/d/([^/?#]+).*|\1|p')
-          if [ -z "$FILE_ID" ]; then
-            FILE_ID=$(echo "$INPUT" | sed -nE 's|.*[?&]id=([^&#]+).*|\1|p')
-          fi
-          FILE_ID="${FILE_ID:-$INPUT}"
-          echo "Downloading ZIP (File ID: $FILE_ID)..."
-          curl -fSL "https://drive.usercontent.google.com/download?id=${FILE_ID}&export=download&confirm=t" -o project.zip
-          unzip -t project.zip >/dev/null || { echo "❌ Invalid ZIP! Check Drive sharing (Anyone with the link)."; exit 1; }
+          extract_id() {
+            local raw="$1"
+            local fid
+            fid=$(echo "$raw" | sed -nE 's|.*/d/([^/?#]+).*|\1|p')
+            if [ -z "$fid" ]; then
+              fid=$(echo "$raw" | sed -nE 's|.*[?&]id=([^&#]+).*|\1|p')
+            fi
+            echo "${fid:-$raw}"
+          }
 
-          unzip -o project.zip -x ".github/*"
-          rm -f project.zip *.zip
+          SITE_ID=$(extract_id "$SITE_INPUT")
+          echo "::add-mask::$SITE_INPUT"
+          echo "::add-mask::$SITE_ID"
 
-          mkdir -p gas
-          if [ -f "Code.gs" ]; then
-            mv -f Code.gs gas/Code.gs
+          curl -fSL "https://drive.usercontent.google.com/download?id=${SITE_ID}&export=download&confirm=t" -o /tmp/project.zip
+          unzip -t /tmp/project.zip >/dev/null || { echo "❌ Invalid Site ZIP! Check Drive sharing."; exit 1; }
+
+          # Extract public site files only (never allow Code.gs or admin.html into repo)
+          unzip -o /tmp/project.zip -x ".github/*" "Code.gs" "Code.gs.txt" "gas/*" "admin.html"
+
+          # Stage Code.gs strictly outside the git repo
+          rm -rf /tmp/gas
+          mkdir -p /tmp/gas
+
+          if [ -n "$GAS_INPUT" ]; then
+            GAS_ID=$(extract_id "$GAS_INPUT")
+            echo "::add-mask::$GAS_INPUT"
+            echo "::add-mask::$GAS_ID"
+            curl -fSL "https://drive.usercontent.google.com/download?id=${GAS_ID}&export=download&confirm=t" -o /tmp/gas/Code.gs
+            if [ ! -s /tmp/gas/Code.gs ] || grep -qi "<html" /tmp/gas/Code.gs; then
+              echo "❌ Invalid Code.gs download! Check Drive sharing (Anyone with the link) for gas_link."
+              exit 1
+            fi
+          elif unzip -l /tmp/project.zip | grep -Eq '(^|/)Code\.gs(\.txt)?$'; then
+            unzip -p /tmp/project.zip "Code.gs" > /tmp/gas/Code.gs 2>/dev/null \
+              || unzip -p /tmp/project.zip "Code.gs.txt" > /tmp/gas/Code.gs 2>/dev/null || true
           fi
-          if [ ! -f "gas/appsscript.json" ]; then
-            cat << 'EOF' > gas/appsscript.json
+          rm -f /tmp/project.zip
+
+          if [ ! -s /tmp/gas/Code.gs ]; then
+            echo "ℹ️ No Code.gs provided — skipping Apps Script deploy."
+            echo "deploy_gas=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          cat << 'EOF' > /tmp/gas/appsscript.json
           {
             "timeZone": "Asia/Dhaka",
             "dependencies": {},
@@ -63,64 +100,69 @@ jobs:
             }
           }
           EOF
+
+          CUR_HASH=$(sha256sum /tmp/gas/Code.gs /tmp/gas/appsscript.json | sha256sum | awk '{print $1}')
+          HASH_FILE=".github/gas-deploy-hash.txt"
+          PREV_HASH=$(cat "$HASH_FILE" 2>/dev/null || echo "")
+
+          if [ "$FORCE_GAS" != "true" ] && [ "$CUR_HASH" = "$PREV_HASH" ]; then
+            echo "ℹ️ Code.gs unchanged — skipping clasp deploy (200-version quota protected)."
+            echo "deploy_gas=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy_gas=true" >> "$GITHUB_OUTPUT"
+            echo "gas_hash=$CUR_HASH" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Setup Node.js 22
+      - name: Setup Node.js 22 (Only when Code.gs changes)
+        if: steps.stage.outputs.deploy_gas == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: "22"
 
-      - name: Auto-Deploy Code.gs via clasp (200-Version Quota Protected)
+      - name: Auto-Deploy Code.gs via clasp (From /tmp/gas — Zero Public Exposure)
+        if: steps.stage.outputs.deploy_gas == 'true'
         env:
           CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
           GAS_SCRIPT_ID: ${{ secrets.GAS_SCRIPT_ID }}
           GAS_DEPLOYMENT_ID: ${{ secrets.GAS_DEPLOYMENT_ID }}
-          FORCE_GAS: ${{ github.event.inputs.force_gas_deploy }}
+          NEW_HASH: ${{ steps.stage.outputs.gas_hash }}
         run: |
-          if [ ! -f "gas/Code.gs" ]; then
-            echo "ℹ️ No gas/Code.gs found — skipping."
-            exit 0
-          fi
-
-          CUR_GAS_HASH=$(find gas -type f | sort | xargs sha256sum | sha256sum | awk '{print $1}')
-          HASH_FILE=".github/gas-deploy-hash.txt"
-          PREV_HASH=$(cat "$HASH_FILE" 2>/dev/null || echo "")
-
-          if [ "$FORCE_GAS" != "true" ] && [ "$CUR_GAS_HASH" = "$PREV_HASH" ]; then
-            echo "ℹ️ No changes in gas/ — skipping to protect 200-version Apps Script quota."
-            exit 0
-          fi
-
           if [ -z "$CLASPRC_JSON" ] || [ -z "$GAS_SCRIPT_ID" ] || [ -z "$GAS_DEPLOYMENT_ID" ]; then
             echo "❌ Missing CLASPRC_JSON, GAS_SCRIPT_ID or GAS_DEPLOYMENT_ID secret!"
             exit 1
           fi
 
-          echo "🚀 Pushing gas/Code.gs to Apps Script..."
+          echo "🚀 Deploying /tmp/gas/Code.gs via clasp..."
           npm install -g @google/clasp --prefer-online || npm install -g @google/clasp --registry=https://registry.npmjs.org/
           printf '%s' "$CLASPRC_JSON" > ~/.clasprc.json
-          printf '{"scriptId":"%s","rootDir":"gas"}\n' "$GAS_SCRIPT_ID" > .clasp.json
-          clasp push --force
-          clasp update-deployment "$GAS_DEPLOYMENT_ID" --description "Auto-deploy DHALUA BIG BAZAR V5.1" \
-            || clasp deploy -i "$GAS_DEPLOYMENT_ID" -d "Auto-deploy DHALUA BIG BAZAR V5.1"
+          printf '{"scriptId":"%s","rootDir":"/tmp/gas"}\n' "$GAS_SCRIPT_ID" > /tmp/.clasp.json
+
+          (
+            cd /tmp
+            clasp push --force
+            clasp update-deployment "$GAS_DEPLOYMENT_ID" --description "Auto-deploy DHALUA BIG BAZAR V6.2" \
+              || clasp deploy -i "$GAS_DEPLOYMENT_ID" -d "Auto-deploy DHALUA BIG BAZAR V6.2"
+          )
+
           mkdir -p .github
-          printf '%s\n' "$CUR_GAS_HASH" > "$HASH_FILE"
-          echo "✅ Code.gs deployed live successfully!"
+          printf '%s\n' "$NEW_HASH" > .github/gas-deploy-hash.txt
+          echo "✅ Code.gs deployed live! Only SHA-256 hash stored in repo."
 
-      - name: Clean Up Temporary clasp Credentials
+      - name: Clean Up Private Backend & clasp Credentials
         if: always()
-        run: rm -f .clasp.json ~/.clasprc.json
+        run: rm -rf /tmp/gas /tmp/.clasp.json /tmp/project.zip ~/.clasprc.json
 
-      - name: Commit Store Files & Refresh GitHub Pages
+      - name: Scrub Legacy Sensitive Files & Push Public Storefront
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          rm -f .clasp.json *.zip
+          rm -rf admin.html Code.gs Code.gs.txt gas .clasp.json *.zip
+
           git config user.name "DHALUA Auto Bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if ! git diff --cached --quiet; then
-            git commit -m "Deploy DHALUA BIG BAZAR V5.1 from Drive ZIP"
+            git commit -m "Deploy DHALUA BIG BAZAR storefront (GAS private)"
             git pull --rebase origin HEAD || true
             git push origin HEAD
           else
