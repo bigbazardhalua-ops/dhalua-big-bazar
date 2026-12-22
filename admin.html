@@ -1352,59 +1352,74 @@ function processCanvasRegion(img, sx, sy, sw, sh, cleanBg) {
   let dw = sw, dh = sh;
   if (dw > maxDim || dh > maxDim) {
     const r = Math.min(maxDim / dw, maxDim / dh);
-    dw = Math.round(dw * r); dh = Math.round(dh * r);
+    dw = Math.round(dw * r);
+    dh = Math.round(dh * r);
   }
+
   const canvas = document.createElement('canvas');
-  canvas.width = dw; canvas.height = dh;
+  canvas.width = dw;
+  canvas.height = dh;
   const ctx = canvas.getContext('2d');
   ctx.drawImage(img, sx, sy, sw, sh, 0, 0, dw, dh);
 
-  const doTightCrop = document.getElementById('autoTightCrop') ? document.getElementById('autoTightCrop').checked : true;
+  const doTightCrop = document.getElementById('autoTightCrop')
+    ? document.getElementById('autoTightCrop').checked
+    : true;
 
   if (cleanBg) {
     const imData = ctx.getImageData(0, 0, dw, dh);
     const d = imData.data;
 
-    // Sample corner studio background color so slightly warm/ivory studio corners clean evenly!
     const corners = [0, (dw - 1) * 4, ((dh - 1) * dw) * 4, (dh * dw - 1) * 4];
     let bgR = 250, bgG = 250, bgB = 250, cnt = 0;
-    corners.forEach(ci => {
-      if (d[ci] > 205 && d[ci+1] > 205 && d[ci+2] > 205) {
+    corners.forEach((ci) => {
+      if (d[ci] > 205 && d[ci + 1] > 205 && d[ci + 2] > 205) {
         bgR = cnt ? Math.round((bgR * cnt + d[ci]) / (cnt + 1)) : d[ci];
-        bgG = cnt ? Math.round((bgG * cnt + d[ci+1]) / (cnt + 1)) : d[ci+1];
-        bgB = cnt ? Math.round((bgB * cnt + d[ci+2]) / (cnt + 1)) : d[ci+2];
+        bgG = cnt ? Math.round((bgG * cnt + d[ci + 1]) / (cnt + 1)) : d[ci + 1];
+        bgB = cnt ? Math.round((bgB * cnt + d[ci + 2]) / (cnt + 1)) : d[ci + 2];
         cnt++;
       }
     });
 
-    const isStudioBg = (idx) => {
-      const r = d[idx], g = d[idx+1], b = d[idx+2];
-      if (d[idx+3] < 25) return true;
-      const dist = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
-      const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
-      // Low saturation light studio pixels or pure light shadows at edges
-      const isNeutralShadow = (maxC - minC) < 22 && minC > 148 && (y > dh * 0.52 || x < dw * 0.25 || x > dw * 0.75); return (dist < 68 && (maxC - minC) < 28 && minC > 185) || isNeutralShadow || (r > 232 && g > 232 && b > 232);
-    };
-
     const vis = new Uint8Array(dw * dh);
     const stack = [];
-    for (let x = 0; x < dw; x++) { stack.push(x, (dh - 1) * dw + x); }
-    for (let y = 0; y < dh; y++) { stack.push(y * dw, y * dw + dw - 1); }
+    for (let x = 0; x < dw; x++) {
+      stack.push(x, (dh - 1) * dw + x);
+    }
+    for (let y = 0; y < dh; y++) {
+      stack.push(y * dw, y * dw + dw - 1);
+    }
+
     while (stack.length) {
       const pos = stack.pop();
       if (vis[pos]) continue;
       const p4 = pos * 4;
-      if (!isStudioBg(p4)) continue;
+      const r = d[p4], g = d[p4 + 1], b = d[p4 + 2], a = d[p4 + 3];
+      const x = pos % dw;
+      const y = (pos / dw) | 0;
+      const dist = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
+      const maxC = Math.max(r, g, b);
+      const minC = Math.min(r, g, b);
+      const isNeutralShadow =
+        (maxC - minC) < 22 &&
+        minC > 148 &&
+        (y > dh * 0.52 || x < dw * 0.25 || x > dw * 0.75);
+
+      const isBg =
+        a < 25 ||
+        (dist < 68 && (maxC - minC) < 28 && minC > 185) ||
+        isNeutralShadow ||
+        (r > 232 && g > 232 && b > 232);
+
+      if (!isBg) continue;
       vis[pos] = 1;
       d[p4 + 3] = 0;
-      const x = pos % dw, y = (pos / dw) | 0;
       if (x > 0 && !vis[pos - 1]) stack.push(pos - 1);
       if (x < dw - 1 && !vis[pos + 1]) stack.push(pos + 1);
       if (y > 0 && !vis[pos - dw]) stack.push(pos - dw);
       if (y < dh - 1 && !vis[pos + dw]) stack.push(pos + dw);
     }
 
-    // 1px smooth anti-alias edge feathering to remove harsh white halo/corners
     for (let y = 1; y < dh - 1; y++) {
       for (let x = 1; x < dw - 1; x++) {
         const pos = y * dw + x;
@@ -1413,7 +1428,7 @@ function processCanvasRegion(img, sx, sy, sw, sh, cleanBg) {
         if (d[p4 + 3] === 0) continue;
         const touchesBg = vis[pos - 1] || vis[pos + 1] || vis[pos - dw] || vis[pos + dw];
         if (touchesBg) {
-          const lum = (d[p4] + d[p4+1] + d[p4+2]) / 3;
+          const lum = (d[p4] + d[p4 + 1] + d[p4 + 2]) / 3;
           if (lum > 218) d[p4 + 3] = Math.round(d[p4 + 3] * 0.35);
           else if (lum > 195) d[p4 + 3] = Math.round(d[p4 + 3] * 0.72);
         }
@@ -1422,7 +1437,6 @@ function processCanvasRegion(img, sx, sy, sw, sh, cleanBg) {
     ctx.putImageData(imData, 0, 0);
   }
 
-  // V6.0 Auto Tight-Crop (Bounding-Box Trim so models & dresses look large and zoomed up front!)
   let finalCanvas = canvas;
   if (doTightCrop) {
     const imData = ctx.getImageData(0, 0, dw, dh);
@@ -1433,7 +1447,7 @@ function processCanvasRegion(img, sx, sy, sw, sh, cleanBg) {
         const p4 = (y * dw + x) * 4;
         const visible = cleanBg
           ? d[p4 + 3] > 28
-          : (d[p4 + 3] > 28 && !(d[p4] > 244 && d[p4+1] > 244 && d[p4+2] > 244));
+          : (d[p4 + 3] > 28 && !(d[p4] > 244 && d[p4 + 1] > 244 && d[p4 + 2] > 244));
         if (visible) {
           if (x < minX) minX = x;
           if (x > maxX) maxX = x;
