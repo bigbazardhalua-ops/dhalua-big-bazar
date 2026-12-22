@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Admin Studio V6.2 Final — DHALUA BIG BAZAR</title>
+  <title>Admin Studio V6.1.2 — DHALUA BIG BAZAR</title>
   <meta name="theme-color" content="#4A1221" />
   <link rel="icon" href="icon-192.png" />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -229,13 +229,50 @@
       box-shadow: 0 8px 24px rgba(0,0,0,0.35);
     }
 
+  
+    /* V6.1.2 Clean Organized Admin UI & Bulk ZIP Importer */
+    .mode-seg {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: #F4EFE6; padding: 4px; border-radius: 12px; border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .mode-seg-btn {
+      border: none; background: transparent; color: var(--muted); border-radius: 9px;
+      padding: 8px 6px; font-family: inherit; font-size: 11.5px; font-weight: 700;
+      cursor: pointer; transition: all 0.2s; line-height: 1.25;
+    }
+    .mode-seg-btn.active {
+      background: var(--burgundy); color: #F5F1E8; box-shadow: 0 3px 10px rgba(74,18,33,0.2);
+    }
+    .cmd-chip-row { display: grid; grid-template-columns: 1fr 1.6fr; gap: 7px; margin-top: 8px; }
+    .bulk-zip-box {
+      border: 1.5px solid var(--gold); border-radius: 14px; padding: 12px;
+      background: linear-gradient(135deg, #2D0A14 0%, #4A1221 100%);
+      color: #F5F1E8; text-align: center; margin: 10px 0 12px;
+    }
+    .bulk-zip-box label { display: block; cursor: pointer; font-weight: 700; font-size: 13px; color: #F3E9D2; }
+    .bulk-zip-box input { display: none; }
+    .q-item-row {
+      display: flex; gap: 8px; align-items: center; padding: 8px;
+      background: #FAF7F0; border: 1px solid var(--border); border-radius: 11px; margin-bottom: 7px;
+    }
+    .q-thumb {
+      width: 44px; height: 52px; border-radius: 8px; object-fit: contain;
+      background: #FFFFFF; border: 1px solid var(--border); flex-shrink: 0;
+    }
+    .q-edit-grid { flex: 1; min-width: 0; display: grid; grid-template-columns: 1.5fr 0.8fr; gap: 5px; }
+    .q-mini-in {
+      width: 100%; padding: 5px 7px; border-radius: 7px; border: 1px solid var(--border);
+      background: #FFFFFF; font-family: inherit; font-size: 12px; font-weight: 600; outline: none;
+    }
+
   </style>
 </head>
 <body>
   <header>
     <div>
-      <h1>DHALUA ADMIN V6.2</h1>
-      <div style="font-size:10px;color:var(--gold-soft);">Full Suite • CRM • Profit • Poster • Try-On ON/OFF</div>
+      <h1>DHALUA ADMIN V6.1.2</h1>
+      <div style="font-size:10px;color:var(--gold-soft);">Clean Studio • Batch ZIP • Prompts • CRM • Profit</div>
     </div>
     <div class="hdr-actions">
       <button class="hdr-pill" id="lockBtn" style="display:none;" onclick="lockAdmin()">🔒 লক</button>
@@ -389,9 +426,17 @@
             </label>
           </div>
 
+          <div class="bulk-zip-box">
+            <label>
+              📦 ব্যাচ ZIP আপলোড (Gemini-র ১০-ড্রেস ZIP দিন → অটো কিউ তৈরি হবে!)
+              <div style="font-size:11px;font-weight:400;color:#EEDDC0;margin-top:3px;" id="bulkZipHint">প্রতিটি ফোল্ডারের নাম অনুযায়ী অটো SKU, ব্যাকগ্রাউন্ড ক্লিন ও টাইট-ক্রপ হবে</div>
+              <input type="file" accept=".zip,application/zip" onchange="handleBulkGeminiZip(event)" />
+            </label>
+          </div>
+
           <div class="magic-split-box">
             <label>
-              ⚡ ১-ক্লিক 4-in-1 গ্রিড আপলোড (Gemini-র ১টি ছবি দিন → অটো ৪ স্লটে ভাগ হয়ে যাবে!)
+              ⚡ সিঙ্গেল 4-in-1 গ্রিড আপলোড (Gemini-র ১টি ছবি দিন → অটো ৪ স্লটে ভাগ হয়ে যাবে!)
               <div style="font-size:11px;font-weight:400;color:var(--muted);margin-top:3px;">Top-Left: হ্যাঙ্গার • Top-Right: ফোল্ডেড • Bottom-Left: মডেল সামনে • Bottom-Right: মডেল ব্যাক</div>
               <input type="file" accept="image/*" onchange="handle4in1GridFile(event)" />
             </label>
@@ -514,12 +559,10 @@
               <div class="sw-info"><div class="sw-title">রিসেন্টলি ভিউড ও কার্ট রিমাইন্ডার</div><div class="sw-sub">আগে দেখা পোশাক ও ব্যাগ রিমাইন্ডার</div></div>
               <label class="sw-toggle"><input type="checkbox" id="ctl_enableRecentReminder" checked /><span class="sw-slider"></span></label>
             </div>
-            <div class="sw-row">
-              <div class="sw-info"><div class="sw-title">Virtual Try-On 2D অটো-ফিট</div><div class="sw-sub">ফ্রি ব্রাউজার ২ডি ট্রাই-অন সুইচ</div></div>
+<div class="sw-sub">ফ্রি ব্রাউজার ২ডি ট্রাই-অন সুইচ</div></div>
               <label class="sw-toggle"><input type="checkbox" id="ctl_enableTryon2D" checked /><span class="sw-slider"></span></label>
             </div>
-            <div class="sw-row">
-              <div class="sw-info"><div class="sw-title">Virtual Try-On AI HD Beta</div><div class="sw-sub">অপশনাল AI ট্রাই-অন বাটন সুইচ</div></div>
+<div class="sw-sub">অপশনাল AI ট্রাই-অন বাটন সুইচ</div></div>
               <label class="sw-toggle"><input type="checkbox" id="ctl_enableTryonAI" /><span class="sw-slider"></span></label>
             </div>
           </div>
@@ -566,16 +609,17 @@
         </div>
       </section>
 
-      <!-- TAB 3: GEMINI PRO LUXURY PROMPT STUDIO -->
+      <!-- TAB 3: @DHALUA_BIG_BAZAR GEMINI PRO PROMPT STUDIO -->
       <section id="panel-prompts" class="panel">
         <div class="card">
-          <h3 style="margin:0 0 6px;color:var(--burgundy);">✨ Gemini Pro — লাক্সারি ফ্যাশন প্রম্পট স্টুডিও</h3>
-          <p style="font-size:12.5px;color:var(--muted);margin:0 0 10px;line-height:1.5;">
-            সেরা ও আসল ব্র্যান্ডের মতো হাই-রেজল্যুশন ছবি পেতে <strong>⭐ Gemini Pro ৪টি আলাদা শট</strong> ব্যবহার করুন (একই Gemini Pro চ্যাটে পরপর ৪টি প্রম্পট দিলে মডেল, পোশাক ও এমব্রয়ডারি ১০০% নিখুঁত থাকে)। আর খুব দ্রুত করতে চাইলে <strong>⚡ ফাস্ট 4-in-1 প্রো গ্রিড</strong> নিন।
-          </p>
-          <div class="row2" style="margin-bottom:10px;">
-            <button class="btn sm" id="pmode-pro" onclick="setPromptMode('pro')">⭐ Pro আলাদা ৪ শট (সেরা)</button>
-            <button class="btn secondary sm" id="pmode-grid" onclick="setPromptMode('grid')">⚡ ফাস্ট 4-in-1 গ্রিড</button>
+          <h3 style="margin:0 0 4px;color:var(--burgundy);">✨ @dhalua_big_bazar প্রম্পট স্টুডিও</h3>
+          <div style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">
+            ক্যাটাগরি ও মোড বেছে ১ ট্যাপে কপি করুন — সব প্রম্পট <strong>৩:৪</strong> রেশিও ও <strong>#FFFFFF</strong> স্টুডিও স্ট্যান্ডার্ডে সাজানো।
+          </div>
+          <div class="mode-seg">
+            <button class="mode-seg-btn active" id="pmode-batch" onclick="setPromptMode('batch')">📦 ১০-ড্রেস ব্যাচ ZIP</button>
+            <button class="mode-seg-btn" id="pmode-pro" onclick="setPromptMode('pro')">⭐ আলাদা ৪ শট (৩:৪)</button>
+            <button class="mode-seg-btn" id="pmode-grid" onclick="setPromptMode('grid')">⚡ ফাস্ট 4-in-1 গ্রিড</button>
           </div>
           <div class="cat-pills" id="promptCats"></div>
           <div id="promptList"></div>
@@ -732,136 +776,148 @@ const TAXONOMY = {
 
 const GEMINI_PRO_PROMPTS = {
   "Three-Piece": {
-    gridTitle: "থ্রি-পিস — Gemini Pro 4-in-1 প্রো গ্রিড (একবারে ৪ শট)",
+    batchLabel: "থ্রি-পিস (একসাথে ১০টি ড্রেস → নাম অনুযায়ী ফোল্ডার ZIP)",
+    itemNoun: "ladies three-piece outfits",
+    zipName: "dhalua-threepiece-batch.zip",
+    shotSpec:
+      "1. main.png — The exact kameez cleanly steamed and hanging straight symmetrically on a slim matte walnut wooden hanger with a small brass hook, straight front view, generous clean white margin.\n" +
+      "2. folded.png — The exact kameez, matching trouser, and matching dupatta neatly boutique-folded into a crisp retail stack showing the neckline embroidery clearly, tied with a thin champagne-gold (#C8A24A) silk ribbon, 20-degree elevated studio angle.\n" +
+      "3. runway.png — Full-body head-to-toe luxury South Asian fashion editorial runway shot of a graceful female model walking forward mid-stride wearing this exact kameez, matching trouser, draped matching dupatta, and minimalist champagne heels. Comfortable white margin above head and below shoes.\n" +
+      "4. runway_back.png — The EXACT same model, identical hairstyle, heels, and exact same three-piece outfit turned 180 degrees walking away (full head-to-toe back view) clearly showing back tailoring, hem border, and dupatta drape.",
+    gridTitle: "থ্রি-পিস — ফাস্ট 4-in-1 গ্রিড (একবারে ৪ শট)",
     quads: ["উপরে-বামে: হ্যাঙ্গার ফ্রন্ট", "উপরে-ডানে: বুটিক ফোল্ডেড", "নিচে-বামে: মডেল সামনে", "নিচে-ডানে: মডেল ১৮০° ব্যাক"],
-    gridPrompt: "Create an ultra-sharp, 4K luxury South Asian boutique lookbook 2x2 grid (4 equal square panels on a pure seamless #FFFFFF white studio background, generous white breathing space around every subject, zero borders, zero text, zero watermarks) featuring the EXACT ladies three-piece outfit from my photo — preserve 100% of the exact embroidery, neckline motif, floral print, hem border, fabric weave, and colors across every panel:\n• Top-Left: The kameez cleanly steamed and hanging straight on a slim matte walnut wooden hanger, symmetrical front view, soft diffused editorial studio light.\n• Top-Right: The kameez, matching salwar, and dupatta neatly luxury-folded into a crisp boutique gift stack showing the embroidered neckline and a delicate champagne-gold satin ribbon, 20-degree top-down angle.\n• Bottom-Left: Full-body high-fashion editorial runway photograph of a poised South Asian female model (natural warm expression, sleek styled hair) walking gracefully forward mid-stride, wearing this exact kameez, matching trouser, and matching dupatta draped elegantly over one shoulder, minimalist heels, 85mm studio portrait clarity.\n• Bottom-Right: Exact same South Asian female model, exact same hairstyle, heels, and exact same three-piece outfit turned 180 degrees walking away (full back view), showcasing the back fit, hem border, and flowing dupatta cleanly.\nPure solid #FFFFFF white background in all 4 panels.",
+    gridPrompt: "Create an ultra-sharp 4K @dhalua_big_bazar luxury boutique 2x2 photo sheet (4 equal panels on a pure seamless #FFFFFF white background, generous white margin around every subject, zero borders, zero text, zero watermarks) featuring the EXACT ladies three-piece outfit from my photo — preserve 100% of embroidery, neckline motif, floral print, hem border, fabric weave, and colors across every panel:\n• Top-Left: Kameez steamed and hanging straight on a slim matte walnut hanger with brass hook.\n• Top-Right: Kameez, trouser, and dupatta boutique-folded into a crisp stack tied with a thin champagne-gold (#C8A24A) silk ribbon, 20-degree angle.\n• Bottom-Left: Full-body editorial runway photo of a graceful South Asian female model walking forward wearing this exact three-piece outfit and champagne heels.\n• Bottom-Right: Exact same model and three-piece outfit turned 180 degrees walking away (full back view).\nPure solid #FFFFFF white background in all 4 panels.",
     shots: [
-      {
-        slot: "main", title: "১. হ্যাঙ্গার ফ্রন্ট শট (main)",
-        prompt: "High-fashion luxury e-commerce studio photograph of the EXACT ladies three-piece kameez from my attached photo. Preserve 100% of the original embroidery, neckline pattern, floral motifs, hem border, sleeve trim, and exact color tones without altering a single detail. Present it freshly steamed, symmetrical, and hanging naturally on a slim luxury matte walnut wooden hanger with a small brass hook. Shot straight-on with an 85mm commercial lens, soft diffused butterfly lighting, natural fabric drape and subtle micro-shadows, centered with generous clean margin on a pure solid #FFFFFF seamless white background. Zero text, zero watermark, zero background clutter."
-      },
-      {
-        slot: "folded", title: "২. বুটিক ফোল্ডেড প্যাকিং শট (folded)",
-        prompt: "Luxury boutique packaging product photograph of the EXACT three-piece outfit (kameez, matching salwar, and matching dupatta) from my attached photo, neatly retail-folded into a crisp, sculptural rectangular stack with the intricate embroidered neckline prominently centered on top and a thin champagne-gold silk ribbon wrapped neatly around the bundle. Photographed at a refined 20-degree elevated studio angle with soft natural shadows, crisp textile detail, centered on a pure solid #FFFFFF seamless white background. Zero text or props."
-      },
-      {
-        slot: "runway", title: "৩. হাই-ফ্যাশন রানওয়ে মডেল — সামনে (runway)",
-        prompt: "Full-body luxury South Asian fashion editorial runway photograph of a graceful, confident Bangladeshi/South Asian female model (24 years old, natural editorial makeup, sleek soft waves, warm poised expression) captured mid-stride walking smoothly toward the camera. She is wearing the EXACT three-piece kameez from my attached photo (preserve 100% of the embroidery, print, sleeve lace, and colors accurately) styled as a complete luxury outfit with matching tailored straight trouser, matching coordinated dupatta draped gracefully across one shoulder, and minimalist champagne block heels. Full head-to-toe framing with comfortable white margin at top and bottom, shot on 85mm f/2.8 luxury editorial lighting, natural flowing fabric motion, pure seamless #FFFFFF solid white background. Zero text, zero floor clutter."
-      },
-      {
-        slot: "runway_back", title: "৪. একই মডেল — ১৮০° পেছনের ভিউ (runway_back)",
-        prompt: "Keep the EXACT same South Asian female model, identical hairstyle, height, heels, lighting, and the EXACT same three-piece outfit from the previous image, now showing her turned 180 degrees walking gracefully away from the camera (clean full head-to-toe back view). Clearly display the back tailoring of the kameez, back print/hem border, trouser drape, and the matching dupatta flowing softly over her shoulder. Natural confident walking posture (not stiff), 85mm luxury fashion editorial clarity, centered on a pure solid #FFFFFF seamless white background with comfortable head-to-toe margin."
-      }
+      { slot: "main", title: "১. হ্যাঙ্গার ফ্রন্ট (৩:৪ • main)", prompt: "High-fashion 3:4 vertical luxury e-commerce photograph following @dhalua_big_bazar style of the EXACT ladies three-piece kameez from my attached photo. Preserve 100% of original embroidery, neckline motif, floral prints, hem border, sleeve trim, and exact color tones. Present it freshly steamed, symmetrical, hanging on a slim matte walnut wooden hanger with a small brass hook. Soft diffused studio light, generous clean margin, pure seamless solid #FFFFFF white background. Zero text or watermark." },
+      { slot: "folded", title: "২. বুটিক ফোল্ডেড প্যাকিং (৩:৪ • folded)", prompt: "Luxury 3:4 vertical boutique packaging photograph following @dhalua_big_bazar style of the EXACT three-piece outfit (kameez, matching trouser, and dupatta) from my photo, neatly folded into a crisp rectangular stack showing the embroidered neckline on top and tied with a thin champagne-gold (#C8A24A) silk ribbon. 20-degree elevated studio angle, soft natural shadow, pure seamless solid #FFFFFF white background. Zero text." },
+      { slot: "runway", title: "৩. রানওয়ে মডেল — সামনে (৩:৪ • runway)", prompt: "Full-body 3:4 vertical luxury South Asian fashion editorial runway photograph following @dhalua_big_bazar style of a graceful Bangladeshi/South Asian female model (natural editorial makeup, sleek soft waves, warm poised expression) walking forward mid-stride. Wearing the EXACT three-piece kameez from my photo (100% accurate embroidery, print, colors) with matching straight trouser, draped matching dupatta, and minimalist champagne heels. Full head-to-toe framing with comfortable white margin, 85mm studio lighting, pure seamless #FFFFFF white background." },
+      { slot: "runway_back", title: "৪. একই মডেল — ১৮০° ব্যাক (৩:৪ • runway_back)", prompt: "Keep the EXACT same female model, hairstyle, champagne heels, lighting, and EXACT same three-piece outfit from the previous image in 3:4 vertical ratio, now turned 180 degrees walking away (full head-to-toe back view). Clearly display back kameez tailoring, hem border, trouser drape, and flowing dupatta on a pure seamless solid #FFFFFF white background." }
     ]
   },
   "Shirt": {
-    gridTitle: "শার্ট — Gemini Pro 4-in-1 প্রো গ্রিড (একবারে ৪ শট)",
+    batchLabel: "শার্ট (একসাথে ১০টি শার্ট → নাম অনুযায়ী ফোল্ডার ZIP)",
+    itemNoun: "premium menswear shirts",
+    zipName: "dhalua-shirt-batch.zip",
+    shotSpec:
+      "1. main.png — The exact shirt neatly buttoned and steamed hanging straight on a slim matte walnut wooden hanger with brass hook, symmetrical front view.\n" +
+      "2. folded.png — The exact shirt neatly boutique-folded into a crisp retail rectangle showing structured collar, buttons, and fabric weave at a 15-degree elevated angle.\n" +
+      "3. runway.png — Full-body head-to-toe luxury menswear editorial runway shot of a well-groomed South Asian male model walking forward wearing this exact shirt with tailored dark trousers and minimalist leather loafers.\n" +
+      "4. runway_back.png — The EXACT same male model, hairstyle, trousers, shoes, and exact same shirt turned 180 degrees walking away (full back view) clearly showing shoulder yoke and back fit.",
+    gridTitle: "শার্ট — ফাস্ট 4-in-1 গ্রিড (একবারে ৪ শট)",
     quads: ["উপরে-বামে: হ্যাঙ্গার ফ্রন্ট", "উপরে-ডানে: ফোল্ডেড প্যাকিং", "নিচে-বামে: মডেল সামনে", "নিচে-ডানে: মডেল ১৮০° ব্যাক"],
-    gridPrompt: "Create an ultra-sharp 4K luxury menswear e-commerce 2x2 grid (4 equal square panels on a pure seamless #FFFFFF white studio background, generous white margin around every panel, zero borders, zero text, zero labels) featuring the EXACT shirt from my attached photo — preserve 100% of the fabric weave, check/stripe pattern, color, collar shape, buttons, cuff, and logo across all 4 panels:\n• Top-Left: The exact shirt neatly buttoned and crisp-steamed hanging straight on a slim matte walnut wooden hanger, straight front view.\n• Top-Right: The exact shirt neatly boutique-folded into a sharp retail rectangle showcasing the structured collar, top buttons, and fabric texture at a 15-degree top-down angle.\n• Bottom-Left: Full-body luxury menswear editorial photograph of a stylish South Asian male model (well-groomed, natural relaxed confidence) walking forward mid-stride wearing this exact shirt with tailored charcoal/navy wide-leg trousers, minimalist leather belt, and clean sneakers/loafers.\n• Bottom-Right: Exact same male model, hairstyle, trousers, and shoes turned 180 degrees walking away (full back view) clearly displaying the shoulder yoke, back pleats, and tailored silhouette of the shirt.\nPure solid #FFFFFF white studio background in all 4 panels.",
+    gridPrompt: "Create an ultra-sharp 4K @dhalua_big_bazar luxury menswear 2x2 photo sheet (4 equal panels on pure solid #FFFFFF white background, zero borders, zero text) featuring the EXACT shirt from my attached photo (100% faithful fabric pattern, color, collar, buttons, and logo): Top-Left: neatly buttoned hanging on a matte walnut hanger. Top-Right: boutique-folded showing collar and buttons at 15-degree angle. Bottom-Left: full-body South Asian male model walking forward wearing this exact shirt with tailored dark trousers and loafers. Bottom-Right: exact same male model turned 180 degrees (full back view). Pure #FFFFFF background.",
     shots: [
-      {
-        slot: "main", title: "১. হ্যাঙ্গার ফ্রন্ট শট (main)",
-        prompt: "Luxury menswear studio product photograph of the EXACT shirt from my attached photo. Preserve 100% of the original fabric weave, pattern alignment, exact color tone, collar shape, placket buttons, pocket, and subtle logo. Present it neatly buttoned and freshly steamed hanging straight on a slim matte walnut wooden hanger with a small brass hook. Straight-on symmetrical 85mm commercial photography, soft diffused studio light highlighting crisp cotton texture, centered with generous clean margin on a pure solid #FFFFFF seamless white background. Zero text or shadows at borders."
-      },
-      {
-        slot: "folded", title: "২. বুটিক ফোল্ডেড প্যাকিং শট (folded)",
-        prompt: "High-end menswear retail photograph of the EXACT shirt from my attached photo neatly boutique-folded into a sharp, crisp rectangular presentation showing the structured collar, front button placket, and fine fabric texture clearly. Shot at a refined 15-degree elevated angle with soft studio highlights and gentle realistic folds, centered on a pure solid #FFFFFF seamless white background. Zero text or props."
-      },
-      {
-        slot: "runway", title: "৩. হাই-ফ্যাশন রানওয়ে মডেল — সামনে (runway)",
-        prompt: "Full-body luxury menswear editorial runway photograph of a handsome, well-groomed South Asian male model (26 years old, natural confident expression, modern styled hair) captured mid-stride walking forward toward the camera. He wears the EXACT shirt from my attached photo (100% faithful fabric, pattern, color, collar, and fit) styled effortlessly with tailored dark slate-navy trousers and minimalist leather loafers (one hand relaxed near pocket, natural motion). Full head-to-toe framing with generous white margin above head and below shoes, 85mm f/2.8 luxury editorial lighting, pure seamless #FFFFFF solid white background."
-      },
-      {
-        slot: "runway_back", title: "৪. একই মডেল — ১৮০° পেছনের ভিউ (runway_back)",
-        prompt: "Keep the EXACT same South Asian male model, identical hairstyle, height, trousers, shoes, and exact same shirt from the previous image, now turned 180 degrees walking naturally away from the camera (clean full head-to-toe back view). Clearly show the back collar, shoulder yoke seam, crisp sleeve drape, and tailored back silhouette of the shirt. Natural editorial stride, 85mm luxury lighting, pure seamless #FFFFFF solid white background."
-      }
+      { slot: "main", title: "১. হ্যাঙ্গার ফ্রন্ট (৩:৪ • main)", prompt: "Luxury 3:4 vertical menswear studio photograph following @dhalua_big_bazar style of the EXACT shirt from my attached photo (100% original fabric weave, pattern, color, collar, buttons, logo). Neatly buttoned and steamed on a slim matte walnut hanger with brass hook, straight front view, pure seamless #FFFFFF white background." },
+      { slot: "folded", title: "২. বুটিক ফোল্ডেড (৩:৪ • folded)", prompt: "High-end 3:4 vertical menswear retail photograph of the EXACT shirt neatly boutique-folded into a sharp rectangle highlighting collar, placket buttons, and cotton weave at a 15-degree angle on pure seamless #FFFFFF white background." },
+      { slot: "runway", title: "৩. রানওয়ে মডেল — সামনে (৩:৪ • runway)", prompt: "Full-body 3:4 vertical luxury menswear editorial photograph of a well-groomed South Asian male model walking forward mid-stride wearing the EXACT shirt from my photo with tailored slate-navy trousers and leather loafers. Full head-to-toe framing, 85mm studio lighting, pure seamless #FFFFFF white background." },
+      { slot: "runway_back", title: "৪. একই মডেল — ১৮০° ব্যাক (৩:৪ • runway_back)", prompt: "Keep the EXACT same male model, hairstyle, trousers, loafers, and exact same shirt from the previous image in 3:4 vertical ratio, turned 180 degrees walking away (full back view) showing back yoke and tailored fit on pure seamless #FFFFFF white background." }
     ]
   },
   "Pant": {
-    gridTitle: "প্যান্ট — Gemini Pro 4-in-1 প্রো গ্রিড (একবারে ৪ শট)",
+    batchLabel: "প্যান্ট (একসাথে ১০টি প্যান্ট → নাম অনুযায়ী ফোল্ডার ZIP)",
+    itemNoun: "tailored menswear trousers/pants",
+    zipName: "dhalua-pant-batch.zip",
+    shotSpec:
+      "1. main.png — Full-length trousers hanging straight and pressed on a slim matte walnut wooden clip hanger, front view.\n" +
+      "2. folded.png — The exact trousers neatly boutique-folded into a compact stack showing waistband button and twill weave at 20-degree angle.\n" +
+      "3. runway.png — Full-body luxury editorial shot of a stylish South Asian male model walking forward wearing these exact trousers with a tucked-in pearl-ivory shirt and minimalist loafers.\n" +
+      "4. runway_back.png — Exact same male model and outfit turned 180 degrees (full back view) clearly displaying rear pockets and leg taper.",
+    gridTitle: "প্যান্ট — ফাস্ট 4-in-1 গ্রিড",
     quads: ["উপরে-বামে: ক্লিপ হ্যাঙ্গার", "উপরে-ডানে: ফোল্ডেড স্ট্যাক", "নিচে-বামে: মডেল সামনে", "নিচে-ডানে: মডেল ১৮০° ব্যাক"],
-    gridPrompt: "Create an ultra-sharp 4K luxury menswear 2x2 photo grid (4 equal square panels on a pure seamless #FFFFFF white studio background, generous white margins, zero borders, zero text) featuring the EXACT trousers/pant from my attached photo (preserve 100% of fabric texture, color, button, belt loops, stitching, and tapered fit):\n• Top-Left: Full-length trousers hanging straight and crisp on a slim walnut wooden clip hanger, front view.\n• Top-Right: The exact trousers neatly boutique-folded into a crisp compact stack highlighting the waistband button and twill weave.\n• Bottom-Left: Full-body luxury editorial photograph of a stylish South Asian male model walking forward wearing these exact trousers paired with a tucked-in crisp pearl-ivory shirt and minimalist loafers.\n• Bottom-Right: Exact same male model and outfit turned 180 degrees (full back view) clearly displaying the rear welt pockets and crisp leg taper.\nPure solid #FFFFFF white background in all 4 panels.",
+    gridPrompt: "Create an ultra-sharp 4K @dhalua_big_bazar menswear 2x2 grid on pure solid #FFFFFF white background (zero borders, zero text) featuring the EXACT pant from my photo: Top-Left: hanging straight on walnut clip hanger. Top-Right: retail-folded stack showing waistband. Bottom-Left: full-body South Asian male model walking forward wearing these exact trousers with pearl-ivory shirt and loafers. Bottom-Right: exact same model turned 180 degrees (full back view). Pure #FFFFFF background.",
     shots: [
-      {
-        slot: "main", title: "১. ক্লিপ হ্যাঙ্গার ফ্রন্ট শট (main)",
-        prompt: "Luxury menswear e-commerce studio photograph of the EXACT trousers/pant from my attached photo (preserve 100% of fabric weave, exact shade, button, zipper fly, belt loops, stitching, and slim-tapered cut). Presented hanging straight and freshly pressed on a minimalist matte walnut wooden clip hanger. Straight-on symmetrical 85mm studio shot, crisp fabric texture, centered with generous clean margin on a pure solid #FFFFFF seamless white background."
-      },
-      {
-        slot: "folded", title: "২. বুটিক ফোল্ডেড স্ট্যাক (folded)",
-        prompt: "Luxury boutique photograph of the EXACT trousers/pant from my attached photo neatly retail-folded into a compact crisp stack clearly showing the waistband, button detail, and fine twill weave. Elevated 20-degree angle, soft diffused studio lighting, pure solid #FFFFFF seamless white background."
-      },
-      {
-        slot: "runway", title: "৩. হাই-ফ্যাশন রানওয়ে মডেল — সামনে (runway)",
-        prompt: "Full-body luxury menswear fashion editorial photograph of a stylish South Asian male model walking confidently forward mid-stride wearing the EXACT trousers from my attached photo paired with a tailored tucked-in pearl-ivory shirt, slim leather belt, and clean loafers. Full head-to-toe framing with comfortable white margin, 85mm f/2.8 luxury editorial lighting, pure seamless #FFFFFF solid white background."
-      },
-      {
-        slot: "runway_back", title: "৪. একই মডেল — ১৮০° পেছনের ভিউ (runway_back)",
-        prompt: "Keep the EXACT same South Asian male model, hairstyle, ivory shirt, loafers, and exact same trousers from the previous image, now turned 180 degrees walking away (full head-to-toe back view) clearly showcasing the rear pocket tailoring, seat fit, and clean leg silhouette. Pure seamless #FFFFFF solid white background."
-      }
+      { slot: "main", title: "১. ক্লিপ হ্যাঙ্গার (৩:৪ • main)", prompt: "Luxury 3:4 vertical studio photograph of the EXACT trousers/pant from my photo hanging straight and pressed on a matte walnut wooden clip hanger, symmetrical front view, pure seamless #FFFFFF white background." },
+      { slot: "folded", title: "২. ফোল্ডেড স্ট্যাক (৩:৪ • folded)", prompt: "Luxury 3:4 vertical boutique photograph of the EXACT trousers neatly retail-folded into a compact crisp stack highlighting waistband button and twill weave, 20-degree angle, pure seamless #FFFFFF white background." },
+      { slot: "runway", title: "৩. রানওয়ে মডেল — সামনে (৩:৪ • runway)", prompt: "Full-body 3:4 vertical luxury menswear editorial photograph of a stylish South Asian male model walking forward wearing the EXACT trousers from my photo with a tucked-in pearl-ivory shirt and clean loafers, pure seamless #FFFFFF white background." },
+      { slot: "runway_back", title: "৪. একই মডেল — ১৮০° ব্যাক (৩:৪ • runway_back)", prompt: "Keep the EXACT same male model, ivory shirt, loafers, and exact same trousers from the previous image in 3:4 vertical ratio, turned 180 degrees (full back view) showing rear pockets and tapered silhouette on pure seamless #FFFFFF white background." }
     ]
   },
   "Panjabi": {
-    gridTitle: "পাঞ্জাবি — Gemini Pro 4-in-1 প্রো গ্রিড (একবারে ৪ শট)",
+    batchLabel: "পাঞ্জাবি (একসাথে ১০টি পাঞ্জাবি → নাম অনুযায়ী ফোল্ডার ZIP)",
+    itemNoun: "luxury festive Panjabis/Kurtas",
+    zipName: "dhalua-panjabi-batch.zip",
+    shotSpec:
+      "1. main.png — Freshly steamed Panjabi hanging straight on a slim matte walnut wooden hanger with brass hook, symmetrical front view.\n" +
+      "2. folded.png — Neatly boutique-folded Panjabi showing embroidered mandarin collar and placket buttons clearly at 15-degree angle.\n" +
+      "3. runway.png — Full-body luxury festive editorial shot of a dignified South Asian male model walking forward wearing this exact Panjabi with crisp ivory pajama and tan leather sandals.\n" +
+      "4. runway_back.png — Exact same model and outfit turned 180 degrees (full back view) showing crisp shoulder tailoring and back drape.",
+    gridTitle: "পাঞ্জাবি — ফাস্ট 4-in-1 গ্রিড",
     quads: ["উপরে-বামে: হ্যাঙ্গার ফ্রন্ট", "উপরে-ডানে: ফোল্ডেড প্যাকিং", "নিচে-বামে: মডেল সামনে", "নিচে-ডানে: মডেল ১৮০° ব্যাক"],
-    gridPrompt: "Create an ultra-sharp 4K luxury South Asian festive menswear 2x2 grid (4 equal square panels on a pure seamless #FFFFFF white studio background, generous white margins, zero borders, zero text) featuring the EXACT Panjabi/Kurta from my attached photo (preserve 100% of embroidery, mandarin collar, placket buttons, fabric texture, and color):\n• Top-Left: Freshly steamed Panjabi hanging straight on a slim walnut wooden hanger, front view.\n• Top-Right: Neatly boutique-folded Panjabi showcasing the embroidered mandarin collar and placket buttons clearly.\n• Bottom-Left: Full-body luxury editorial runway shot of a handsome South Asian male model walking gracefully forward wearing this exact Panjabi paired with crisp ivory pajama and handcrafted leather sandals.\n• Bottom-Right: Exact same model and outfit turned 180 degrees (full back view) showing crisp shoulder drape and clean silhouette.\nPure solid #FFFFFF white background in all 4 panels.",
+    gridPrompt: "Create an ultra-sharp 4K @dhalua_big_bazar festive menswear 2x2 grid on pure solid #FFFFFF white background (zero borders, zero text) featuring the EXACT Panjabi from my photo: Top-Left: steamed on walnut hanger. Top-Right: boutique-folded showing collar embroidery. Bottom-Left: full-body South Asian male model walking forward wearing this exact Panjabi with ivory pajama and leather sandals. Bottom-Right: exact same model turned 180 degrees (full back view). Pure #FFFFFF background.",
     shots: [
-      {
-        slot: "main", title: "১. হ্যাঙ্গার ফ্রন্ট শট (main)",
-        prompt: "Luxury South Asian menswear studio photograph of the EXACT Panjabi/Kurta from my attached photo. Preserve 100% of the intricate collar and placket embroidery, buttons, fabric sheen, weave, and exact color. Freshly steamed and hanging straight on a slim matte walnut wooden hanger, symmetrical front view, 85mm commercial lens, centered on a pure solid #FFFFFF seamless white background."
-      },
-      {
-        slot: "folded", title: "২. বুটিক ফোল্ডেড শট (folded)",
-        prompt: "Luxury retail presentation photograph of the EXACT Panjabi from my attached photo neatly folded into a crisp boutique rectangle with the embroidered mandarin collar and button placket prominently centered on top. 15-degree top-down angle, soft diffused light, pure solid #FFFFFF seamless white background."
-      },
-      {
-        slot: "runway", title: "৩. হাই-ফ্যাশন রানওয়ে মডেল — সামনে (runway)",
-        prompt: "Full-body luxury South Asian editorial runway photograph of a handsome, dignified South Asian male model (27 years old, well-groomed beard/hair, poised warm confidence) walking smoothly forward wearing the EXACT Panjabi from my attached photo paired with crisp pearl-ivory pajama and artisanal tan leather sandals. Head-to-toe full framing with generous white margin, 85mm f/2.8 luxury editorial lighting, pure seamless #FFFFFF solid white background."
-      },
-      {
-        slot: "runway_back", title: "৪. একই মডেল — ১৮০° পেছনের ভিউ (runway_back)",
-        prompt: "Keep the EXACT same South Asian male model, hairstyle, ivory pajama, leather sandals, and exact same Panjabi from the previous image, now turned 180 degrees walking away (clean full head-to-toe back view) highlighting the crisp shoulder tailoring and graceful drape. Pure seamless #FFFFFF solid white background."
-      }
+      { slot: "main", title: "১. হ্যাঙ্গার ফ্রন্ট (৩:৪ • main)", prompt: "Luxury 3:4 vertical studio photograph following @dhalua_big_bazar style of the EXACT Panjabi/Kurta from my photo (100% original collar embroidery, buttons, fabric weave, color) hanging straight on a slim matte walnut hanger, pure seamless #FFFFFF white background." },
+      { slot: "folded", title: "২. বুটিক ফোল্ডেড (৩:৪ • folded)", prompt: "Luxury 3:4 vertical retail photograph of the EXACT Panjabi neatly folded with embroidered mandarin collar and placket prominently centered on top, 15-degree angle, pure seamless #FFFFFF white background." },
+      { slot: "runway", title: "৩. রানওয়ে মডেল — সামনে (৩:৪ • runway)", prompt: "Full-body 3:4 vertical luxury South Asian editorial photograph of a handsome male model walking smoothly forward wearing the EXACT Panjabi from my photo with crisp pearl-ivory pajama and artisanal leather sandals, pure seamless #FFFFFF white background." },
+      { slot: "runway_back", title: "৪. একই মডেল — ১৮০° ব্যাক (৩:৪ • runway_back)", prompt: "Keep the EXACT same male model, ivory pajama, leather sandals, and exact same Panjabi from the previous image in 3:4 vertical ratio, turned 180 degrees (full back view) on pure seamless #FFFFFF white background." }
     ]
   },
   "Sunglass": {
-    gridTitle: "সানগ্লাস — Gemini Pro 4-in-1 প্রো গ্রিড",
+    batchLabel: "সানগ্লাস (ব্যাচ ফোল্ডার ZIP)",
+    itemNoun: "luxury sunglasses",
+    zipName: "dhalua-sunglass-batch.zip",
+    shotSpec:
+      "1. main.png — Clean 3/4 commercial macro hero shot of the open sunglasses with crisp lens highlights.\n" +
+      "2. folded.png — The exact sunglasses neatly folded shut at 20-degree angle.\n" +
+      "3. runway.png — Luxury editorial portrait of a stylish South Asian model wearing these exact sunglasses.\n" +
+      "4. back.png — Sleek side-temple profile macro shot.",
+    gridTitle: "সানগ্লাস — ফাস্ট 4-in-1 গ্রিড",
     quads: ["উপরে-বামে: ৩/৪ হিরো শট", "উপরে-ডানে: ফোল্ডেড শট", "নিচে-বামে: মডেল পোর্ট্রেট", "নিচে-ডানে: সাইড প্রোফাইল"],
-    gridPrompt: "Create an ultra-sharp 4K luxury eyewear 2x2 grid (4 equal square panels on pure solid #FFFFFF white background, zero borders, zero text) featuring the EXACT sunglasses from my attached photo (preserve 100% of frame geometry, lens tint, metallic bridge, and details): Top-Left: crisp 3/4 macro hero shot. Top-Right: sunglasses neatly folded shut for packing. Bottom-Left: luxury editorial upper-body portrait of a stylish South Asian model wearing these exact sunglasses. Bottom-Right: sleek side-temple profile macro shot. Pure #FFFFFF white background in every panel.",
+    gridPrompt: "Create an ultra-sharp 4K @dhalua_big_bazar eyewear 2x2 grid on pure solid #FFFFFF white background (zero borders, zero text) featuring the EXACT sunglasses from my photo: Top-Left: 3/4 macro hero shot. Top-Right: neatly folded shut. Bottom-Left: luxury editorial portrait of South Asian model wearing them. Bottom-Right: side-temple profile macro. Pure #FFFFFF background.",
     shots: [
-      {
-        slot: "main", title: "১. ৩/৪ হিরো ম্যাক্রো শট (main)",
-        prompt: "Luxury eyewear commercial macro studio photograph of the EXACT sunglasses from my attached photo (preserve 100% of frame silhouette, bridge, hinges, and lens tint). Clean 3/4 angled hero view with subtle crisp studio reflections on lenses, ultra-sharp metallic detail, centered on a pure solid #FFFFFF seamless white background."
-      },
-      {
-        slot: "folded", title: "২. ফোল্ডেড প্যাকিং শট (folded)",
-        prompt: "Luxury macro product photograph of the EXACT sunglasses from my attached photo neatly folded shut with temples closed, elevated 20-degree angle, crisp reflections, pure solid #FFFFFF seamless white background."
-      },
-      {
-        slot: "runway", title: "৩. এডিটোরিয়াল মডেল পোর্ট্রেট (runway)",
-        prompt: "High-fashion luxury editorial portrait of a stylish South Asian model wearing the EXACT sunglasses from my attached photo, crisp 85mm studio lighting, minimalist wardrobe, clean pure solid #FFFFFF seamless white background."
-      }
+      { slot: "main", title: "১. ৩/৪ হিরো ম্যাক্রো (main)", prompt: "Luxury 3:4 commercial macro photograph of the EXACT sunglasses from my photo (100% frame shape, lens tint, metallic accents), 3/4 hero angle on pure seamless #FFFFFF white background." },
+      { slot: "folded", title: "২. ফোল্ডেড প্যাকিং (folded)", prompt: "Luxury 3:4 macro photograph of the EXACT sunglasses neatly folded shut, 20-degree elevated angle, pure seamless #FFFFFF white background." },
+      { slot: "runway", title: "৩. এডিটোরিয়াল পোর্ট্রেট (runway)", prompt: "High-fashion 3:4 editorial portrait of a stylish South Asian model wearing the EXACT sunglasses from my photo, crisp 85mm studio lighting, pure seamless #FFFFFF white background." }
     ]
   },
   "Cosmetics": {
-    gridTitle: "কসমেটিকস / পারফিউম — Gemini Pro 4-in-1 প্রো গ্রিড",
-    quads: ["উপরে-বামে: হিরো বটল শট", "উপরে-ডানে: প্যাকিং শট", "নিচে-বামে: এডিটোরিয়াল শট", "নিচে-ডানে: ব্যাক / বক্স শট"],
-    gridPrompt: "Create an ultra-sharp 4K luxury fragrance & beauty 2x2 grid (4 equal square panels on pure solid #FFFFFF white background, zero added text, zero borders) featuring the EXACT bottle from my attached photo (preserve 100% of label typography, cap, glass silhouette, and liquid tint): Top-Left: straight-on studio hero shot with crisp glass highlights. Top-Right: slightly elevated compact packing view. Bottom-Left: luxury editorial hero angle with subtle warm champagne reflection. Bottom-Right: rear/side view alongside its matching box. Pure #FFFFFF white background in every panel.",
+    batchLabel: "কসমেটিকস / পারফিউম (ব্যাচ ফোল্ডার ZIP)",
+    itemNoun: "luxury cosmetic/perfume products",
+    zipName: "dhalua-cosmetics-batch.zip",
+    shotSpec:
+      "1. main.png — Straight-on luxury commercial hero shot of the exact bottle preserving 100% of label typography and cap.\n" +
+      "2. folded.png — Slightly elevated 20-degree packing hero shot.\n" +
+      "3. back.png — Rear/angled shot alongside its matching luxury box.",
+    gridTitle: "কসমেটিকস / পারফিউম — ফাস্ট 4-in-1 গ্রিড",
+    quads: ["উপরে-বামে: হিরো বটল", "উপরে-ডানে: প্যাকিং শট", "নিচে-বামে: এডিটোরিয়াল", "নিচে-ডানে: ব্যাক / বক্স"],
+    gridPrompt: "Create an ultra-sharp 4K @dhalua_big_bazar luxury beauty 2x2 grid on pure solid #FFFFFF white background (zero added text, zero borders) featuring the EXACT bottle from my photo (100% original label typography, cap, shape): Top-Left: straight-on hero shot. Top-Right: 20-degree packing view. Bottom-Left: luxury editorial hero with subtle champagne highlight. Bottom-Right: rear/box view. Pure #FFFFFF background.",
     shots: [
-      {
-        slot: "main", title: "১. লাক্সারি হিরো বটল শট (main)",
-        prompt: "Ultra-sharp luxury beauty & fragrance studio photograph of the EXACT bottle from my attached photo (preserve 100% of original label typography, logo, cap design, glass shape, and liquid color). Straight-on symmetrical commercial hero shot with crisp specular glass highlights, centered on a pure solid #FFFFFF seamless white background."
-      },
-      {
-        slot: "folded", title: "২. প্যাকিং শট (folded)",
-        prompt: "Luxury commercial product shot of the EXACT cosmetic/perfume bottle from my attached photo photographed at a clean 20-degree slight top-down angle ready for boutique bag packaging, pure solid #FFFFFF seamless white background."
-      },
-      {
-        slot: "back", title: "৩. ব্যাক / বক্স শট (back)",
-        prompt: "Clean studio photograph showing the rear/side profile of the EXACT bottle from my attached photo alongside its luxury packaging box, crisp lighting, pure solid #FFFFFF seamless white background."
-      }
+      { slot: "main", title: "১. লাক্সারি হিরো বটল (main)", prompt: "Ultra-sharp 3:4 beauty & fragrance studio photograph of the EXACT bottle from my photo (100% original label typography, cap, glass silhouette), straight-on hero shot on pure seamless #FFFFFF white background." },
+      { slot: "folded", title: "২. প্যাকিং শট (folded)", prompt: "Luxury 3:4 studio photograph of the EXACT cosmetic/perfume bottle at a clean 20-degree angle on pure seamless #FFFFFF white background." },
+      { slot: "back", title: "৩. ব্যাক / বক্স শট (back)", prompt: "Clean 3:4 studio photograph showing the rear/side profile of the EXACT bottle alongside its matching box on pure seamless #FFFFFF white background." }
     ]
   }
 };
+
+function buildBatchZipMasterPrompt(catKey) {
+  const item = GEMINI_PRO_PROMPTS[catKey] || GEMINI_PRO_PROMPTS["Three-Piece"];
+  return `You are the luxury e-commerce photoshoot & catalog production assistant for @dhalua_big_bazar (DHALUA BIG BAZAR — Pearl Ivory, Deep Royal Burgundy, Champagne Gold #C8A24A aesthetic).
+
+I have attached multiple ${item.itemNoun}. Process EVERY attached item separately with 100% design accuracy — NEVER mix prints, embroidery, colors, borders, or details between different items.
+
+STEP 1 — NAMING & FOLDER PLAN:
+First, list all attached items (Item 01, Item 02, ...) and assign each a short, clean, luxury English folder name based on its color/pattern (e.g., "01_Teal_Rose_Garden", "02_Royal_Emerald_Floral"). Then proceed immediately to Item 01.
+
+STEP 2 — GENERATE SEPARATE 3:4 STUDIO PHOTOS PER ITEM:
+For EACH item, generate SEPARATE high-resolution 3:4 vertical luxury studio images on a pure seamless solid #FFFFFF white background (soft boutique studio lighting, subtle champagne-gold #C8A24A accents where appropriate, zero text, zero watermarks, zero borders):
+${item.shotSpec}
+
+BATCH RULE (TO PREVENT MIXING OR IMAGE LIMITS):
+- Generate all shots cleanly for 1 item at a time (or up to 1-2 items per reply if image limit allows) with exact 100% fabric/pattern preservation.
+- Clearly label each generated image with its folder path (e.g., \`01_Dress_Name/main.png\`).
+- After I reply "Next", immediately generate the next item in the exact same style until all attached items are finished.
+
+STEP 3 — FINAL ORGANIZED ZIP PACKAGE:
+Once all items are generated (or whenever I say "Make ZIP"), package every generated image into ONE clean downloadable ZIP file named \`${item.zipName}\` organized strictly by each item's folder name:
+${item.zipName}
+├── 01_Item_Name/
+│   ├── main.png
+│   ├── folded.png
+│   ├── runway.png
+│   └── runway_back.png
+├── 02_Item_Name/
+│   └── ...
+Also include a \`catalog_names.csv\` file inside the ZIP listing: FolderName, SuggestedProductName, MainColor, FabricGuess.`;
+}
 
 function showToast(msg) {
   const t = document.getElementById('toast');
@@ -983,7 +1039,8 @@ function renderManageList() {
   }
 
   el.innerHTML = list.map((p, idx) => {
-    const thumb = (p.images && (p.images.main || p.images.runway || p.images.folded)) || 'bag.webp';
+    const rawThumb = (p.images && (p.images.main || p.images.runway || p.images.folded)) || 'bag.webp';
+    const thumb = rawThumb.indexOf('lh3.googleusercontent.com/d/') !== -1 && rawThumb.indexOf('#q=') === -1 ? rawThumb.replace(/=(w\d+(-r[wp])?|s\d+)$/, '=s0') : rawThumb;
     const stClass = p.status === 'Active' ? 'st-Active' : (p.status === 'Draft' ? 'st-Draft' : 'st-Out');
     const safeSku = p.sku.replace(/[^A-Za-z0-9_-]/g, '');
     return `
@@ -1207,14 +1264,16 @@ function updateDrivePreview() {
   document.getElementById('drivePathPreview').textContent = `📂 অটো Drive পথ: DBB_Store / ${dept} / ${cat} / ${sub} / ${sku}`;
 }
 
-/* GEMINI PRO PROMPT STUDIO */
+/* GEMINI PRO PROMPT STUDIO (3 CLEAN MODES, ZERO DUPLICATES) */
 let currentPromptCat = 'Three-Piece';
-let currentPromptMode = 'pro'; // 'pro' (4 separate Ultra-HD shots) or 'grid' (fast 4-in-1)
+let currentPromptMode = 'batch'; // 'batch' | 'pro' | 'grid'
 
 function setPromptMode(mode) {
   currentPromptMode = mode;
-  document.getElementById('pmode-pro').className = mode === 'pro' ? 'btn sm' : 'btn secondary sm';
-  document.getElementById('pmode-grid').className = mode === 'grid' ? 'btn sm' : 'btn secondary sm';
+  ['batch', 'pro', 'grid'].forEach(m => {
+    const el = document.getElementById('pmode-' + m);
+    if (el) el.classList.toggle('active', m === mode);
+  });
   initPromptStudio();
 }
 
@@ -1225,38 +1284,54 @@ function initPromptStudio() {
   const item = GEMINI_PRO_PROMPTS[currentPromptCat];
   const listEl = document.getElementById('promptList');
 
-  if (currentPromptMode === 'grid') {
+  if (currentPromptMode === 'batch') {
+    const masterTxt = buildBatchZipMasterPrompt(currentPromptCat);
     listEl.innerHTML = `
       <div class="prompt-box">
         <div class="prompt-head">
-          <strong style="font-size:14px;color:var(--burgundy);">${item.gridTitle}</strong>
-          <span class="file-pill">Gemini Pro 4-in-1</span>
+          <strong style="font-size:13.5px;color:var(--burgundy);">📦 ${item.batchLabel}</strong>
+          <span class="file-pill">৩:৪ • অটো ZIP</span>
+        </div>
+        <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;line-height:1.45;">
+          নতুন Gemini চ্যাটে ৫–১০টি ছবি একসাথে দিয়ে নিচের মাস্টার প্রম্পট পাঠান → পরের ড্রেসের জন্য <strong>Next</strong> লিখুন → শেষে <strong>Make ZIP</strong> কপি করে পাঠালেই ফোল্ডার-সাজানো ZIP পাবেন!
+        </div>
+        <div class="prompt-text" id="batchMasterPromptTxt" style="white-space:pre-line;max-height:240px;overflow-y:auto;">${masterTxt}</div>
+        <button class="btn" style="width:100%;padding:12px;font-size:13.5px;" onclick="copyPromptEl('batchMasterPromptTxt', '১০-ড্রেস ব্যাচ ZIP')">
+          📋 মাস্টার ব্যাচ ZIP প্রম্পট কপি করুন
+        </button>
+        <div class="cmd-chip-row">
+          <button class="btn secondary sm" onclick="copyLiteralText('Next', 'Next কমান্ড')">⏭️ কপি: Next</button>
+          <button class="btn secondary sm" onclick="copyLiteralText('Make ZIP now with all generated items organized by folder name.', 'Make ZIP কমান্ড')">📦 কপি: Make ZIP</button>
+        </div>
+      </div>
+    `;
+  } else if (currentPromptMode === 'grid') {
+    listEl.innerHTML = `
+      <div class="prompt-box">
+        <div class="prompt-head">
+          <strong style="font-size:13.5px;color:var(--burgundy);">${item.gridTitle}</strong>
+          <span class="file-pill">4-in-1 গ্রিড</span>
         </div>
         <div class="grid-guide">${item.quads.map(q => `<div>${q}</div>`).join('')}</div>
         <div class="prompt-text" id="proGridPromptTxt" style="white-space:pre-line;">${item.gridPrompt}</div>
-        <button class="btn" style="width:100%;padding:12px;font-size:14px;" onclick="copyPromptEl('proGridPromptTxt')">
-          📋 Gemini Pro 4-in-1 প্রম্পট কপি করুন
+        <button class="btn" style="width:100%;padding:12px;font-size:13.5px;" onclick="copyPromptEl('proGridPromptTxt', '4-in-1')">
+          📋 4-in-1 প্রম্পট কপি করুন
         </button>
       </div>
     `;
   } else {
-    listEl.innerHTML = `
-      <div style="background:#FFF8E7;border:1px solid var(--gold);border-radius:10px;padding:9px 11px;font-size:11.5px;color:#5C3D12;margin-bottom:10px;line-height:1.45;">
-        💡 <strong>সেরা রেজাল্টের টিপস:</strong> Gemini Pro-তে ১টি নতুন চ্যাট খুলে আপনার পণ্যের ছবি অ্যাটাচ করে নিচের <strong>১ → ২ → ৩ → ৪</strong> প্রম্পট পরপর পাঠান। প্রতিটি ছবি পূর্ণ 2K/4K রেজল্যুশনে তৈরি হবে — তারপর <strong>➕ যোগ / এডিট</strong> ট্যাবের আলাদা স্লটে বসিয়ে Publish দিন!
-      </div>
-      ${item.shots.map((sh, i) => `
-        <div class="prompt-box" style="margin-bottom:10px;">
-          <div class="prompt-head">
-            <strong style="font-size:13.5px;color:var(--burgundy);">${sh.title}</strong>
-            <span class="file-pill">স্লট: ${sh.slot}</span>
-          </div>
-          <div class="prompt-text" id="proShotTxt-${i}" style="white-space:pre-line;">${sh.prompt}</div>
-          <button class="btn secondary" style="width:100%;padding:10px;" onclick="copyPromptEl('proShotTxt-${i}', '${sh.slot}')">
-            📋 প্রম্পট কপি করুন (${sh.slot})
-          </button>
+    listEl.innerHTML = item.shots.map((sh, i) => `
+      <div class="prompt-box" style="margin-bottom:10px;">
+        <div class="prompt-head">
+          <strong style="font-size:13.5px;color:var(--burgundy);">${sh.title}</strong>
+          <span class="file-pill">স্লট: ${sh.slot}</span>
         </div>
-      `).join('')}
-    `;
+        <div class="prompt-text" id="proShotTxt-${i}" style="white-space:pre-line;">${sh.prompt}</div>
+        <button class="btn secondary" style="width:100%;padding:10px;" onclick="copyPromptEl('proShotTxt-${i}', '${sh.slot}')">
+          📋 প্রম্পট কপি করুন (${sh.slot})
+        </button>
+      </div>
+    `).join('');
   }
 }
 
@@ -1264,12 +1339,16 @@ function selectPromptCat(c) { currentPromptCat = c; initPromptStudio(); }
 function copyPromptEl(elId, label) {
   const txt = document.getElementById(elId).textContent;
   navigator.clipboard.writeText(txt)
-    .then(() => showToast(`✓ ${label ? label + ' ' : ''}Gemini Pro প্রম্পট কপি হয়েছে!`));
+    .then(() => showToast(`✓ ${label ? label + ' ' : ''}প্রম্পট কপি হয়েছে!`));
+}
+function copyLiteralText(txt, label) {
+  navigator.clipboard.writeText(txt)
+    .then(() => showToast(`✓ ${label} কপি হয়েছে!`));
 }
 
 /* IMAGE PROCESSING + SAFARI-SAFE ENCODING + 4-IN-1 SPLITTER */
 function processCanvasRegion(img, sx, sy, sw, sh, cleanBg) {
-  const maxDim = 960;
+  const maxDim = 900;
   let dw = sw, dh = sh;
   if (dw > maxDim || dh > maxDim) {
     const r = Math.min(maxDim / dw, maxDim / dh);
@@ -1477,12 +1556,173 @@ function addToQueue() {
 function renderQueue() {
   document.getElementById('queueCard').style.display = batchQueue.length ? 'block' : 'none';
   document.getElementById('qCount').textContent = batchQueue.length;
-  document.getElementById('queueList').innerHTML = batchQueue.map((it, i) =>
-    `<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);">
-      <span><strong>${it.sku}</strong> — ${it.name} <small style="color:var(--burgundy);">(${it.department}/${it.category}/${it.subCategory})</small> • ৳${it.price}</span>
-      <button onclick="batchQueue.splice(${i},1);renderQueue();" style="border:none;background:none;color:#C5221F;cursor:pointer;">✕</button>
-    </div>`
-  ).join('');
+  document.getElementById('queueList').innerHTML = batchQueue.map((it, i) => {
+    const thumb = (it.imagesBase64 && (it.imagesBase64.main || it.imagesBase64.runway || it.imagesBase64.folded)) || 'bag.webp';
+    const slotsCnt = it.imagesBase64 ? Object.values(it.imagesBase64).filter(Boolean).length : 0;
+    return `
+      <div class="q-item-row">
+        <img class="q-thumb" src="${thumb}" alt="${it.sku}" />
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:10.5px;color:var(--burgundy);font-weight:700;margin-bottom:4px;">
+            ${it.sku} • ${it.department}/${it.category}/${it.subCategory} • ${slotsCnt} ছবি
+          </div>
+          <div class="q-edit-grid">
+            <input class="q-mini-in" value="${String(it.name || '').replace(/"/g, '&quot;')}" placeholder="নাম" oninput="batchQueue[${i}].name=this.value" />
+            <input class="q-mini-in" type="number" value="${it.price || ''}" placeholder="দাম ৳" oninput="batchQueue[${i}].price=Number(this.value)||0" />
+          </div>
+        </div>
+        <button onclick="batchQueue.splice(${i},1);renderQueue();" style="border:none;background:none;color:#C5221F;font-size:16px;cursor:pointer;padding:4px;">✕</button>
+      </div>
+    `;
+  }).join('');
+}
+
+let jsZipLoaderPromise = null;
+function ensureJsZipLoaded() {
+  if (window.JSZip) return Promise.resolve(window.JSZip);
+  if (!jsZipLoaderPromise) {
+    jsZipLoaderPromise = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
+      s.onload = () => resolve(window.JSZip);
+      s.onerror = () => reject(new Error('JSZip লোড হয়নি'));
+      document.head.appendChild(s);
+    });
+  }
+  return jsZipLoaderPromise;
+}
+
+function loadImageFromDataUrl(url) {
+  return new Promise((resolve, reject) => {
+    const im = new Image();
+    im.onload = () => resolve(im);
+    im.onerror = reject;
+    im.src = url;
+  });
+}
+
+function cleanTitleFromFolder(folderName) {
+  return String(folderName || 'Boutique Item')
+    .replace(/^\d+[\s_-]*/, '')
+    .replace(/[_-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim() || folderName;
+}
+
+async function handleBulkGeminiZip(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const hint = document.getElementById('bulkZipHint');
+  const cleanBg = document.getElementById('cleanWhiteBg') ? document.getElementById('cleanWhiteBg').checked : true;
+  if (hint) hint.textContent = '⏳ ZIP ফাইল পড়া ও ছবি প্রসেস করা হচ্ছে...';
+
+  try {
+    const JSZipLib = await ensureJsZipLoaded();
+    const zip = await JSZipLib.loadAsync(file);
+
+    // Optional catalog_names.csv parser
+    const csvMeta = {};
+    const csvEntry = Object.values(zip.files).find(f => !f.dir && /catalog_names\.csv$/i.test(f.name));
+    if (csvEntry) {
+      const csvText = await csvEntry.async('text');
+      csvText.split(/\r?\n/).slice(1).forEach(line => {
+        if (!line.trim()) return;
+        const parts = line.split(',').map(s => s.trim().replace(/^"|"$/g, ''));
+        if (parts[0]) {
+          csvMeta[parts[0].toLowerCase()] = { name: parts[1] || '', color: parts[2] || '', fabric: parts[3] || '' };
+        }
+      });
+    }
+
+    // Group images by leaf folder name
+    const groups = {};
+    Object.values(zip.files).forEach(entry => {
+      if (entry.dir) return;
+      if (entry.name.includes('__MACOSX/') || entry.name.startsWith('.')) return;
+      if (!/\.(png|jpg|jpeg|webp)$/i.test(entry.name)) return;
+      const segs = entry.name.split('/').filter(Boolean);
+      const fname = segs[segs.length - 1].toLowerCase();
+      const folder = segs.length >= 2 ? segs[segs.length - 2] : file.name.replace(/\.zip$/i, '');
+      if (!groups[folder]) groups[folder] = {};
+      if ((fname.includes('runway') || fname.includes('model')) && fname.includes('back')) groups[folder].runway_back = entry;
+      else if (fname.includes('runway') || fname.includes('model')) groups[folder].runway = entry;
+      else if (fname.includes('fold') || fname.includes('pack')) groups[folder].folded = entry;
+      else if (fname.includes('back')) groups[folder].back = entry;
+      else if (fname.includes('main') || fname.includes('hanger') || fname.includes('front')) groups[folder].main = entry;
+      else if (!groups[folder].main) groups[folder].main = entry;
+    });
+
+    const folderNames = Object.keys(groups).sort();
+    if (!folderNames.length) {
+      showToast('⚠️ এই ZIP-এ কোনো ড্রেসের ছবি পাওয়া যায়নি!');
+      if (hint) hint.textContent = 'প্রতিটি ফোল্ডারের নাম অনুযায়ী অটো SKU, ব্যাকগ্রাউন্ড ক্লিন ও টাইট-ক্রপ হবে';
+      e.target.value = '';
+      return;
+    }
+
+    const dept = document.getElementById('pDept').value;
+    const cat = document.getElementById('pCat').value;
+    const subCat = getActiveSubCat();
+    const zone = document.getElementById('pZone').value;
+    const baseSizes = (document.getElementById('pSizes').value || 'Free Size,M,L,XL').split(',').map(s => s.trim()).filter(Boolean);
+    const defaultPrice = Number(document.getElementById('pPrice').value) || 2500;
+    const defaultFabric = document.getElementById('pFabric').value.trim() || 'Premium Collection';
+    const code = (TAXONOMY[dept] && TAXONOMY[dept][cat] && TAXONOMY[dept][cat].code) || 'IT';
+    let skuSeed = Math.floor(200 + Math.random() * 650);
+
+    let added = 0;
+    for (let idx = 0; idx < folderNames.length; idx++) {
+      const fName = folderNames[idx];
+      if (hint) hint.textContent = `⏳ প্রসেস হচ্ছে (${idx + 1}/${folderNames.length}): ${fName}...`;
+      const slots = groups[fName];
+      const imgsOut = { main: '', back: '', folded: '', runway: '', runway_back: '' };
+
+      for (const slotKey of ['main', 'folded', 'runway', 'runway_back', 'back']) {
+        const entry = slots[slotKey];
+        if (!entry) continue;
+        const b64 = await entry.async('base64');
+        const ext = entry.name.toLowerCase().endsWith('.png') ? 'png' : (entry.name.toLowerCase().endsWith('.webp') ? 'webp' : 'jpeg');
+        const im = await loadImageFromDataUrl(`data:image/${ext};base64,${b64}`);
+        imgsOut[slotKey] = processCanvasRegion(im, 0, 0, im.width, im.height, cleanBg);
+      }
+
+      const meta = csvMeta[fName.toLowerCase()] || {};
+      const niceName = meta.name || cleanTitleFromFolder(fName);
+      const sku = `DBB-${code}-${skuSeed + idx}`;
+
+      batchQueue.push({
+        sku,
+        name: niceName,
+        department: dept,
+        category: cat,
+        subCategory: subCat,
+        displayZone: zone,
+        price: defaultPrice,
+        oldPrice: 0,
+        sizes: baseSizes,
+        fabric: meta.fabric || defaultFabric,
+        colors: meta.color ? `${meta.color}:#4A1221` : 'Signature:#4A1221',
+        stock: Number(document.getElementById('pStock').value) || 10,
+        runway: !!imgsOut.runway || zone === 'hanger',
+        featured: true,
+        status: 'Active',
+        description: `${niceName} — Premium collection from DHALUA BIG BAZAR.`,
+        lookItems: [],
+        buyPrice: Number(document.getElementById('pBuyPrice').value) || 0,
+        imagesBase64: imgsOut
+      });
+      added++;
+    }
+
+    renderQueue();
+    showToast(`📦 ${added} টি ড্রেস অটো প্রসেস হয়ে কিউতে বসেছে! নাম-দাম দেখে সব Publish চাপুন`);
+    document.getElementById('queueCard').scrollIntoView({ behavior: 'smooth' });
+  } catch (err) {
+    showToast('❌ ZIP প্রসেস এরর: ' + err.message);
+  } finally {
+    if (hint) hint.textContent = 'প্রতিটি ফোল্ডারের নাম অনুযায়ী অটো SKU, ব্যাকগ্রাউন্ড ক্লিন ও টাইট-ক্রপ হবে';
+    e.target.value = '';
+  }
 }
 
 async function publishSingleNow() {
@@ -2117,8 +2357,6 @@ async function loadAdminSettings() {
     setChk('ctl_enableSizeCalc', c.enableSizeCalc);
     setChk('ctl_enableReviews', c.enableReviews);
     setChk('ctl_enableRecentReminder', c.enableRecentReminder);
-    setChk('ctl_enableTryon2D', c.enableTryon2D);
-    setChk('ctl_enableTryonAI', c.enableTryonAI);
 
     setChk('ctl_weeklyBackup', res.weeklyBackupEnabled);
     const bst = document.getElementById('backupStatusTxt');
@@ -2153,9 +2391,7 @@ async function saveMasterControls() {
     ENABLE_WA_ORDER: chk('ctl_enableWaOrder'),
     ENABLE_SIZE_CALC: chk('ctl_enableSizeCalc'),
     ENABLE_REVIEWS: chk('ctl_enableReviews'),
-    ENABLE_RECENT_REMINDER: chk('ctl_enableRecentReminder'),
-    ENABLE_TRYON_2D: chk('ctl_enableTryon2D'),
-    ENABLE_TRYON_AI: chk('ctl_enableTryonAI')
+    ENABLE_RECENT_REMINDER: chk('ctl_enableRecentReminder')
   };
   try {
     const res = await (await fetch(CFG.APPS_SCRIPT_URL, {

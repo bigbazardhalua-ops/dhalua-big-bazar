@@ -154,45 +154,84 @@ window.DBB_CONFIG = {
     .screen.active { display: block; }
 
     /* ============ 3. TAB 1: REAL CLOTHING SALES STOREFRONT (শপ) ============ */
-    .shop-hero {
-      position: relative; margin: 12px 16px 14px; border-radius: 20px; overflow: hidden;
-      background: linear-gradient(135deg, #EFE9DF 0%, #FBF8F3 52%, #E7DFD3 100%);
-      border: 1px solid rgba(200, 162, 74, 0.28);
-      display: grid; grid-template-columns: 1.15fr 0.85fr; align-items: center;
-      min-height: 206px; padding: 18px 16px;
-    }
-    .hero-arch {
-      position: absolute; right: 12px; bottom: 0; width: 45%; height: 92%;
-      border-radius: 50% 50% 0 0 / 36% 36% 0 0;
-      background: radial-gradient(ellipse at 50% 35%, #FFFFFF 0%, #F6F0E6 75%, transparent 100%);
-      pointer-events: none;
-    }
-    .hero-copy { position: relative; z-index: 2; }
-    .hero-kicker {
-      display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 1.8px;
-      text-transform: uppercase; color: var(--burgundy);
-      background: rgba(200, 162, 74, 0.2); padding: 3px 8px; border-radius: 999px; margin-bottom: 8px;
-    }
-    .hero-copy h1 {
-      font-family: 'Cormorant Garamond', 'Hind Siliguri', serif;
-      font-size: 25px; line-height: 1.12; margin: 0 0 6px; color: var(--ink);
-    }
-    .hero-copy p { font-size: 12px; color: var(--muted); margin: 0 0 12px; line-height: 1.45; }
-    .hero-btns { display: flex; gap: 8px; flex-wrap: wrap; }
     .hero-btn {
       padding: 8px 13px; border-radius: 10px; font-family: inherit; font-size: 12px; font-weight: 600;
       cursor: pointer; border: 1px solid var(--burgundy);
     }
     .hero-btn.primary { background: var(--burgundy); color: #FFFFFF; }
-    .hero-btn.ghost { background: rgba(255,255,255,0.85); color: var(--burgundy); }
-    .hero-visual {
-      position: relative; z-index: 2; height: 190px;
+    .hero-btn.ghost { background: rgba(255,255,255,0.88); color: var(--burgundy); }
+
+    /* V6.1.2 OPTION 1: COMPACT 3D RUNWAY HERO ON FIRST PAGE (NO TEXT CLUTTER) */
+    .hero-runway-card {
+      position: relative; margin: 10px 14px 12px; border-radius: 22px; overflow: hidden;
+      height: 39vh; min-height: 295px; max-height: 368px;
+      background: linear-gradient(180deg, #E8E1D7 0%, #F1ECE4 62%, #E6DECf 100%);
+      border: 1px solid rgba(200, 162, 74, 0.34);
+      box-shadow: 0 10px 28px rgba(44, 12, 20, 0.08);
       display: flex; align-items: flex-end; justify-content: center;
+      touch-action: pan-y; user-select: none; cursor: grab;
     }
-    .hero-visual img {
-      max-height: 196px; max-width: 100%; object-fit: contain;
-      filter: drop-shadow(0 14px 18px rgba(44, 8, 18, 0.2));
-      margin-bottom: -18px;
+    .hero-runway-card:active { cursor: grabbing; }
+    .hero-arch-glow {
+      position: absolute; bottom: 12%; left: 50%; width: 64%; max-width: 245px; height: 84%;
+      transform: translateX(-50%); border-radius: 50% 50% 0 0 / 36% 36% 0 0;
+      background: radial-gradient(ellipse 78% 72% at 50% 36%, #FFFFFF 0%, #FCF9F3 58%, rgba(241,236,228,0) 100%);
+      box-shadow: 0 0 46px rgba(255, 250, 240, 0.92);
+      pointer-events: none; z-index: 1; will-change: transform;
+    }
+    .hero-floor-fade {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 26%;
+      background: linear-gradient(180deg, rgba(246,242,236,0) 0%, rgba(235,227,214,0.88) 100%);
+      pointer-events: none; z-index: 7;
+    }
+    .hero-top-pill {
+      position: absolute; top: 11px; left: 12px; z-index: 9;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255, 253, 249, 0.86); backdrop-filter: blur(8px);
+      border: 1px solid rgba(200, 162, 74, 0.45); border-radius: 999px;
+      padding: 4px 10px; font-size: 10px; font-weight: 700; letter-spacing: 1px;
+      color: var(--burgundy); pointer-events: none;
+    }
+    .hero-nav-arrow {
+      position: absolute; top: 50%; transform: translateY(-50%); z-index: 9;
+      width: 30px; height: 30px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.82); backdrop-filter: blur(6px);
+      border: 1px solid rgba(106, 18, 40, 0.16); color: var(--burgundy);
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .hero-nav-arrow.prev { left: 9px; }
+    .hero-nav-arrow.next { right: 9px; }
+    .hero-nav-arrow:active { transform: translateY(-50%) scale(0.92); }
+    .hero-figure {
+      position: absolute; bottom: 8px; height: 93%; width: 72%;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+      cursor: pointer; will-change: transform, opacity, filter; transform-origin: center bottom;
+    }
+    .hero-figure img {
+      max-height: 100%; max-width: 100%; object-fit: contain; object-position: bottom center;
+      pointer-events: none; filter: drop-shadow(0 14px 18px rgba(36, 20, 16, 0.20));
+    }
+    .hero-glass-bar {
+      position: absolute; left: 12px; right: 12px; bottom: 10px; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: rgba(255, 252, 247, 0.88); backdrop-filter: blur(10px);
+      border: 1px solid rgba(200, 162, 74, 0.5); border-radius: 14px;
+      padding: 7px 12px; cursor: pointer;
+      box-shadow: 0 6px 18px rgba(42, 12, 20, 0.10);
+    }
+    .hero-glass-bar:active { transform: scale(0.985); }
+    .hero-glass-name {
+      font-size: 12.5px; font-weight: 700; color: var(--ink);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hero-glass-meta {
+      display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+    }
+    .hero-glass-price { font-size: 13px; font-weight: 700; color: var(--burgundy); }
+    .hero-glass-cta {
+      background: var(--burgundy); color: #F5F1E8; border-radius: 999px;
+      padding: 4px 9px; font-size: 10.5px; font-weight: 700; white-space: nowrap;
     }
 
     /* Search, Voice Search, Category Chips & Sort */
@@ -910,19 +949,6 @@ window.DBB_CONFIG = {
     }
     .memo-png-btn:active { transform: scale(0.985); }
 
-  
-    /* V6.2 Virtual Try-On Launch Button (Controlled ON/OFF from Admin) */
-    .tryon-launch-btn {
-      width: 100%; margin: 0 0 10px; padding: 10px 14px; border-radius: 13px;
-      border: 1.5px solid var(--gold);
-      background: linear-gradient(135deg, #FFFDF8 0%, #F3E9D2 100%);
-      color: var(--burgundy); font-family: inherit; font-size: 13px; font-weight: 700;
-      cursor: pointer; display: none; align-items: center; justify-content: center; gap: 7px;
-      box-shadow: 0 4px 14px rgba(106,18,40,0.08);
-    }
-    .tryon-launch-btn.show { display: flex; }
-    .tryon-launch-btn:active { transform: scale(0.985); }
-
   </style>
 </head>
 <body>
@@ -981,19 +1007,18 @@ window.DBB_CONFIG = {
 
   <!-- ==================== TAB 1: REAL CLOTHING SALES STORE (শপ) ==================== -->
   <main id="screenShop" class="screen active">
-    <section class="shop-hero">
-      <div class="hero-arch"></div>
-      <div class="hero-copy">
-        <span class="hero-kicker">DHALUA BIG BAZAR</span>
-        <h1 id="heroTitleTxt">প্রিমিয়াম ফ্যাশন, আসল কাপড়ের নিশ্চয়তা</h1>
-        <p id="heroDescTxt">ডেলিভারিম্যানের সামনে চেক করে নিন। সহজ সাইজ এক্সচেঞ্জ ও সরাসরি WhatsApp অর্ডার।</p>
-        <div class="hero-btns">
-          <button class="hero-btn primary" id="heroRunwayBtn" onclick="switchTab('runway')">✨ ৩ডি রানওয়ে দেখুন</button>
-          <button class="hero-btn ghost" id="heroColBtn" onclick="document.getElementById('shopGridAnchor').scrollIntoView({behavior:'smooth'})">কালেকশন ↓</button>
+    <section class="hero-runway-card" id="heroRunwayStage">
+      <div class="hero-arch-glow" id="heroArchGlow"></div>
+      <div class="hero-top-pill" id="heroRunwayBadge">✨ 3D RUNWAY • LOOK 01 / 01</div>
+      <button class="hero-nav-arrow prev" onclick="event.stopPropagation(); moveHeroRunway(-1);" aria-label="Prev">‹</button>
+      <button class="hero-nav-arrow next" onclick="event.stopPropagation(); moveHeroRunway(1);" aria-label="Next">›</button>
+      <div class="hero-floor-fade"></div>
+      <div class="hero-glass-bar" id="heroGlassBar" onclick="openHeroLookInRunway()">
+        <div class="hero-glass-name" id="heroGlassName">DHALUA BIG BAZAR</div>
+        <div class="hero-glass-meta">
+          <span class="hero-glass-price" id="heroGlassPrice"></span>
+          <span class="hero-glass-cta" id="heroGlassCta">রানওয়ে শপিং →</span>
         </div>
-      </div>
-      <div class="hero-visual">
-        <img id="heroModelImg" src="bag.webp" alt="Featured Look" />
       </div>
     </section>
 
@@ -1170,10 +1195,6 @@ window.DBB_CONFIG = {
     <div class="size-grid" id="detailSizes"></div>
 
     <p class="detail-desc" id="detailDesc"></p>
-
-    <button class="tryon-launch-btn" id="detailTryonBtn" onclick="launchVirtualTryOn()">
-      ✨ গায়ে দিয়ে দেখুন (Virtual Try-On)
-    </button>
 
     <div class="cta-pair">
       <button class="burgundy-cta" id="detailPackBtn" onclick="triggerOrigamiPack()">🛍️ ব্যাগে রাখুন</button>
@@ -1359,10 +1380,7 @@ let STORE_CONTROLS = {
   enableWaOrder: true,
   enableSizeCalc: true,
   enableReviews: true,
-  enableRecentReminder: true,
-  enableTryon2D: true,
-  enableTryonAI: false,
-  tryonAiSpace: 'yisol/IDM-VTON'
+  enableRecentReminder: true
 };
 let SITE_LANG = localStorage.getItem('dbb_lang_v60') || 'bn';
 let flashTimerInterval = null;
@@ -1605,7 +1623,7 @@ async function initStore() {
   }
 
   // 1. Instant 0ms load from browser cache, or show luxury shimmer skeleton on first visit
-  const cachedRaw = localStorage.getItem('dbb_drive_catalog_v62');
+  const cachedRaw = localStorage.getItem('dbb_drive_catalog_v612');
   if (cachedRaw) {
     try {
       const cJson = JSON.parse(cachedRaw);
@@ -1622,7 +1640,7 @@ async function initStore() {
     const wrap = await res.json();
     catalogLoaded = true;
     if (wrap && wrap.ok && wrap.data) {
-      localStorage.setItem('dbb_drive_catalog_v62', JSON.stringify(wrap.data));
+      localStorage.setItem('dbb_drive_catalog_v612', JSON.stringify(wrap.data));
       applyCatalogData(wrap.data);
     } else {
       renderShopGrid();
@@ -1682,8 +1700,8 @@ function applyCatalogData(json) {
   if (!RUNWAY.length) RUNWAY = PRODUCTS.filter(hasRealPhoto);
   if (runwayIdx >= RUNWAY.length) runwayIdx = 0;
 
-  const heroItem = RUNWAY[0] || PRODUCTS.find(hasRealPhoto);
-  if (heroItem) setSmartImgEl(document.getElementById('heroModelImg'), imgOf(heroItem, 'runway', 650));
+  buildHeroRunway();
+  layoutHeroRunway(false);
 
   applyLanguageUI();
   renderFlashSaleBanner();
@@ -1698,13 +1716,17 @@ function applyCatalogData(json) {
 
 function cdnImg(url, width) {
   const s = String(url || '');
-  if (!s || !width) return s;
+  if (!s) return s;
   if (s.indexOf('lh3.googleusercontent.com/d/') !== -1) {
     const hashIdx = s.indexOf('#');
     const base = hashIdx !== -1 ? s.slice(0, hashIdx) : s;
     const hash = hashIdx !== -1 ? s.slice(hashIdx) : '';
-    if (base.indexOf('=w') !== -1) return base.replace(/=w\d+/, '=w' + width) + hash;
-    return base + '=w' + width + hash;
+    // For 2x2 grid sheets (#q=...), keep crisp width with -rw; for standalone cutouts, ALWAYS use =s0 so Google CDN never flattens alpha to black JPEG!
+    if (hash.indexOf('#q=') === 0) {
+      const targetW = Math.max(900, width || 1400);
+      return base.replace(/=(w\d+(-r[wp])?|s\d+)$/, '') + '=w' + targetW + '-rw' + hash;
+    }
+    return base.replace(/=(w\d+(-r[wp])?|s\d+)$/, '') + '=s0';
   }
   return s;
 }
@@ -1715,7 +1737,7 @@ function hasRealPhoto(p) {
 function imgOf(p, slot, width) {
   const im = (p && p.images) || {};
   const raw = im[slot] || im.main || im.runway || im.back || im.folded || (CFG.BAG_IMAGE || 'bag.webp');
-  return width ? cdnImg(raw, width) : raw;
+  return cdnImg(raw, width);
 }
 function parseQuadTag(src) {
   const m = String(src || '').match(/#q=(tl|tr|bl|br)$/i);
@@ -1763,7 +1785,9 @@ function switchTab(tab) {
   });
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (tab === 'rail') railPendulumImpulse(18);
-  if (tab === 'runway') layoutRunway(false);
+  if (tab === 'runway') { stopHeroAutoGlide(); layoutRunway(false); }
+  else if (tab === 'shop') { layoutHeroRunway(false); startHeroAutoGlide(); }
+  else { stopHeroAutoGlide(); }
 }
 
 /* ============================================================
@@ -1823,9 +1847,9 @@ function renderShopGrid() {
     return mDept && mCat && mSub && mQ;
   });
 
-  if (sort === 'priceAsc') list.sort((a, b) => a.price - b.price);
-  else if (sort === 'priceDesc') list.sort((a, b) => b.price - a.price);
-  else list.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+  if (sort === 'priceAsc') list.sort((a, b) => (hasRealPhoto(b) - hasRealPhoto(a)) || (a.price - b.price));
+  else if (sort === 'priceDesc') list.sort((a, b) => (hasRealPhoto(b) - hasRealPhoto(a)) || (b.price - a.price));
+  else list.sort((a, b) => (hasRealPhoto(b) - hasRealPhoto(a)) || ((b.featured ? 1 : 0) - (a.featured ? 1 : 0)));
 
   document.getElementById('shopResultCount').textContent = `${list.length} টি পণ্য`;
   document.getElementById('shopGrid').innerHTML = list.length ? list.map(p => {
@@ -2166,16 +2190,18 @@ function toggleRunwayAutoPlay() {
    ============================================================ */
 let pendulumItems = [], lastRailScroll = 0;
 function renderRailScreen() {
-  const cats = ['All', ...new Set(PRODUCTS.map(p => p.category))];
+  const railBase = PRODUCTS.some(hasRealPhoto) ? PRODUCTS.filter(hasRealPhoto) : PRODUCTS;
+  const cats = ['All', ...new Set(railBase.map(p => p.category))];
   document.getElementById('railCatStrip').innerHTML = cats.map(c =>
     `<button class="cat-pill ${c === railCat ? 'active' : ''}" onclick="railCat='${c}';renderRailScreen();">${c === 'All' ? 'সব' : c}</button>`
   ).join('');
-  const filtered = railCat === 'All' ? PRODUCTS : PRODUCTS.filter(p => p.category === railCat);
+  const realPool = PRODUCTS.some(hasRealPhoto) ? PRODUCTS.filter(hasRealPhoto) : PRODUCTS;
+  const filtered = railCat === 'All' ? realPool : realPool.filter(p => p.category === railCat);
   const hangers = filtered.filter(p => p.displayZone !== 'shelf');
   const shelf   = filtered.filter(p => p.displayZone === 'shelf');
   document.getElementById('railCount').textContent = hangers.length;
   document.getElementById('shelfCount').textContent = shelf.length;
-  const hookSvg = `<svg class="rail-hook-svg" viewBox="0 0 36 16" fill="none" style="height:14px;margin-top:-8px;margin-bottom:-6px;"><path d="M18 2 C15.2 2 14.5 4.5 16.5 7.2 C17.4 8.5 18 9.6 18 13" stroke="#B6925A" stroke-width="2.1" stroke-linecap="round"/></svg>`;
+  const hookSvg = `<svg class="rail-hook-svg" viewBox="0 0 36 12" fill="none" style="height:10px;margin-top:-7px;margin-bottom:-8px;"><path d="M18 1.5 C15.6 1.5 15 3.6 16.8 5.8 C17.6 6.8 18 7.8 18 10.5" stroke="#B6925A" stroke-width="2" stroke-linecap="round"/></svg>`;
 
   document.getElementById('woodenRailTrack').innerHTML = `
     <div class="continuous-wood-bar"></div>
@@ -2328,12 +2354,6 @@ function openProductDetail(p, preSize) {
   if (dwb) dwb.style.display = STORE_CONTROLS.enableWaOrder ? 'flex' : 'none';
   recordRecentlyViewed(p.sku);
   renderProductReviews(p.sku);
-  const tryBtn = document.getElementById('detailTryonBtn');
-  if (tryBtn) {
-    const tryOnEnabled = (STORE_CONTROLS.enableTryon2D || STORE_CONTROLS.enableTryonAI) && hasRealPhoto(p);
-    tryBtn.classList.toggle('show', tryOnEnabled);
-    tryBtn.textContent = SITE_LANG === 'en' ? '✨ Try It On (Virtual Try-On)' : '✨ গায়ে দিয়ে দেখুন (Virtual Try-On)';
-  }
   document.getElementById('detailOverlay').classList.add('open');
   if (HAS_GSAP) gsap.fromTo('#detailSheet', { y: 60, opacity: 0.45 }, { y: 0, opacity: 1, duration: 0.32, ease: 'power3.out' });
 }
@@ -3045,10 +3065,7 @@ function applyLanguageUI() {
   setTxt('navShop', t('tabShop'));
   setTxt('navRunway', t('tabRunway'));
   setTxt('navRail', t('tabRail'));
-  setTxt('heroTitleTxt', t('heroTitle'));
-  setTxt('heroDescTxt', t('heroDesc'));
-  setTxt('heroRunwayBtn', t('heroRunway'));
-  setTxt('heroColBtn', t('heroCol'));
+  setTxt('heroGlassCta', SITE_LANG === 'en' ? 'Shop Look →' : 'রানওয়ে শপিং →');
   const sIn = document.getElementById('shopSearch');
   if (sIn) sIn.placeholder = t('searchPh');
   const sSort = document.getElementById('shopSort');
@@ -3219,7 +3236,7 @@ async function refreshLiveCatalogFresh() {
     const res = await fetch(CFG.APPS_SCRIPT_URL + '?action=getCatalog&fresh=1');
     const wrap = await res.json();
     if (wrap && wrap.ok && wrap.data) {
-      localStorage.setItem('dbb_drive_catalog_v62', JSON.stringify(wrap.data));
+      localStorage.setItem('dbb_drive_catalog_v612', JSON.stringify(wrap.data));
       applyCatalogData(wrap.data);
     }
   } catch (e) {}
@@ -3589,39 +3606,189 @@ async function submitCustomerReview() {
 
 
 /* ============================================================
-   V6.2: TRUE LAZY-LOAD TRIGGER FOR HYBRID VIRTUAL TRY-ON
+   V6.1.2 OPTION 1: COMPACT 3D RUNWAY HERO ON FIRST PAGE
+   Tap center photo -> Jumps directly to Runway Shopping at exact look!
    ============================================================ */
-let tryonScriptPromise = null;
-async function launchVirtualTryOn() {
-  if (!curDetail) return;
-  const btn = document.getElementById('detailTryonBtn');
-  if (window.DBB_TRYON) {
-    window.DBB_TRYON.open(curDetail);
+let heroRunwayIdx = 0;
+let heroAutoTimer = null;
+
+function buildHeroRunway() {
+  const stage = document.getElementById('heroRunwayStage');
+  if (!stage) return;
+  stage.querySelectorAll('.hero-figure').forEach(el => el.remove());
+
+  if (!RUNWAY.length) {
+    // Graceful luxury fallback if no real photos uploaded yet
+    const fig = document.createElement('div');
+    fig.className = 'hero-figure';
+    fig.innerHTML = `<img src="${CFG.BAG_IMAGE || 'bag.webp'}" alt="DHALUA BIG BAZAR" style="max-height:76%;margin-bottom:26px;" />`;
+    fig.onclick = () => switchTab('runway');
+    stage.appendChild(fig);
+    document.getElementById('heroRunwayBadge').textContent = '✨ DHALUA BIG BAZAR • 3D RUNWAY';
+    document.getElementById('heroGlassName').textContent = 'Shopping Your Dream';
+    document.getElementById('heroGlassPrice').textContent = '';
     return;
   }
-  if (btn) { btn.disabled = true; btn.textContent = SITE_LANG === 'en' ? '⏳ Opening Try-On Studio...' : '⏳ ট্রাই-অন স্টুডিও চালু হচ্ছে...'; }
-  try {
-    if (!tryonScriptPromise) {
-      tryonScriptPromise = new Promise((resolve, reject) => {
-        const s = document.createElement('script');
-        s.src = 'tryon.js?v=62';
-        s.onload = resolve;
-        s.onerror = () => reject(new Error('tryon.js load failed'));
-        document.body.appendChild(s);
-      });
-    }
-    await tryonScriptPromise;
-    if (window.DBB_TRYON) window.DBB_TRYON.open(curDetail);
-  } catch (e) {
-    tryonScriptPromise = null;
-    showToast('⚠️ ট্রাই-অন লোড হতে সমস্যা হয়েছে, আবার চেষ্টা করুন');
-  } finally {
-    if (btn) {
-      btn.disabled = false;
-      btn.textContent = SITE_LANG === 'en' ? '✨ Try It On (Virtual Try-On)' : '✨ গায়ে দিয়ে দেখুন (Virtual Try-On)';
-    }
-  }
+
+  if (heroRunwayIdx >= RUNWAY.length) heroRunwayIdx = 0;
+
+  RUNWAY.forEach((p, i) => {
+    const fig = document.createElement('div');
+    fig.className = 'hero-figure';
+    fig.dataset.hidx = i;
+    fig.innerHTML = renderSmartImgHtml(imgOf(p, 'runway'), p.name, false);
+    fig.onclick = (e) => {
+      e.stopPropagation();
+      if (i === heroRunwayIdx) {
+        openHeroLookInRunway();
+      } else {
+        heroRunwayIdx = i;
+        layoutHeroRunway(true);
+        restartHeroAutoGlide();
+      }
+    };
+    stage.appendChild(fig);
+  });
+
+  startHeroAutoGlide();
 }
+
+function layoutHeroRunway(animate, dragRatio) {
+  const stage = document.getElementById('heroRunwayStage');
+  if (!stage || !RUNWAY.length) return;
+  const n = RUNWAY.length;
+  const stageW = stage.clientWidth || 360;
+  const dragR = dragRatio || 0;
+  const cur = RUNWAY[heroRunwayIdx];
+
+  document.getElementById('heroRunwayBadge').textContent =
+    `✨ 3D RUNWAY • LOOK ${String(heroRunwayIdx + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
+  if (cur) {
+    document.getElementById('heroGlassName').textContent = cur.name;
+    document.getElementById('heroGlassPrice').textContent = `${CFG.CURRENCY || '৳'}${cur.price.toLocaleString()}`;
+  }
+
+  stage.querySelectorAll('.hero-figure').forEach((fig, i) => {
+    let rel = i - heroRunwayIdx;
+    if (n > 2) {
+      if (rel > n / 2) rel -= n;
+      if (rel < -n / 2) rel += n;
+    }
+    const r = rel + dragR;
+    const absR = Math.abs(r);
+    let tPos;
+    if (absR === 0) {
+      tPos = { x: 0, y: -12, scale: 1.04, opacity: 1, zIndex: 5, filter: 'blur(0px)' };
+    } else if (absR <= 1) {
+      const sign = r < 0 ? -1 : 1;
+      tPos = {
+        x: sign * stageW * 0.34 * absR,
+        y: -12 - 28 * absR,
+        scale: 1.04 - 0.46 * absR,
+        opacity: 1 - 0.34 * absR,
+        zIndex: 3,
+        filter: `blur(${(1.2 * absR).toFixed(1)}px)`
+      };
+    } else {
+      tPos = {
+        x: r < 0 ? -stageW * 0.62 : stageW * 0.62,
+        y: -48, scale: 0.42, opacity: 0, zIndex: 1, filter: 'blur(2.5px)'
+      };
+    }
+
+    fig.style.zIndex = tPos.zIndex;
+    fig.style.pointerEvents = tPos.opacity > 0.2 ? 'auto' : 'none';
+    if (HAS_GSAP && animate) {
+      gsap.to(fig, {
+        x: tPos.x, y: tPos.y, scale: tPos.scale, opacity: tPos.opacity,
+        filter: tPos.filter, duration: 0.58, ease: 'power3.out', force3D: true, overwrite: 'auto'
+      });
+    } else if (HAS_GSAP) {
+      gsap.set(fig, {
+        x: tPos.x, y: tPos.y, scale: tPos.scale, opacity: tPos.opacity,
+        filter: tPos.filter, force3D: true
+      });
+    } else {
+      fig.style.transform = `translate3d(${tPos.x}px, ${tPos.y}px, 0) scale(${tPos.scale})`;
+      fig.style.opacity = tPos.opacity; fig.style.filter = tPos.filter;
+    }
+  });
+}
+
+function moveHeroRunway(dir) {
+  if (RUNWAY.length < 2) return;
+  heroRunwayIdx = (heroRunwayIdx + dir + RUNWAY.length) % RUNWAY.length;
+  layoutHeroRunway(true);
+  restartHeroAutoGlide();
+}
+
+function openHeroLookInRunway() {
+  if (RUNWAY.length) {
+    runwayIdx = heroRunwayIdx;
+    runwayPickedSize = '';
+    runwayShowingBack = false;
+  }
+  haptic(8);
+  switchTab('runway');
+  layoutRunway(true);
+}
+
+function startHeroAutoGlide() {
+  stopHeroAutoGlide();
+  if (RUNWAY.length < 2) return;
+  heroAutoTimer = setInterval(() => {
+    const shopActive = document.getElementById('screenShop')?.classList.contains('active');
+    if (shopActive && !document.hidden) {
+      heroRunwayIdx = (heroRunwayIdx + 1) % RUNWAY.length;
+      layoutHeroRunway(true);
+    }
+  }, 4200);
+}
+
+function stopHeroAutoGlide() {
+  if (heroAutoTimer) { clearInterval(heroAutoTimer); heroAutoTimer = null; }
+}
+
+function restartHeroAutoGlide() {
+  stopHeroAutoGlide();
+  startHeroAutoGlide();
+}
+
+(function initHeroRunwaySwipe() {
+  const stage = document.getElementById('heroRunwayStage');
+  const arch = document.getElementById('heroArchGlow');
+  if (!stage) return;
+  let sx = 0, lx = 0, drag = false, moved = false;
+  stage.addEventListener('pointerdown', e => {
+    if (e.target.closest('button') || e.target.closest('.hero-glass-bar') || RUNWAY.length < 2) return;
+    drag = true; moved = false; sx = lx = e.clientX;
+    stopHeroAutoGlide();
+  });
+  stage.addEventListener('pointermove', e => {
+    if (!drag) return;
+    lx = e.clientX;
+    const dx = lx - sx;
+    if (Math.abs(dx) > 7) moved = true;
+    const ratio = Math.max(-0.9, Math.min(0.9, dx / ((stage.clientWidth || 360) * 0.48)));
+    if (arch) arch.style.transform = `translateX(calc(-50% + ${dx * 0.08}px))`;
+    layoutHeroRunway(false, ratio);
+  });
+  const end = () => {
+    if (!drag) return;
+    drag = false;
+    const dx = lx - sx;
+    if (arch && HAS_GSAP) gsap.to(arch, { x: 0, duration: 0.42, ease: 'power3.out', clearProps: 'transform' });
+    if (moved && Math.abs(dx) > 34) {
+      moveHeroRunway(dx < 0 ? 1 : -1);
+    } else {
+      if (moved) layoutHeroRunway(true, 0);
+      startHeroAutoGlide();
+    }
+  };
+  stage.addEventListener('pointerup', end);
+  stage.addEventListener('pointercancel', end);
+  stage.addEventListener('pointerleave', end);
+})();
 
 </script>
 </body>

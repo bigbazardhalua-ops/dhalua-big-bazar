@@ -1,6 +1,6 @@
 /**
  * =========================================================================
- * DHALUA BIG BAZAR — V6.2 FINAL — FULL HYBRID STORE + VIRTUAL TRY-ON BACKEND (ZERO GITHUB LIMIT)
+ * DHALUA BIG BAZAR — V6.1 PHASE 2 CRM, REVIEWS & PROFIT BACKEND (ZERO GITHUB LIMIT)
  * Folder Tree: DBB_Store -> Department -> Category -> SubCategory -> SKU
  * =========================================================================
  * V6.0 Upgrades:
@@ -19,7 +19,7 @@ const DRIVE_ROOT_NAME   = 'DBB_Store';
 const BACKUP_DIR_NAME   = '_Backups';
 const SHEET_REVIEWS     = 'Reviews';
 const REVIEWS_DIR_NAME  = '_Reviews';
-const CACHE_KEY_CATALOG = 'DBB_LIVE_CATALOG_V62';
+const CACHE_KEY_CATALOG = 'DBB_LIVE_CATALOG_V612';
 const CACHE_KEY_PIN_ERR = 'DBB_PIN_FAILS_V60';
 const CACHE_KEY_PIN_LCK = 'DBB_PIN_LOCK_UNTIL_V60';
 const MAX_PIN_ATTEMPTS  = 5;
@@ -202,7 +202,11 @@ function getColMap_(sheet) {
 }
 
 function driveImgUrl_(fileId, width) {
-  return 'https://lh3.googleusercontent.com/d/' + fileId + '=w' + (width || 950);
+  // Use =s0 by default so Google CDN serves the original transparent WebP/PNG untouched (fixes black JPEG background bug!)
+  if (width && width !== 950) {
+    return 'https://lh3.googleusercontent.com/d/' + fileId + '=w' + width + '-rw';
+  }
+  return 'https://lh3.googleusercontent.com/d/' + fileId + '=s0';
 }
 
 function parseImageDataUrl_(dataUrl) {
@@ -481,7 +485,10 @@ function normalizeImgUrl_(val) {
   if (!s) return '';
   if (s.indexOf('drive.google.com') !== -1) {
     const m = s.match(/\/d\/([a-zA-Z0-9_-]+)/) || s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-    if (m && m[1]) return driveImgUrl_(m[1], 950);
+    if (m && m[1]) return driveImgUrl_(m[1]);
+  }
+  if (s.indexOf('lh3.googleusercontent.com/d/') !== -1 && s.indexOf('#q=') === -1) {
+    return s.replace(/=w\d+(-r[wp])?$/, '=s0');
   }
   return s;
 }
@@ -541,10 +548,7 @@ function readMasterControls_(settings) {
     enableWaOrder:        boolSetting_(settings, 'ENABLE_WA_ORDER', true),
     enableSizeCalc:       boolSetting_(settings, 'ENABLE_SIZE_CALC', true),
     enableReviews:        boolSetting_(settings, 'ENABLE_REVIEWS', true),
-    enableRecentReminder: boolSetting_(settings, 'ENABLE_RECENT_REMINDER', true),
-    enableTryon2D:        boolSetting_(settings, 'ENABLE_TRYON_2D', true),
-    enableTryonAI:        boolSetting_(settings, 'ENABLE_TRYON_AI', false),
-    tryonAiSpace:         String(settings.TRYON_AI_SPACE || 'yisol/IDM-VTON').trim()
+    enableRecentReminder: boolSetting_(settings, 'ENABLE_RECENT_REMINDER', true)
   };
 }
 
@@ -768,7 +772,7 @@ function doGet(e) {
   const action = (e && e.parameter && e.parameter.action) ? e.parameter.action : 'ping';
   if (action === 'ping') {
     return jsonOut_({
-      ok: true, mode: 'drive-direct-v6', store: 'DHALUA BIG BAZAR', version: 'v6.2',
+      ok: true, mode: 'drive-direct-v6', store: 'DHALUA BIG BAZAR', version: 'v6.1.2',
       time: new Date().toISOString(),
       driveUrl: getRootDriveFolder_().getUrl(),
       sheetUrl: SpreadsheetApp.getActiveSpreadsheet().getUrl(),
@@ -803,14 +807,6 @@ function doGet(e) {
       coupons: readCouponsList_(true),
       weeklyBackupEnabled: isWeeklyBackupEnabled_()
     });
-  }
-  if (action === 'getTryonGarment') {
-    const settings = readSettingsMap_();
-    const controls = readMasterControls_(settings);
-    if (!controls.enableTryon2D && !controls.enableTryonAI) {
-      return jsonOut_({ ok: false, error: 'Virtual Try-On বন্ধ আছে' });
-    }
-    return jsonOut_(getPublicTryonGarment_(e.parameter.sku || '', e.parameter.slot || 'main'));
   }
   if (action === 'getReviews') {
     const sku = String(e.parameter.sku || '').trim().toUpperCase();
@@ -1084,7 +1080,7 @@ function handleCreateOrder_(data) {
   if (flagInfo && flagInfo.mode === 'block') {
     return { ok: false, error: 'এই নম্বর থেকে অনলাইন অর্ডার সাময়িকভাবে সীমাবদ্ধ। সরাসরি শোরুমে কল করুন: 01713-607313' };
   }
-  let orderNotes = orderNotes.trim();
+  let orderNotes = String(data.notes || '').trim();
   if (flagInfo) {
     orderNotes = '[⚠️ FLAGGED: ' + (flagInfo.reason || 'Suspicious') + '] ' + orderNotes;
   }
@@ -1526,41 +1522,4 @@ function handleUpdateOrderStatus_(orderId, newStatus) {
     }
   }
   return { ok: false, error: 'Order not found' };
-}
-/* =========================================================================
-   V6.2 PUBLIC CORS-SAFE GARMENT DATAURL FOR HYBRID VIRTUAL TRY-ON
-   Only serves Active products (never Drafts), detects #q= quadrant tags!
-   ========================================================================= */
-function getPublicTryonGarment_(rawSku, slot) {
-  const sku = String(rawSku || '').trim().toUpperCase();
-  if (!sku) return { ok: false, error: 'SKU দিন' };
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_PRODUCTS);
-  const col = getColMap_(sh);
-  const rows = sh.getDataRange().getValues();
-  const slotColMap = {
-    main: 'MainImg', runway: 'RunwayImg', folded: 'FoldedImg', back: 'BackImg'
-  };
-  for (let i = 1; i < rows.length; i++) {
-    if (String(rows[i][0] || '').trim().toUpperCase() === sku) {
-      const status = col['Status'] !== undefined ? String(rows[i][col['Status']] || 'Active').trim() : 'Active';
-      if (status === 'Draft') return { ok: false, error: 'Product unavailable' };
-      const colName = slotColMap[slot] || 'MainImg';
-      let url = (col[colName] !== undefined) ? String(rows[i][col[colName]] || '') : '';
-      if (!url && col['MainImg'] !== undefined) url = String(rows[i][col['MainImg']] || '');
-      if (!url && col['RunwayImg'] !== undefined) url = String(rows[i][col['RunwayImg']] || '');
-      const qMatch = url.match(/#q=(tl|tr|bl|br)$/i);
-      const quad = qMatch ? qMatch[1].toLowerCase() : '';
-      const m = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
-      if (!m || !m[1]) return { ok: false, error: 'Garment image not found on Drive' };
-      try {
-        const blob = DriveApp.getFileById(m[1]).getBlob();
-        const mime = blob.getContentType() || 'image/webp';
-        const b64 = Utilities.base64Encode(blob.getBytes());
-        return { ok: true, dataUrl: 'data:' + mime + ';base64,' + b64, quad: quad };
-      } catch (e) {
-        return { ok: false, error: String(e.message || e) };
-      }
-    }
-  }
-  return { ok: false, error: 'Product not found' };
 }
