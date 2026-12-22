@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Admin Studio V6.3.5 — DHALUA BIG BAZAR</title>
+  <title>Admin Studio V6.3.6 — DHALUA BIG BAZAR</title>
   <meta name="theme-color" content="#4A1221" />
   <link rel="icon" href="icon-192.png" />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -277,7 +277,7 @@
   </div>
   <header>
     <div>
-      <h1>DHALUA ADMIN V6.3.5</h1>
+      <h1>DHALUA ADMIN V6.3.6</h1>
       <div style="font-size:10px;color:var(--gold-soft);">Secure Portal • Batch ZIP • Voice • CRM • Profit</div>
     </div>
     <div class="hdr-actions">
@@ -772,6 +772,12 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+function escapeJsArg(str) {
+  return String(str === undefined || str === null ? '' : str)
+    .replace(/\\/g, '\\\\')
+    .replace(/'/g, "\\'")
+    .replace(/"/g, '&quot;');
 }
 
 async function adminPost(action, extra) {
@@ -1281,14 +1287,14 @@ function renderManageList() {
     return `
       <div class="m-card" id="mcard-${safeSku}">
         <div class="m-top">
-          <div class="m-thumb"><img src="${thumb}" alt="${p.name}" loading="lazy" /></div>
+          <div class="m-thumb"><img src="${thumb}" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async" /></div>
           <div class="m-meta">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
-              <span class="m-sku">${p.sku}</span>
-              <span class="st-pill ${stClass}">${p.status}</span>
+              <span class="m-sku">${escapeHtml(p.sku)}</span>
+              <span class="st-pill ${stClass}">${escapeHtml(p.status)}</span>
             </div>
             <div class="m-name">${escapeHtml(p.name)}</div>
-            <div class="m-crumb">${[p.department, p.category, p.subCategory].filter(Boolean).join(' › ')} ${p.fabric ? '• ' + p.fabric : ''}</div>
+            <div class="m-crumb">${escapeHtml([p.department, p.category, p.subCategory].filter(Boolean).join(' › '))} ${p.fabric ? '• ' + escapeHtml(p.fabric) : ''}</div>
           </div>
         </div>
 
@@ -2224,8 +2230,8 @@ function renderOrdersList() {
         <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
           <a class="wa-btn" style="flex:1;justify-content:center;" href="${waUrl}" target="_blank">💬 WhatsApp স্ট্যাটাস পাঠান</a>
           ${crm.flagged
-            ? `<button class="btn secondary sm" onclick="togglePhoneFlag('${o.phone}', 'clear')">✓ ফ্ল্যাগ তুলুন</button>`
-            : `<button class="btn danger sm" onclick="promptPhoneFlag('${o.phone}')">🚩 ফ্ল্যাগ / ব্লক</button>`
+            ? `<button class="btn secondary sm" onclick="togglePhoneFlag('${escapeJsArg(o.phone)}', 'clear')">✓ ফ্ল্যাগ তুলুন</button>`
+            : `<button class="btn danger sm" onclick="promptPhoneFlag('${escapeJsArg(o.phone)}')">🚩 ফ্ল্যাগ / ব্লক</button>`
           }
         </div>
       </div>
@@ -2747,11 +2753,11 @@ function renderAdminCoupons() {
   el.innerHTML = ADMIN_COUPONS.map((c, idx) => `
     <div class="cp-row">
       <div style="flex:1;min-width:0;">
-        <div><strong style="color:var(--burgundy);font-family:monospace;">${c.code}</strong> — ${c.type === 'PERCENT' ? c.value + '%' : '৳' + c.value} ছাড় (মিনিমাম ৳${c.minOrder})</div>
-        <div style="font-size:11px;color:var(--muted);">${c.description || ''}</div>
+        <div><strong style="color:var(--burgundy);font-family:monospace;">${escapeHtml(c.code)}</strong> — ${c.type === 'PERCENT' ? c.value + '%' : '৳' + c.value} ছাড় (মিনিমাম ৳${c.minOrder})</div>
+        <div style="font-size:11px;color:var(--muted);">${escapeHtml(c.description || '')}</div>
       </div>
       <label class="sw-toggle" title="চালু/বন্ধ"><input type="checkbox" ${c.active ? 'checked' : ''} onchange="toggleCouponActive(${idx}, this.checked)" /><span class="sw-slider"></span></label>
-      <button class="btn danger sm" style="padding:5px 8px;" onclick="deleteAdminCoupon('${c.code}')">🗑️</button>
+      <button class="btn danger sm" style="padding:5px 8px;" onclick="deleteAdminCoupon('${escapeJsArg(c.code)}')">🗑️</button>
     </div>
   `).join('');
 }

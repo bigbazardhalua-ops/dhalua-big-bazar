@@ -281,9 +281,12 @@ window.DBB_CONFIG = {
     @media (min-width: 960px) { .shop-grid { grid-template-columns: repeat(4, 1fr); } }
 
     .p-card {
-      background: #FFFFFF; border: 1px solid var(--hairline); border-radius: 16px;
-      overflow: hidden; display: flex; flex-direction: column;
-      transition: transform 0.22s ease, box-shadow 0.22s ease; cursor: pointer;
+      position: relative; background: #FFFFFF; border: 1px solid var(--hairline); border-radius: 16px;
+      overflow: hidden; display: flex; flex-direction: column; cursor: pointer;
+      transform-style: preserve-3d;
+      --foil-x: -85%; --foil-o: 0; --tilt-rx: 0deg; --tilt-ry: 0deg;
+      transform: perspective(800px) rotateX(var(--tilt-rx)) rotateY(var(--tilt-ry));
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
     }
     .p-card:hover { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(44, 8, 18, 0.08); }
     .p-media {
@@ -373,7 +376,8 @@ window.DBB_CONFIG = {
     .runway-studio:active { cursor: grabbing; }
     .archway-backdrop {
       position: absolute; bottom: 13%; left: 50%; width: 70%; max-width: 296px; height: 84%;
-      transform: translateX(-50%); border-radius: 50% 50% 0 0 / 34% 34% 0 0;
+      transform: translate3d(calc(-50% + var(--px, 0px) * -1.1), calc(var(--py, 0px) * -0.7), 0);
+      border-radius: 50% 50% 0 0 / 34% 34% 0 0;
       background: radial-gradient(ellipse 76% 72% at 50% 36%, #FFFFFF 0%, #FCF9F3 54%, #F3EDE3 88%, rgba(239,234,226,0) 100%);
       box-shadow: 0 0 58px rgba(255, 250, 240, 0.9), inset 0 18px 34px rgba(255, 255, 255, 0.92);
       pointer-events: none; z-index: 1; will-change: transform;
@@ -403,19 +407,20 @@ window.DBB_CONFIG = {
     .runway-figure {
       position: absolute; bottom: 8px; height: 95%; width: 84%;
       display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
-      cursor: pointer; will-change: transform, opacity, filter; transform-origin: center bottom;
+      cursor: pointer; will-change: transform, opacity; transform-origin: center bottom;
+      perspective: 1100px;
     }
     .runway-media-wrap {
       position: relative; width: 100%; height: 100%;
-      display: flex; align-items: flex-end; justify-content: center; transform-style: preserve-3d;
+      display: flex; align-items: flex-end; justify-content: center;
+      transform-style: preserve-3d; backface-visibility: hidden; transform-origin: 50% 50%;
     }
+    .runway-media-wrap.rw-zoom-anim { transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
     .runway-figure img, .runway-figure video {
       max-height: 100%; max-width: 100%; object-fit: contain; object-position: bottom center;
       pointer-events: none; image-rendering: high-quality;
-      filter: drop-shadow(0 14px 18px rgba(40, 26, 20, 0.16));
+      filter: drop-shadow(0 12px 16px rgba(40, 26, 20, 0.14));
     }
-    .runway-media-wrap { transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
-    .runway-media-wrap.rw-dragging { transition: none; }
     .runway-figure video { border-radius: 140px 140px 12px 12px; mix-blend-mode: darken; }
     .runway-shadow { width: 48%; height: 13px; margin-top: -7px; border-radius: 50%; background: radial-gradient(ellipse, rgba(35, 22, 18, 0.30) 0%, transparent 72%); pointer-events: none; }
     .runway-nav-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 22px 6px; }
@@ -1242,10 +1247,9 @@ window.DBB_CONFIG = {
     .cmp-card-btn {
       position: absolute; top: 42px; right: 8px; z-index: 4;
       width: 28px; height: 28px; border-radius: 50%;
-      border: 1px solid rgba(74,18,33,0.16); background: rgba(255,253,249,0.92);
+      border: 1px solid rgba(74,18,33,0.16); background: rgba(255,253,249,0.95);
       color: var(--ink); font-size: 12px; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      backdrop-filter: blur(4px); transition: all 0.18s;
+      display: flex; align-items: center; justify-content: center; transition: all 0.18s;
     }
     .cmp-card-btn.picked {
       background: var(--burgundy); color: #F5F1E8; border-color: var(--gold);
@@ -1490,10 +1494,7 @@ window.DBB_CONFIG = {
 
     /* 3D Upgrade #1: 4-Layer Gyroscope / Tilt-Parallax Runway */
     .runway-studio { --px: 0px; --py: 0px; perspective: 1100px; }
-    .archway-backdrop {
-      transform: translate3d(calc(-50% + var(--px) * -1.1), calc(var(--py) * -0.7), 0);
-      transition: transform 0.14s ease-out;
-    }
+
     #dustCanvas {
       transform: translate3d(calc(var(--px) * 1.4), calc(var(--py) * 1.05), 0);
       will-change: transform;
@@ -1509,9 +1510,7 @@ window.DBB_CONFIG = {
       pointer-events: none; z-index: 2; will-change: transform;
     }
 
-    /* 3D Upgrade #2: True 3D Flip Support + CSS Fallback */
-    .runway-figure { perspective: 1100px; }
-    .runway-media-wrap { transform-style: preserve-3d; backface-visibility: hidden; }
+    /* 3D Upgrade #2: True 3D Flip CSS Fallback (Zero conflict with GSAP) */
     .runway-media-wrap.flip-3d-active {
       transform: perspective(1100px) rotateY(90deg) scale(0.95); opacity: 0.72;
       transition: transform 0.18s ease-in, opacity 0.18s ease-in;
@@ -1530,7 +1529,6 @@ window.DBB_CONFIG = {
       background: linear-gradient(180deg, rgba(255,255,255,0.88) 0%, rgba(226,232,236,0.52) 38%, rgba(196,184,168,0.42) 72%, rgba(92,66,52,0.14) 100%);
       border-top: 1.5px solid rgba(255,255,255,0.95);
       border-bottom: 1px solid rgba(200,162,74,0.34);
-      backdrop-filter: blur(6px);
       box-shadow: 0 12px 24px rgba(55,32,22,0.14), inset 0 2px 5px rgba(255,255,255,0.9);
       transform: perspective(700px) rotateX(22deg);
     }
@@ -1565,13 +1563,7 @@ window.DBB_CONFIG = {
     .shelf-item .item-meta { margin-top: 24px; position: relative; z-index: 2; }
 
     /* 3D Upgrade #5: Product Card 3D Tilt & Champagne-Gold Foil Sheen */
-    .p-card {
-      position: relative; transform-style: preserve-3d; will-change: transform;
-      --foil-x: -85%; --foil-o: 0; --tilt-rx: 0deg; --tilt-ry: 0deg;
-      transform: perspective(800px) rotateX(var(--tilt-rx)) rotateY(var(--tilt-ry));
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
-    }
-    .p-card.tilting { transition: transform 0.06s linear, box-shadow 0.2s ease; }
+    .p-card.tilting { will-change: transform; transition: transform 0.06s linear, box-shadow 0.2s ease; }
     .p-card::after {
       content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3;
       border-radius: 16px;
@@ -1684,7 +1676,7 @@ window.DBB_CONFIG = {
       <div class="shop-subbar-row">
         <div class="filter-toggle-left">
           <button type="button" class="filter-toggle-btn" id="shopFilterToggleBtn" onclick="toggleShopFilterDrawer()" aria-expanded="false" aria-controls="shopFilterDrawer">
-            🎛️ ফিল্টার <span class="filter-count-badge" id="filterCountBadge" style="display:none;">0</span>
+            <span id="filterToggleLabel">🎛️ ফিল্টার</span> <span class="filter-count-badge" id="filterCountBadge" style="display:none;">0</span>
             <span class="ft-chev" id="filterToggleChev">▾</span>
           </button>
           <button type="button" class="filter-reset-mini" id="filterQuickResetBtn" onclick="resetExtraShopFilters()" style="display:none;">✕ রিসেট</button>
@@ -1820,7 +1812,7 @@ window.DBB_CONFIG = {
 
     <section class="lookbook-strip-wrap" id="runwayLookbookWrap" style="display:none;">
       <div class="lookbook-head">
-        <span>🎞️ লুকবুক গ্যালারি (সরাসরি ট্যাপ করে দেখুন)</span>
+        <span id="lookbookTitleTxt">🎞️ লুকবুক গ্যালারি (সরাসরি ট্যাপ করে দেখুন)</span>
         <span id="lookbookCount" style="color:var(--muted);font-weight:600;">0 লুক</span>
       </div>
       <div class="lookbook-track" id="runwayLookbookTrack"></div>
@@ -2159,6 +2151,23 @@ window.DBB_CONFIG = {
 
 <script>
 const CFG = window.DBB_CONFIG || {};
+function safeStorageGet(storage, key, fallback) {
+  try {
+    const v = storage.getItem(key);
+    return v === null || v === undefined ? fallback : v;
+  } catch (e) { return fallback; }
+}
+function safeStorageSet(storage, key, val) {
+  try { storage.setItem(key, String(val)); return true; } catch (e) { return false; }
+}
+function safeJsonParse(raw, fallback) {
+  if (!raw) return fallback;
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed === undefined ? fallback : parsed;
+  } catch (e) { return fallback; }
+}
+
 const HAS_GSAP = typeof window.gsap !== 'undefined';
 
 let STORE_META = {
@@ -2186,7 +2195,7 @@ let STORE_CONTROLS = {
   enableReviews: true,
   enableRecentReminder: true
 };
-let SITE_LANG = localStorage.getItem('dbb_lang_v60') || 'bn';
+let SITE_LANG = safeStorageGet(localStorage, 'dbb_lang_v60', 'bn');
 let flashTimerInterval = null;
 let lookPickedSizes = {};
 
@@ -2243,7 +2252,7 @@ let REVIEWS = [];
 let ALL_RUNWAY = [];
 let RUNWAY = [];
 let runwayCat = 'All';
-let voiceEnabled = localStorage.getItem('dbb_voice_enabled_v62') !== '0';
+let voiceEnabled = safeStorageGet(localStorage, 'dbb_voice_enabled_v62', '1') !== '0';
 
 function escapeHtml(str) {
   return String(str === undefined || str === null ? '' : str)
@@ -2262,8 +2271,8 @@ function escapeJsArg(str) {
 let lastReceiptData = null;
 let revPickedStars = 5;
 let revPhotoBase64 = '';
-let recentViewed = JSON.parse(localStorage.getItem('dbb_recent_v61') || '[]');
-let savedCustProfile = JSON.parse(localStorage.getItem('dbb_customer_profile_v61') || 'null');
+let recentViewed = safeJsonParse(safeStorageGet(localStorage, 'dbb_recent_v61', '[]'), []);
+let savedCustProfile = safeJsonParse(safeStorageGet(localStorage, 'dbb_customer_profile_v61', 'null'), null);
 
 let catalogLoaded = false;
 let shopDept = 'All';
@@ -2283,9 +2292,9 @@ let isPacking = false;
 let detailShowingBack = false;
 let isZoomed = false;
 
-let cart = JSON.parse(localStorage.getItem('dbb_cart_v4') || '[]');
-let wishlist = JSON.parse(localStorage.getItem('dbb_wish_v4') || '[]');
-let localOrders = JSON.parse(localStorage.getItem('dbb_orders_v4') || '[]');
+let cart = safeJsonParse(safeStorageGet(localStorage, 'dbb_cart_v4', '[]'), []);
+let wishlist = safeJsonParse(safeStorageGet(localStorage, 'dbb_wish_v4', '[]'), []);
+let localOrders = safeJsonParse(safeStorageGet(localStorage, 'dbb_orders_v4', '[]'), []);
 let deliveryZone = 'inside';
 let appliedCoupon = null;
 
@@ -2445,7 +2454,7 @@ async function initStore() {
   }
 
   // 1. Instant 0ms load from browser cache, or show luxury shimmer skeleton on first visit
-  const cachedRaw = localStorage.getItem('dbb_drive_catalog_v635');
+  const cachedRaw = localStorage.getItem('dbb_drive_catalog_v636');
   if (cachedRaw) {
     try {
       const cJson = JSON.parse(cachedRaw);
@@ -2463,7 +2472,7 @@ async function initStore() {
     catalogLoaded = true;
     if (wrap && wrap.ok && wrap.data) {
       lastCatalogSyncAt = Date.now();
-      localStorage.setItem('dbb_drive_catalog_v635', JSON.stringify(wrap.data));
+      safeStorageSet(localStorage, 'dbb_drive_catalog_v636', JSON.stringify(wrap.data));
       applyCatalogData(wrap.data);
     } else {
       renderShopGrid();
@@ -2579,20 +2588,27 @@ function parseQuadTag(src) {
   return m ? m[1].toLowerCase() : '';
 }
 function renderSmartImgHtml(src, alt, lazy) {
-  const q = parseQuadTag(src);
-  const cleanSrc = String(src || '').replace(/#q=(tl|tr|bl|br)$/i, '');
+  const rawSrc = String(src || '');
+  const q = parseQuadTag(rawSrc);
+  const cleanSrc = rawSrc.replace(/#q=(tl|tr|bl|br)$/i, '');
+  const safeAlt = escapeHtml(alt || '');
+  const safeKey = escapeHtml(rawSrc);
   const lz = lazy ? ' loading="lazy"' : '';
   if (q) {
-    return `<div class="quad-frame q-${q}"><img src="${cleanSrc}" alt="${alt || ''}"${lz} /></div>`;
+    return `<div class="quad-frame q-${q}"><img src="${cleanSrc}" data-smart-src="${safeKey}" alt="${safeAlt}" decoding="async"${lz} /></div>`;
   }
-  return `<img src="${cleanSrc}" alt="${alt || ''}"${lz} />`;
+  return `<img src="${cleanSrc}" data-smart-src="${safeKey}" alt="${safeAlt}" decoding="async"${lz} />`;
 }
 function setSmartImgEl(imgEl, src) {
   if (!imgEl) return;
-  const q = parseQuadTag(src);
-  const cleanSrc = String(src || '').replace(/#q=(tl|tr|bl|br)$/i, '');
+  const rawSrc = String(src || '');
+  if (imgEl.dataset && imgEl.dataset.smartSrc === rawSrc) return;
+  const q = parseQuadTag(rawSrc);
+  const cleanSrc = rawSrc.replace(/#q=(tl|tr|bl|br)$/i, '');
   const parent = imgEl.parentElement;
-  imgEl.src = cleanSrc;
+  imgEl.decoding = 'async';
+  if (imgEl.getAttribute('src') !== cleanSrc) imgEl.src = cleanSrc;
+  if (imgEl.dataset) imgEl.dataset.smartSrc = rawSrc;
   if (parent) {
     parent.classList.remove('quad-frame', 'q-tl', 'q-tr', 'q-bl', 'q-br');
     if (q) parent.classList.add('quad-frame', 'q-' + q);
@@ -2620,9 +2636,11 @@ function switchTab(tab, opts) {
     document.getElementById('screen' + name).classList.toggle('active', lower === tab);
   });
   window.scrollTo({ top: 0, behavior: 'smooth' });
-  if (tab === 'rail') railPendulumImpulse(18);
+  if (tab !== 'runway') stopRunwayAutoPlay(true);
+  if (tab === 'rail') { wakeRailPendulum(); railPendulumImpulse(18); }
   if (tab === 'runway') {
     stopHeroAutoGlide();
+    wakeArchwayDust();
     if (opts && opts.category) {
       setRunwayCategory(opts.category, opts.sku || '', true);
     } else if (prevShopActive && shopCat && shopCat !== 'All' && ALL_RUNWAY.some(x => x.category === shopCat)) {
@@ -2715,21 +2733,21 @@ function renderShopGrid() {
     const out = p.status === 'Out of Stock' || p.stock <= 0;
     const low = !out && p.stock > 0 && p.stock <= 5;
     return `
-      <article class="p-card" onclick="openBySku('${p.sku}')">
+      <article class="p-card" onclick="openBySku('${escapeJsArg(p.sku)}')">
         <div class="p-media">
           <div class="badge-stack">
             ${disc ? `<span class="disc-badge">-${disc}%</span>` : ''}
             ${out ? `<span class="stock-badge out">স্টক শেষ</span>` : (low ? `<span class="stock-badge">মাত্র ${p.stock} পিস বাকি</span>` : '')}
           </div>
-          <button class="wish-heart ${isSaved ? 'saved' : ''}" onclick="event.stopPropagation(); toggleWish('${p.sku}')" aria-label="Wishlist">${isSaved ? '♥' : '♡'}</button>
-          <button class="cmp-card-btn ${compareList.includes(p.sku) ? 'picked' : ''}" onclick="event.stopPropagation(); toggleCompareSku('${p.sku}')" title="পাশাপাশি তুলনা করুন" aria-label="Compare">⚖️</button>
+          <button class="wish-heart ${isSaved ? 'saved' : ''}" onclick="event.stopPropagation(); toggleWish('${escapeJsArg(p.sku)}')" aria-label="Wishlist">${isSaved ? '♥' : '♡'}</button>
+          <button class="cmp-card-btn ${compareList.includes(p.sku) ? 'picked' : ''}" onclick="event.stopPropagation(); toggleCompareSku('${escapeJsArg(p.sku)}')" title="পাশাপাশি তুলনা করুন" aria-label="Compare">⚖️</button>
           ${renderSmartImgHtml(imgOf(p, (shopViewMode === 'model' && p.images && p.images.runway) ? 'runway' : 'main', 520), p.name, true)}
         </div>
         <div class="p-body">
-          <div class="crumb-line">${[p.department, p.category, p.subCategory].filter(Boolean).join(' › ')}</div>
-          ${p.fabric ? `<div class="p-fabric">${p.fabric}</div>` : ''}
-          <h3 class="p-title">${p.name}</h3>
-          ${p.colors && p.colors.length ? `<div class="p-swatches">${p.colors.slice(0,4).map(c => `<span class="swatch-dot" style="background:${c.hex}" title="${c.name}"></span>`).join('')}<span class="micro-sku" style="margin-left:auto;">${p.sku}</span></div>` : `<div style="margin-bottom:6px;"><span class="micro-sku">${p.sku}</span></div>`}
+          <div class="crumb-line">${escapeHtml([p.department, p.category, p.subCategory].filter(Boolean).join(' › '))}</div>
+          ${p.fabric ? `<div class="p-fabric">${escapeHtml(p.fabric)}</div>` : ''}
+          <h3 class="p-title">${escapeHtml(p.name)}</h3>
+          ${p.colors && p.colors.length ? `<div class="p-swatches">${p.colors.slice(0,4).map(c => `<span class="swatch-dot" style="background:${escapeHtml(c.hex)}" title="${escapeHtml(c.name)}"></span>`).join('')}<span class="micro-sku" style="margin-left:auto;">${escapeHtml(p.sku)}</span></div>` : `<div style="margin-bottom:6px;"><span class="micro-sku">${escapeHtml(p.sku)}</span></div>`}
           <div class="p-price-row">
             <div>
               <span class="p-price">${CFG.CURRENCY || '৳'}${p.price.toLocaleString()}</span>
@@ -2737,8 +2755,8 @@ function renderShopGrid() {
             </div>
           </div>
           <div class="p-quick-row">
-            <button class="q-btn bag" onclick="event.stopPropagation(); openBySku('${p.sku}')">${out ? 'দেখুন' : '🛍️ কিনুন'}</button>
-            <button class="q-btn wa" onclick="event.stopPropagation(); directWhatsAppSku('${p.sku}')" title="Order in WhatsApp">💬</button>
+            <button class="q-btn bag" onclick="event.stopPropagation(); openBySku('${escapeJsArg(p.sku)}')">${out ? 'দেখুন' : '🛍️ কিনুন'}</button>
+            <button class="q-btn wa" onclick="event.stopPropagation(); directWhatsAppSku('${escapeJsArg(p.sku)}')" title="Order in WhatsApp">💬</button>
           </div>
         </div>
       </article>
@@ -2775,29 +2793,45 @@ function startVoiceSearch() {
 /* ============================================================
    4. TAB 2: SUNLIT ARCHWAY 3D RUNWAY
    ============================================================ */
+let dustRafId = 0;
+let wakeArchwayDust = function() {};
 function initArchwayDust() {
   const canvas = document.getElementById('dustCanvas');
   if (!canvas) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const ctx = canvas.getContext('2d');
   const stage = document.getElementById('runwayStage');
   let W = stage.clientWidth || 380, H = stage.clientHeight || 420;
   canvas.width = W; canvas.height = H;
-  const motes = Array.from({ length: 18 }, () => ({
-    x: Math.random() * W, y: Math.random() * H, r: 0.9 + Math.random() * 1.8,
-    vx: (Math.random() - 0.5) * 0.18, vy: -0.12 - Math.random() * 0.22, a: 0.2 + Math.random() * 0.5
+  const motes = Array.from({ length: 16 }, () => ({
+    x: Math.random() * W, y: Math.random() * H, r: 0.9 + Math.random() * 1.7,
+    vx: (Math.random() - 0.5) * 0.18, vy: -0.12 - Math.random() * 0.22, a: 0.2 + Math.random() * 0.45
   }));
   function tickDust() {
+    const rwActive = document.getElementById('screenRunway')?.classList.contains('active');
+    if (document.hidden || !rwActive) {
+      dustRafId = 0;
+      return;
+    }
+    const nw = stage.clientWidth || W, nh = stage.clientHeight || H;
+    if (Math.abs(nw - W) > 16 || Math.abs(nh - H) > 16) { W = nw; H = nh; canvas.width = W; canvas.height = H; }
     ctx.clearRect(0, 0, W, H);
-    motes.forEach(m => {
+    for (let i = 0; i < motes.length; i++) {
+      const m = motes[i];
       m.x += m.vx; m.y += m.vy;
       if (m.y < -6) { m.y = H + 6; m.x = Math.random() * W; }
       if (m.x < -6) m.x = W + 6; if (m.x > W + 6) m.x = -6;
       ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
       ctx.fillStyle = `rgba(212, 174, 86, ${m.a})`; ctx.fill();
-    });
-    requestAnimationFrame(tickDust);
+    }
+    dustRafId = requestAnimationFrame(tickDust);
   }
-  tickDust();
+  wakeArchwayDust = function() {
+    if (!dustRafId && !document.hidden && document.getElementById('screenRunway')?.classList.contains('active')) {
+      dustRafId = requestAnimationFrame(tickDust);
+    }
+  };
+  wakeArchwayDust();
 }
 
 function buildRunwayFigures() {
@@ -2815,27 +2849,28 @@ function buildRunwayFigures() {
       <div class="runway-shadow"></div>
     `;
     fig.onclick = () => {
+      if (Date.now() - runwayLastDragAt < 260) return;
       if (i === runwayIdx) toggleCenterModelTurn();
-      else { runwayIdx = i; runwayPickedSize = ''; runwayShowingBack = false; layoutRunway(true); }
+      else { resetRunwayZoom(); runwayIdx = i; runwayPickedSize = ''; runwayShowingBack = false; layoutRunway(true); }
     };
     stage.appendChild(fig);
   });
 }
 
 function getOrbitTarget(rel, stageW) {
-  // 5-Model 3D Depth Arc (Center zoomed large up front, side models smaller & softly recessed)
+  // 5-Model 3D Depth Arc (Pure GPU x/y/scale/opacity — ZERO filter:blur jank on mobile!)
   const absR = Math.abs(rel);
-  if (absR === 0) return { x: 0, y: 0, scale: 1, opacity: 1, zIndex: 6, filter: 'none' };
+  if (absR === 0) return { x: 0, y: 0, scale: 1, opacity: 1, zIndex: 6 };
   if (absR <= 1) {
     const sign = rel < 0 ? -1 : 1;
-    return { x: sign * stageW * 0.37 * absR, y: -46 * absR, scale: 1.07 - 0.53 * absR, opacity: 1 - 0.28 * absR, zIndex: 4, filter: `blur(${(1.2 * absR).toFixed(1)}px)` };
+    return { x: sign * stageW * 0.37 * absR, y: -44 * absR, scale: 1.0 - 0.44 * absR, opacity: 1 - 0.38 * absR, zIndex: 4 };
   }
   if (absR <= 2) {
     const sign = rel < 0 ? -1 : 1;
     const t2 = absR - 1;
-    return { x: sign * stageW * (0.37 + 0.23 * t2), y: -46 - 30 * t2, scale: 0.54 - 0.16 * t2, opacity: 0.72 - 0.40 * t2, zIndex: 2, filter: `blur(${(1.2 + 1.2 * t2).toFixed(1)}px)` };
+    return { x: sign * stageW * (0.37 + 0.23 * t2), y: -44 - 28 * t2, scale: 0.56 - 0.18 * t2, opacity: 0.62 - 0.36 * t2, zIndex: 2 };
   }
-  return { x: rel < 0 ? -stageW * 0.72 : stageW * 0.72, y: -86, scale: 0.30, opacity: 0, zIndex: 1, filter: 'blur(3px)' };
+  return { x: rel < 0 ? -stageW * 0.72 : stageW * 0.72, y: -82, scale: 0.30, opacity: 0, zIndex: 1 };
 }
 
 function layoutRunway(animate, dragOffsetRatio) {
@@ -2848,11 +2883,13 @@ function layoutRunway(animate, dragOffsetRatio) {
   }
   const stageW = document.getElementById('runwayStage').clientWidth || 380;
   const dragR = dragOffsetRatio || 0;
-  document.getElementById('runwayCounter').textContent = `LOOK ${String(runwayIdx + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
-  if (fillEl) fillEl.style.width = `${Math.max(12, Math.round(((runwayIdx + 1) / n) * 100))}%`;
-  document.getElementById('backViewPill').classList.toggle('show', runwayShowingBack);
-    syncRunwayTurnHint();
-    renderRunwayDock();
+  const isDragging = typeof dragOffsetRatio === 'number' && dragOffsetRatio !== 0;
+
+  if (!isDragging) {
+    document.getElementById('runwayCounter').textContent = `LOOK ${String(runwayIdx + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
+    if (fillEl) fillEl.style.width = `${Math.max(12, Math.round(((runwayIdx + 1) / n) * 100))}%`;
+    document.getElementById('backViewPill').classList.toggle('show', runwayShowingBack);
+  }
 
   document.querySelectorAll('.runway-figure').forEach((fig, i) => {
     let rel = i - runwayIdx;
@@ -2862,9 +2899,11 @@ function layoutRunway(animate, dragOffsetRatio) {
     } else if (n === 2 && rel === -1) {
       rel = 1; // Keep 2-dress category sleek on right without left-right jump
     }
-    const p = RUNWAY[i], imgEl = fig.querySelector('img');
-    if (imgEl && i !== runwayIdx) setSmartImgEl(imgEl, imgOf(p, 'runway', 650));
-    else if (imgEl && i === runwayIdx && !runwayShowingBack) setSmartImgEl(imgEl, imgOf(p, 'runway', 950));
+    if (!isDragging) {
+      const p = RUNWAY[i], imgEl = fig.querySelector('img');
+      if (imgEl && i !== runwayIdx) setSmartImgEl(imgEl, imgOf(p, 'runway', 650));
+      else if (imgEl && i === runwayIdx && !runwayShowingBack) setSmartImgEl(imgEl, imgOf(p, 'runway', 950));
+    }
 
     const target = getOrbitTarget(rel + dragR, stageW);
     fig.style.zIndex = target.zIndex;
@@ -2873,19 +2912,19 @@ function layoutRunway(animate, dragOffsetRatio) {
     if (HAS_GSAP && animate) {
       gsap.to(fig, {
         x: target.x, y: target.y, scale: target.scale, opacity: target.opacity,
-        filter: target.filter, duration: 0.62, ease: 'power3.out', force3D: true, overwrite: 'auto'
+        duration: 0.56, ease: 'power3.out', force3D: true, overwrite: 'auto'
       });
     } else if (HAS_GSAP) {
       gsap.set(fig, {
-        x: target.x, y: target.y, scale: target.scale, opacity: target.opacity,
-        filter: target.filter, force3D: true
+        x: target.x, y: target.y, scale: target.scale, opacity: target.opacity, force3D: true
       });
     } else {
       fig.style.transform = `translate3d(${target.x}px, ${target.y}px, 0) scale(${target.scale})`;
-      fig.style.opacity = target.opacity; fig.style.filter = target.filter;
+      fig.style.opacity = target.opacity;
     }
   });
-  if (!dragOffsetRatio) {
+
+  if (!isDragging) {
     renderRunwayDock();
     syncRunwayTurnHint();
     preloadRunwayBackImages();
@@ -2945,11 +2984,11 @@ function renderRunwayDock() {
           if (!lookPickedSizes[lp.sku] || !lsz.includes(lookPickedSizes[lp.sku])) lookPickedSizes[lp.sku] = lsz[0];
           return `
             <div class="look-piece-card">
-              <div class="look-piece-thumb" onclick="openBySku('${lp.sku}')">${renderSmartImgHtml(imgOf(lp, 'main', 220), lp.name, true)}</div>
+              <div class="look-piece-thumb" onclick="openBySku('${escapeJsArg(lp.sku)}')">${renderSmartImgHtml(imgOf(lp, 'main', 220), lp.name, true)}</div>
               <div class="look-piece-meta">
-                <div class="look-piece-name" onclick="openBySku('${lp.sku}')">${lp.name}</div>
+                <div class="look-piece-name" onclick="openBySku('${escapeJsArg(lp.sku)}')">${escapeHtml(lp.name)}</div>
                 <div class="look-piece-price">৳${lp.price.toLocaleString()}</div>
-                <select class="look-piece-sz" onchange="pickLookPieceSize('${lp.sku}', this.value)">
+                <select class="look-piece-sz" onchange="pickLookPieceSize('${escapeJsArg(lp.sku)}', this.value)">
                   ${lsz.map(s => `<option value="${s}" ${lookPickedSizes[lp.sku]===s?'selected':''}>${s}</option>`).join('')}
                 </select>
               </div>
@@ -2969,12 +3008,12 @@ function renderRunwayDock() {
       <div class="dock-thumb" onclick="openCurrentRunwayDetail()">${renderSmartImgHtml(imgOf(cur, 'main', 320), cur.name, false)}</div>
       <div class="dock-info">
         <div class="dock-title-row">
-          <h3 class="dock-title" onclick="openCurrentRunwayDetail()">${cur.name}</h3>
+          <h3 class="dock-title" onclick="openCurrentRunwayDetail()">${escapeHtml(cur.name)}</h3>
           <button style="background:none;border:none;color:var(--muted);font-size:16px;cursor:pointer;" onclick="openCurrentRunwayDetail()">↗</button>
         </div>
         <div class="dock-meta">
           <span style="font-size:14px;font-weight:700;color:var(--burgundy);">${CFG.CURRENCY || '৳'}${cur.price.toLocaleString()}</span>
-          <span class="micro-sku">${cur.sku}</span>
+          <span class="micro-sku">${escapeHtml(cur.sku)}</span>
         </div>
         <div class="inline-sizes">
           ${sizes.map(sz => `<button class="mini-size ${sz === runwayPickedSize ? 'active' : ''}" onclick="pickRunwaySize('${escapeJsArg(sz)}')">${escapeHtml(sz)}</button>`).join('')}
@@ -2995,8 +3034,8 @@ function renderRunwayDock() {
       ${STORE_CONTROLS.enableWaOrder ? `<button class="wa-cta" ${getAvailableStock(cur.sku) <= 0 ? 'disabled' : ''} onclick="directWhatsAppSku('${escapeJsArg(cur.sku)}', '${escapeJsArg(runwayPickedSize)}')">${t('waOrder')}</button>` : ''}
     </div>
     <div class="rw-extra-actions">
-      <button class="rw-sub-btn" ${getAvailableStock(cur.sku) <= 0 ? 'disabled style="opacity:0.5;"' : ''} onclick="reserveSkuInShowroom('${escapeJsArg(cur.sku)}', '${escapeJsArg(runwayPickedSize)}')">🏬 শোরুমে রিজার্ভ</button>
-      <button class="rw-sub-btn" onclick="shareProductBySku('${escapeJsArg(cur.sku)}')">📸 ফটো শেয়ার</button>
+      <button class="rw-sub-btn" ${getAvailableStock(cur.sku) <= 0 ? 'disabled style="opacity:0.5;"' : ''} onclick="reserveSkuInShowroom('${escapeJsArg(cur.sku)}', '${escapeJsArg(runwayPickedSize)}')">${SITE_LANG === 'en' ? '🏬 Reserve In-Store' : '🏬 শোরুমে রিজার্ভ'}</button>
+      <button class="rw-sub-btn" onclick="shareProductBySku('${escapeJsArg(cur.sku)}')">${SITE_LANG === 'en' ? '📸 Share Photo' : '📸 ফটো শেয়ার'}</button>
     </div>
     ${lookHtml}
   `;
@@ -3016,6 +3055,22 @@ function quickPackFromRunway() {
   setTimeout(() => triggerOrigamiPack(), 280);
 }
 
+let runwayDragging = false;
+let runwayLastDragAt = 0;
+
+function stopRunwayAutoPlay(silent) {
+  const btn = document.getElementById('autoPlayBtn');
+  if (autoPlayInterval) {
+    clearInterval(autoPlayInterval);
+    autoPlayInterval = null;
+  }
+  if (btn) {
+    btn.textContent = '▸';
+    btn.classList.remove('active-play');
+  }
+  if (!silent) showToast(SITE_LANG === 'en' ? 'Auto fashion show paused' : 'অটো ফ্যাশন শো বন্ধ হয়েছে');
+}
+
 function toggleCenterModelTurn() {
   resetRunwayZoom();
   const cur = RUNWAY[runwayIdx], fig = document.querySelector(`.runway-figure[data-idx="${runwayIdx}"]`);
@@ -3030,37 +3085,55 @@ function toggleCenterModelTurn() {
     document.getElementById('backViewPill').classList.toggle('show', runwayShowingBack);
     syncRunwayTurnHint();
     renderRunwayDock();
-    const targetSrc = runwayShowingBack ? backSrc : imgOf(cur, 'runway');
+    const targetSrc = runwayShowingBack ? backSrc : imgOf(cur, 'runway', 950);
     const flipDir = runwayShowingBack ? 1 : -1;
+    wrap.classList.remove('rw-zoom-anim');
     if (HAS_GSAP) {
       gsap.killTweensOf(wrap);
-      gsap.timeline()
-        .to(wrap, { transformPerspective: 1100, rotateY: flipDir * 90, opacity: 0.78, scale: 0.96, duration: 0.22, ease: 'power2.in', force3D: true })
+      gsap.timeline({ defaults: { force3D: true } })
+        .to(wrap, {
+          transformPerspective: 1100, transformOrigin: '50% 50%',
+          rotateY: flipDir * 90, opacity: 0.72, scale: 0.96,
+          duration: 0.20, ease: 'power2.in'
+        })
         .call(() => {
           setSmartImgEl(img, targetSrc);
           gsap.set(wrap, { rotateY: -flipDir * 90 });
         })
-        .to(wrap, { rotateY: 0, opacity: 1, scale: 1, duration: 0.36, ease: 'power3.out', clearProps: 'transform,opacity', force3D: true });
+        .to(wrap, {
+          rotateY: 0, opacity: 1, scale: 1,
+          duration: 0.32, ease: 'power3.out'
+        });
     } else {
       wrap.classList.add('flip-3d-active');
       setTimeout(() => { setSmartImgEl(img, targetSrc); wrap.classList.remove('flip-3d-active'); }, 180);
     }
   } else if (HAS_GSAP) {
+    wrap.classList.remove('rw-zoom-anim');
     gsap.killTweensOf(wrap);
-    gsap.timeline()
-      .to(wrap, { transformPerspective: 1100, scale: 1.04, rotateY: 18, duration: 0.26, ease: 'sine.out' })
-      .to(wrap, { rotateY: -18, duration: 0.40, ease: 'sine.inOut' })
-      .to(wrap, { scale: 1, rotateY: 0, duration: 0.30, clearProps: 'transform' });
+    gsap.timeline({ defaults: { force3D: true } })
+      .to(wrap, { transformPerspective: 1100, transformOrigin: '50% 50%', scale: 1.03, rotateY: 16, duration: 0.24, ease: 'sine.out' })
+      .to(wrap, { rotateY: -16, duration: 0.36, ease: 'sine.inOut' })
+      .to(wrap, { scale: 1, rotateY: 0, duration: 0.28, ease: 'power2.out' });
   }
 }
 
 function toggleRunwayAutoPlay() {
   const btn = document.getElementById('autoPlayBtn');
-  if (autoPlayInterval) { clearInterval(autoPlayInterval); autoPlayInterval = null; btn.textContent = '▸'; btn.classList.remove('active-play'); }
-  else { btn.textContent = '❚❚'; btn.classList.add('active-play'); showToast('✨ অটো ফ্যাশন শো চালু হয়েছে'); autoPlayInterval = setInterval(() => moveRunway(1), 3400); }
+  if (autoPlayInterval) {
+    stopRunwayAutoPlay(true);
+  } else {
+    if (btn) { btn.textContent = '❚❚'; btn.classList.add('active-play'); }
+    showToast(SITE_LANG === 'en' ? '✨ Auto fashion show started' : '✨ অটো ফ্যাশন শো চালু হয়েছে');
+    autoPlayInterval = setInterval(() => {
+      const rwActive = document.getElementById('screenRunway')?.classList.contains('active');
+      if (document.hidden || !rwActive || modalHistoryStack.length > 0 || runwayDragging || runwayZoomScale > 1.04) return;
+      moveRunway(1);
+    }, 3400);
+  }
 }
 
-/* V6.3.1 Direct Runway Zoom (1x–2.6x Pinch & Double-Tap) + Smooth Swipe */
+/* V6.3.6 Direct Runway Zoom (1x–2.6x Pinch & Double-Tap) + Smooth Drag-Safe Swipe */
 let runwayZoomScale = 1;
 let runwayPanX = 0;
 let runwayPanY = 0;
@@ -3075,18 +3148,19 @@ function applyRunwayZoomTransform(instant) {
   const stage = document.getElementById('runwayStage');
   const pill = document.getElementById('rwZoomPill');
   if (!wrap || !stage) return;
+  if (HAS_GSAP) gsap.killTweensOf(wrap);
   const maxX = ((stage.clientWidth || 360) * (runwayZoomScale - 1)) / 2;
   const maxY = ((stage.clientHeight || 460) * (runwayZoomScale - 1)) / 2;
   runwayPanX = Math.max(-maxX, Math.min(maxX, runwayPanX));
   runwayPanY = Math.max(-maxY, Math.min(maxY, runwayPanY));
-  wrap.classList.toggle('rw-dragging', !!instant);
+  wrap.classList.toggle('rw-zoom-anim', !instant);
   if (runwayZoomScale <= 1.04) {
     wrap.style.transform = '';
     if (pill) pill.classList.remove('show');
   } else {
     wrap.style.transform = `translate3d(${runwayPanX.toFixed(1)}px, ${runwayPanY.toFixed(1)}px, 0) scale(${runwayZoomScale.toFixed(3)})`;
     if (pill) {
-      pill.textContent = `🔍 ${runwayZoomScale.toFixed(1)}x • রিসেট ✕`;
+      pill.textContent = `🔍 ${runwayZoomScale.toFixed(1)}x • ${SITE_LANG === 'en' ? 'Reset' : 'রিসেট'} ✕`;
       pill.classList.add('show');
     }
   }
@@ -3095,7 +3169,7 @@ function applyRunwayZoomTransform(instant) {
 function resetRunwayZoom() {
   runwayZoomScale = 1; runwayPanX = 0; runwayPanY = 0;
   document.querySelectorAll('.runway-media-wrap').forEach(w => {
-    w.classList.remove('rw-dragging');
+    w.classList.remove('rw-zoom-anim');
     w.style.transform = '';
   });
   const pill = document.getElementById('rwZoomPill');
@@ -3103,9 +3177,9 @@ function resetRunwayZoom() {
 }
 
 (function initRunwaySwipe() {
-  const stage = document.getElementById('runwayStage'), arch = document.getElementById('archBackdrop');
+  const stage = document.getElementById('runwayStage');
   const pts = new Map();
-  let sx = 0, lx = 0, stTime = 0, drag = false, moved = false;
+  let sx = 0, lx = 0, stTime = 0, drag = false, moved = false, capturedId = null;
   let lastTap = 0, pinchStartDist = 0, pinchStartScale = 1;
   let panStartX = 0, panStartY = 0, panOriginX = 0, panOriginY = 0;
 
@@ -3114,7 +3188,7 @@ function resetRunwayZoom() {
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
     if (pts.size === 2) {
-      drag = false;
+      drag = false; runwayDragging = true;
       const arr = Array.from(pts.values());
       pinchStartDist = Math.hypot(arr[0].x - arr[1].x, arr[0].y - arr[1].y) || 1;
       pinchStartScale = runwayZoomScale;
@@ -3128,6 +3202,7 @@ function resetRunwayZoom() {
         else { runwayZoomScale = 2.2; runwayPanX = 0; runwayPanY = 0; applyRunwayZoomTransform(false); }
         lastTap = 0;
         drag = false;
+        runwayLastDragAt = now;
         return;
       }
       lastTap = now;
@@ -3135,11 +3210,11 @@ function resetRunwayZoom() {
       if (runwayZoomScale > 1.04) {
         panStartX = e.clientX; panStartY = e.clientY;
         panOriginX = runwayPanX; panOriginY = runwayPanY;
-        drag = false;
+        drag = false; runwayDragging = true;
         return;
       }
       if (RUNWAY.length < 2) return;
-      drag = true; moved = false; sx = lx = e.clientX; stTime = Date.now();
+      drag = true; moved = false; capturedId = null; sx = lx = e.clientX; stTime = Date.now();
     }
   });
 
@@ -3165,30 +3240,46 @@ function resetRunwayZoom() {
     if (!drag) return;
     lx = e.clientX;
     const dx = lx - sx;
-    if (Math.abs(dx) > 6) moved = true;
+    if (Math.abs(dx) > 8) {
+      moved = true;
+      runwayDragging = true;
+      runwayLastDragAt = Date.now();
+      if (capturedId === null && stage.setPointerCapture) {
+        try { stage.setPointerCapture(e.pointerId); capturedId = e.pointerId; } catch (err) {}
+      }
+    }
+    if (!moved) return;
     const stageW = stage.clientWidth || 380;
     const ratio = Math.max(-0.95, Math.min(0.95, dx / (stageW * 0.48)));
-    if (arch) arch.style.transform = `translateX(calc(-50% + ${dx * 0.09}px))`;
+    stage.style.setProperty('--px', Math.max(-18, Math.min(18, -dx * 0.08)).toFixed(1) + 'px');
     layoutRunway(false, ratio);
   });
 
   const end = (e) => {
-    if (e && e.pointerId !== undefined) pts.delete(e.pointerId);
+    if (e && e.pointerId !== undefined) {
+      pts.delete(e.pointerId);
+      if (capturedId === e.pointerId && stage.releasePointerCapture) {
+        try { stage.releasePointerCapture(e.pointerId); } catch (err) {}
+        capturedId = null;
+      }
+    }
     if (pts.size === 1 && runwayZoomScale > 1.04) {
       const rem = Array.from(pts.values())[0];
       panStartX = rem.x; panStartY = rem.y;
       panOriginX = runwayPanX; panOriginY = runwayPanY;
       return;
     }
-    if (pts.size === 0 && runwayZoomScale <= 1.04 && runwayZoomScale !== 1) {
-      resetRunwayZoom();
+    if (pts.size === 0) {
+      runwayDragging = false;
+      if (runwayZoomScale <= 1.04 && runwayZoomScale !== 1) resetRunwayZoom();
     }
     if (!drag) return;
     drag = false;
+    stage.style.setProperty('--px', '0px');
     const dx = lx - sx;
     const dt = Math.max(1, Date.now() - stTime);
     const velocity = Math.abs(dx) / dt;
-    if (arch && HAS_GSAP) gsap.to(arch, { x: 0, duration: 0.48, ease: 'power3.out', clearProps: 'transform' });
+    if (moved) runwayLastDragAt = Date.now();
     if (moved && (Math.abs(dx) > 38 || (Math.abs(dx) > 16 && velocity > 0.35))) {
       moveRunway(dx < 0 ? 1 : -1);
     } else if (moved) {
@@ -3197,7 +3288,6 @@ function resetRunwayZoom() {
   };
   stage.addEventListener('pointerup', end);
   stage.addEventListener('pointercancel', end);
-  stage.addEventListener('pointerleave', end);
 })();
 
 /* ============================================================
@@ -3221,14 +3311,14 @@ function renderRailScreen() {
   document.getElementById('woodenRailTrack').innerHTML = `
     <div class="continuous-wood-bar"></div>
     ${hangers.length ? hangers.map((p, idx) => `
-      <div class="rail-item" onclick="openBySku('${p.sku}')">
+      <div class="rail-item" onclick="openBySku('${escapeJsArg(p.sku)}')">
         <div class="rail-swing-body" data-pidx="${idx}">
           ${hookSvg}
           <div class="rail-garment-box">${renderSmartImgHtml(imgOf(p, 'main', 450), p.name, true)}</div>
         </div>
         <div class="item-meta">
-          <div class="item-name">${p.name}</div>
-          <div class="item-sub"><span>${CFG.CURRENCY||'৳'}${p.price.toLocaleString()}</span><span class="micro-sku">${p.sku}</span></div>
+          <div class="item-name">${escapeHtml(p.name)}</div>
+          <div class="item-sub"><span>${CFG.CURRENCY||'৳'}${p.price.toLocaleString()}</span><span class="micro-sku">${escapeHtml(p.sku)}</span></div>
         </div>
       </div>
     `).join('') : '<div style="padding:36px 8px;color:var(--muted);font-size:13px;">এই ক্যাটাগরিতে পোশাক নেই</div>'}
@@ -3240,29 +3330,55 @@ function renderRailScreen() {
   document.getElementById('shelfTrack').innerHTML = `
     <div class="shelf-ledge-line"></div>
     ${shelf.length ? shelf.map(p => `
-      <div class="shelf-item" onclick="openBySku('${p.sku}')">
+      <div class="shelf-item" onclick="openBySku('${escapeJsArg(p.sku)}')">
         <div class="shelf-item-box">${renderSmartImgHtml(imgOf(p, 'main', 450), p.name, true)}</div>
         <div class="shelf-pedestal-cap"></div>
-        <div class="item-meta"><div class="item-name">${p.name}</div><div class="item-sub"><span>${CFG.CURRENCY||'৳'}${p.price.toLocaleString()}</span></div></div>
+        <div class="item-meta"><div class="item-name">${escapeHtml(p.name)}</div><div class="item-sub"><span>${CFG.CURRENCY||'৳'}${p.price.toLocaleString()}</span></div></div>
       </div>
     `).join('') : '<div style="padding:34px 8px;color:var(--muted);font-size:13px;">শোকেসে নতুন অ্যাক্সেসরিজ যোগ করুন</div>'}
   `;
 }
-function railPendulumImpulse(force) { pendulumItems.forEach((it, idx) => setTimeout(() => { it.vel += force * 0.11; }, idx * 45)); }
+let railPendulumRafId = 0;
+let wakeRailPendulum = function() {};
+function railPendulumImpulse(force) {
+  pendulumItems.forEach((it, idx) => setTimeout(() => {
+    it.vel += force * 0.11;
+    wakeRailPendulum();
+  }, idx * 45));
+}
 function initRailPendulumPhysics() {
   const sc = document.getElementById('woodenRailScroll'); if (!sc) return;
   function step() {
+    const railActive = document.getElementById('screenRail')?.classList.contains('active');
+    if (document.hidden || !railActive) {
+      railPendulumRafId = 0;
+      return;
+    }
     const dx = sc.scrollLeft - lastRailScroll; lastRailScroll = sc.scrollLeft;
     const torque = Math.max(-14, Math.min(14, dx * 0.34));
-    pendulumItems.forEach((it, idx) => {
+    let anyMoving = Math.abs(dx) > 0.15;
+    for (let idx = 0; idx < pendulumItems.length; idx++) {
+      const it = pendulumItems[idx];
       it.vel += torque * (0.28 + (idx % 2) * 0.05) - it.stiffness * it.angle;
       it.vel *= it.damping;
       it.angle = Math.max(-16, Math.min(16, it.angle + it.vel));
-      if (Math.abs(it.angle) > 0.03 || Math.abs(it.vel) > 0.03) it.el.style.transform = `rotate(${it.angle.toFixed(2)}deg)`;
-    });
-    requestAnimationFrame(step);
+      if (Math.abs(it.angle) > 0.03 || Math.abs(it.vel) > 0.03) {
+        it.el.style.transform = `rotate(${it.angle.toFixed(2)}deg)`;
+        anyMoving = true;
+      } else if (it.angle !== 0) {
+        it.angle = 0; it.vel = 0;
+        it.el.style.transform = 'rotate(0deg)';
+      }
+    }
+    if (anyMoving) railPendulumRafId = requestAnimationFrame(step);
+    else railPendulumRafId = 0;
   }
-  requestAnimationFrame(step);
+  wakeRailPendulum = function() {
+    if (!railPendulumRafId && !document.hidden && document.getElementById('screenRail')?.classList.contains('active')) {
+      railPendulumRafId = requestAnimationFrame(step);
+    }
+  };
+  sc.addEventListener('scroll', wakeRailPendulum, { passive: true });
 }
 
 /* ============================================================
@@ -3376,9 +3492,9 @@ function openProductDetail(p, preSize) {
   if (related.length) {
     csBlock.style.display = 'block';
     document.getElementById('crossSellRow').innerHTML = related.map(r => `
-      <div class="cross-card" onclick="openBySku('${r.sku}')">
+      <div class="cross-card" onclick="openBySku('${escapeJsArg(r.sku)}')">
         ${renderSmartImgHtml(imgOf(r, 'main'), r.name, true)}
-        <div style="font-size:11px;font-weight:600;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.name}</div>
+        <div style="font-size:11px;font-weight:600;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(r.name)}</div>
         <div style="font-size:11.5px;color:var(--burgundy);font-weight:700;">৳${r.price.toLocaleString()}</div>
       </div>
     `).join('');
@@ -3763,10 +3879,10 @@ function triggerOrigamiPack() {
       syncStudioBackdrop(curDetailAngle, true);
       gsap.set(bags, { y: 260, scaleX: 0.9, scaleY: 0.9, opacity: 0, rotation: 0 });
       gsap.fromTo(wrap,
-        { x: 0, y: 12, scaleX: 0.95, scaleY: 0.95, rotation: 0, opacity: 0 },
-        { x: 0, y: 0, scaleX: 1, scaleY: 1, rotation: 0, opacity: 1, duration: 0.38, ease: 'power3.out' }
+        { x: 0, y: 6, scaleX: 0.98, scaleY: 0.98, rotation: 0, opacity: 0 },
+        { x: 0, y: 0, scaleX: 1, scaleY: 1, rotation: 0, opacity: 1, duration: 0.42, ease: 'power2.out' }
       );
-      btn.disabled = false; btn.textContent = '🛍️ ব্যাগে রাখুন';
+      btn.disabled = false; btn.textContent = SITE_LANG === 'en' ? '🛍️ Add to Bag' : '🛍️ ব্যাগে রাখুন';
       showToast(`✓ ${curDetail.name} (${curDetailSize}) ব্যাগে প্যাক হয়েছে!`);
     }
   });
@@ -4013,9 +4129,9 @@ async function buildProductShareCanvasBlob(p) {
   return await new Promise(resolve => cv.toBlob(blob => resolve(blob), 'image/png'));
 }
 
-async function shareCurrentProduct() {
-  if (!curDetail) return;
-  const p = curDetail;
+async function shareCurrentProduct(targetProduct) {
+  const p = targetProduct || curDetail;
+  if (!p) return;
   const szTxt = (p.sizes || ['Free Size']).join(', ');
   const shareText =
     `✨ *DHALUA BIG BAZAR*\n` +
@@ -4069,7 +4185,7 @@ function syncSavedCartWithCatalog() {
     const avail = getAvailableStock(live.sku);
     if (avail > 0 && it.qty > avail) { it.qty = avail; changed = true; }
   });
-  if (changed) localStorage.setItem('dbb_cart_v4', JSON.stringify(cart));
+  if (changed) safeStorageSet(localStorage, 'dbb_cart_v4', JSON.stringify(cart));
 }
 
 function getAvailableStock(sku) {
@@ -4097,7 +4213,7 @@ function addItemToCart(p, size, color, silentVoice) {
   const idx = cart.findIndex(x => x.sku === p.sku && x.size === size && (x.color || '') === (color || ''));
   if (idx >= 0) cart[idx].qty += 1;
   else cart.push({ sku: p.sku, name: p.name, price: p.price, size, color: color || '', qty: 1, img: imgOf(p, 'main') });
-  localStorage.setItem('dbb_cart_v4', JSON.stringify(cart));
+  safeStorageSet(localStorage, 'dbb_cart_v4', JSON.stringify(cart));
   syncBadges(true);
   if (!silentVoice) speakCartAddition(p);
   return true;
@@ -4130,7 +4246,7 @@ function adjustCart(idx, delta) {
   }
   cart[idx].qty += delta;
   if (cart[idx].qty <= 0) cart.splice(idx, 1);
-  localStorage.setItem('dbb_cart_v4', JSON.stringify(cart));
+  safeStorageSet(localStorage, 'dbb_cart_v4', JSON.stringify(cart));
   syncBadges(); renderBagSheet();
 }
 function setDeliv(z) { deliveryZone = z; renderBagSheet(); }
@@ -4277,7 +4393,7 @@ function clearBagAfterWa() {
   if (!confirm('শপিং ব্যাগটি খালি করতে চান?')) return;
   cart = [];
   appliedCoupon = null;
-  localStorage.setItem('dbb_cart_v4', '[]');
+  safeStorageSet(localStorage, 'dbb_cart_v4', '[]');
   syncBadges();
   renderBagSheet();
   showToast('✓ শপিং ব্যাগ খালি করা হয়েছে');
@@ -4296,7 +4412,7 @@ function orderBagInWhatsApp(e) {
 
   if (cName || cPhone || cAddr) {
     savedCustProfile = { customerName: cName, phone: cPhone, address: cAddr, paymentMethod: cPay, deliveryZone };
-    localStorage.setItem('dbb_customer_profile_v61', JSON.stringify(savedCustProfile));
+    safeStorageSet(localStorage, 'dbb_customer_profile_v61', JSON.stringify(savedCustProfile));
   }
 
   const lines = cart.map((it, i) =>
@@ -4344,7 +4460,7 @@ async function submitBoutiqueOrder(e) {
     customerName: rawName, phone: normPhone, address: rawAddr,
     paymentMethod: document.getElementById('oPay').value, deliveryZone
   };
-  localStorage.setItem('dbb_customer_profile_v61', JSON.stringify(savedCustProfile));
+  safeStorageSet(localStorage, 'dbb_customer_profile_v61', JSON.stringify(savedCustProfile));
   const payload = {
     action: 'createOrder',
     customerName: rawName, phone: normPhone, address: rawAddr,
@@ -4387,10 +4503,10 @@ async function submitBoutiqueOrder(e) {
   const savedOrder = { orderId, date: nowDate, status: 'Pending', ...payload };
   localOrders.unshift(savedOrder);
   localOrders = localOrders.slice(0, 12);
-  localStorage.setItem('dbb_orders_v4', JSON.stringify(localOrders));
+  safeStorageSet(localStorage, 'dbb_orders_v4', JSON.stringify(localOrders));
 
   cart = []; appliedCoupon = null;
-  localStorage.setItem('dbb_cart_v4', '[]');
+  safeStorageSet(localStorage, 'dbb_cart_v4', '[]');
   syncBadges(); closeOverlay('bagOverlay');
   showThermalReceipt(savedOrder);
 }
@@ -4525,7 +4641,7 @@ function toggleWish(sku) {
   const idx = wishlist.indexOf(sku);
   if (idx >= 0) { wishlist.splice(idx, 1); showToast('পছন্দের তালিকা থেকে সরানো হয়েছে'); }
   else { wishlist.push(sku); haptic(8); showToast('♥ পছন্দের তালিকায় সেভ হয়েছে'); }
-  localStorage.setItem('dbb_wish_v4', JSON.stringify(wishlist));
+  safeStorageSet(localStorage, 'dbb_wish_v4', JSON.stringify(wishlist));
   syncBadges(); renderShopGrid();
 }
 function toggleCurrentWishlist() {
@@ -4538,14 +4654,14 @@ function toggleCurrentWishlist() {
 function openWishlistModal() {
   const items = PRODUCTS.filter(p => wishlist.includes(p.sku));
   document.getElementById('wishBody').innerHTML = items.length ? items.map(p => `
-    <div class="bag-list-item" style="cursor:pointer;" onclick="closeOverlay('wishOverlay'); openBySku('${p.sku}');">
-      <div class="bag-list-thumb"><img src="${imgOf(p, 'main')}" alt="${p.name}" /></div>
+    <div class="bag-list-item" style="cursor:pointer;" onclick="closeOverlay('wishOverlay'); openBySku('${escapeJsArg(p.sku)}');">
+      <div class="bag-list-thumb"><img src="${imgOf(p, 'main')}" alt="${escapeHtml(p.name)}" decoding="async" /></div>
       <div style="flex:1;">
-        <div style="font-weight:600;font-size:13.5px;">${p.name}</div>
-        <div style="font-size:12px;color:var(--burgundy);font-weight:700;">৳${p.price.toLocaleString()} • ${p.sku}</div>
+        <div style="font-weight:600;font-size:13.5px;">${escapeHtml(p.name)}</div>
+        <div style="font-size:12px;color:var(--burgundy);font-weight:700;">৳${p.price.toLocaleString()} • ${escapeHtml(p.sku)}</div>
       </div>
-      <button class="circle-ghost" style="${compareList.includes(p.sku) ? 'background:var(--burgundy);color:#F5F1E8;' : ''}" onclick="event.stopPropagation(); toggleCompareSku('${p.sku}'); openWishlistModal();" title="তুলনা করুন">⚖️</button>
-      <button class="circle-ghost" onclick="event.stopPropagation(); toggleWish('${p.sku}'); openWishlistModal();">✕</button>
+      <button class="circle-ghost" style="${compareList.includes(p.sku) ? 'background:var(--burgundy);color:#F5F1E8;' : ''}" onclick="event.stopPropagation(); toggleCompareSku('${escapeJsArg(p.sku)}'); openWishlistModal();" title="তুলনা করুন">⚖️</button>
+      <button class="circle-ghost" onclick="event.stopPropagation(); toggleWish('${escapeJsArg(p.sku)}'); openWishlistModal();">✕</button>
     </div>
   `).join('') : '<p style="text-align:center;color:var(--muted);padding:20px 0;">এখনো কোনো পছন্দের পণ্য সেভ করা হয়নি।</p>';
   openModalOverlay('wishOverlay');
@@ -4701,7 +4817,7 @@ window.addEventListener('popstate', () => {
 
 // Play velvet curtain once per session (and replayable anytime via logo!)
 if (!sessionStorage.getItem('dbb_curtain_seen')) {
-  sessionStorage.setItem('dbb_curtain_seen', '1');
+  safeStorageSet(sessionStorage, 'dbb_curtain_seen', '1');
   startCurtainCanvas();
 } else {
   document.getElementById('curtainOverlay').classList.add('done');
@@ -4713,7 +4829,7 @@ initStore();
    ============================================================ */
 function toggleSiteLang() {
   SITE_LANG = SITE_LANG === 'bn' ? 'en' : 'bn';
-  localStorage.setItem('dbb_lang_v60', SITE_LANG);
+  safeStorageSet(localStorage, 'dbb_lang_v60', SITE_LANG);
   haptic(6);
   applyLanguageUI();
   renderShopCats();
@@ -4754,9 +4870,40 @@ function applyLanguageUI() {
     : '';
   document.getElementById('promoRibbon').innerHTML = `
     <span>🚚 <strong>৳${STORE_META.freeDeliveryMin.toLocaleString()}+</strong> ${t('freeDeliv')}</span>
-    ${activeCp ? `<span>•</span><span>${t('couponLbl')}: <strong>${activeCp.code}</strong> (${activeCp.type==='PERCENT' ? activeCp.value+'%' : '৳'+activeCp.value} ${t('offLbl')})</span>` : ''}
+    ${activeCp ? `<span>•</span><span>${t('couponLbl')}: <strong>${escapeHtml(activeCp.code)}</strong> (${activeCp.type==='PERCENT' ? activeCp.value+'%' : '৳'+activeCp.value} ${t('offLbl')})</span>` : ''}
     ${comboTxt}
   `;
+
+  // V6.3.6 Complete EN/BN sync for V6.3–V6.3.6 boutique controls
+  const isEn = SITE_LANG === 'en';
+  setTxt('filterToggleLabel', isEn ? '🎛️ Filters' : '🎛️ ফিল্টার');
+  setTxt('filterQuickResetBtn', isEn ? '✕ Reset' : '✕ রিসেট');
+  setTxt('viewBtnHanger', isEn ? '🧥 Hanger' : '🧥 হ্যাঙ্গার');
+  setTxt('viewBtnModel', isEn ? '✨ Model' : '✨ মডেল');
+  setTxt('qfStockBtn', isEn ? '✓ In Stock' : '✓ স্টকে আছে');
+  setTxt('lookbookTitleTxt', isEn ? '🎞️ Lookbook Gallery (Tap any look)' : '🎞️ লুকবুক গ্যালারি (সরাসরি ট্যাপ করে দেখুন)');
+
+  const budLabels = isEn
+    ? { all: 'All Prices', u2000: 'Under ৳2,000', '2k35k': '৳2,000–3,500', o3500: '৳3,500+' }
+    : { all: 'সব দাম', u2000: '৳২,০০০-এর নিচে', '2k35k': '৳২,০০০–৩,৫০০', o3500: '৳৩,৫০০+' };
+  document.querySelectorAll('#shopQuickFilterStrip .qf-pill[data-budget]').forEach(b => {
+    if (budLabels[b.dataset.budget]) b.textContent = budLabels[b.dataset.budget];
+  });
+  const occLabels = isEn
+    ? { all: 'All Occasions', formal: '💼 Office / Formal', party: '✨ Party / Festive', casual: '🌿 Daily / Casual' }
+    : { all: 'সব উপলক্ষ', formal: '💼 অফিস / ফরমাল', party: '✨ দাওয়াত / পার্টি', casual: '🌿 দৈনন্দিন / ক্যাজুয়াল' };
+  document.querySelectorAll('#shopOccasionStrip .qf-pill[data-occ]').forEach(b => {
+    if (occLabels[b.dataset.occ]) b.textContent = occLabels[b.dataset.occ];
+  });
+  const fdLbls = document.querySelectorAll('#shopFilterDrawer .fd-label');
+  const fdTxts = isEn ? ['Stock & Budget', 'Occasion', 'Color Mood'] : ['স্টক ও বাজেট', 'উপলক্ষ', 'রঙের পছন্দ'];
+  fdLbls.forEach((el, i) => { if (fdTxts[i]) el.textContent = fdTxts[i]; });
+  const fdRes = document.querySelector('#shopFilterDrawer .fd-reset-btn');
+  const fdDone = document.querySelector('#shopFilterDrawer .fd-done-btn');
+  if (fdRes) fdRes.textContent = isEn ? '↺ Clear All Filters' : '↺ সব ফিল্টার ক্লিয়ার';
+  if (fdDone) fdDone.textContent = isEn ? '✓ Apply' : '✓ দেখুন';
+  renderRunwayDock();
+  if (curDetail) renderDetailCareBadges(curDetail);
 }
 
 function renderFlashSaleBanner() {
@@ -4879,7 +5026,7 @@ async function submitSecretAdminPin() {
       body: JSON.stringify({ action: 'verifyPin', pin })
     })).json();
     if (res.ok) {
-      sessionStorage.setItem('dbb_admin_pin_v62', pin);
+      safeStorageSet(sessionStorage, 'dbb_admin_pin_v62', pin);
       closeSecretPinModal();
       openEmbeddedAdminStudio();
     } else {
@@ -4930,7 +5077,7 @@ async function refreshLiveCatalogFresh() {
     const wrap = await res.json();
     if (wrap && wrap.ok && wrap.data) {
       lastCatalogSyncAt = Date.now();
-      localStorage.setItem('dbb_drive_catalog_v635', JSON.stringify(wrap.data));
+      safeStorageSet(localStorage, 'dbb_drive_catalog_v636', JSON.stringify(wrap.data));
       applyCatalogData(wrap.data);
     }
   } catch (e) {
@@ -4961,6 +5108,8 @@ window.addEventListener('message', e => {
 // Smart 3-minute tab-focus background sync (catches edits from another phone or direct Sheet edits)
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
+  wakeArchwayDust();
+  wakeRailPendulum();
   const adminOpen = document.getElementById('adminEmbedOverlay')?.classList.contains('open');
   if (adminOpen) return;
   if (lastCatalogSyncAt > 0 && (Date.now() - lastCatalogSyncAt) >= 180000) {
@@ -4970,7 +5119,7 @@ document.addEventListener('visibilitychange', () => {
 
 // Zero-cost instant cross-tab sync when catalog updates in another tab of the same browser
 window.addEventListener('storage', e => {
-  if (e.key !== 'dbb_drive_catalog_v635' || !e.newValue) return;
+  if (e.key !== 'dbb_drive_catalog_v636' || !e.newValue) return;
   try {
     const parsed = JSON.parse(e.newValue);
     if (parsed && Array.isArray(parsed.products)) {
@@ -5042,7 +5191,7 @@ function applyCalculatedSize(sz) {
 function recordRecentlyViewed(sku) {
   if (!sku) return;
   recentViewed = [sku, ...recentViewed.filter(s => s !== sku)].slice(0, 8);
-  localStorage.setItem('dbb_recent_v61', JSON.stringify(recentViewed));
+  safeStorageSet(localStorage, 'dbb_recent_v61', JSON.stringify(recentViewed));
   renderRecentlyViewed();
 }
 
@@ -5066,10 +5215,10 @@ function renderRecentlyViewed() {
   const headEl = document.getElementById('recentHeading');
   if (headEl) headEl.textContent = SITE_LANG === 'en' ? '👀 Recently Viewed' : '👀 সম্প্রতি দেখেছেন';
   row.innerHTML = items.map(p => `
-    <div class="recent-card" onclick="openBySku('${p.sku}')">
+    <div class="recent-card" onclick="openBySku('${escapeJsArg(p.sku)}')">
       <div class="recent-card-img">${renderSmartImgHtml(imgOf(p, 'main', 260), p.name, true)}</div>
       <div class="recent-card-body">
-        <div class="recent-card-name">${p.name}</div>
+        <div class="recent-card-name">${escapeHtml(p.name)}</div>
         <div class="recent-card-price">৳${p.price.toLocaleString()}</div>
       </div>
     </div>
@@ -5089,7 +5238,7 @@ function scheduleCartReminder() {
         ? `🛍️ ${qty} item${qty > 1 ? 's' : ''} in bag`
         : `🛍️ ব্যাগে ${qty}টি পণ্য`;
       pill.classList.add('show');
-      sessionStorage.setItem('dbb_cart_rem_seen', '1');
+      safeStorageSet(sessionStorage, 'dbb_cart_rem_seen', '1');
       setTimeout(() => pill.classList.remove('show'), 9500);
     }
   }, 2800);
@@ -5475,21 +5624,20 @@ function layoutHeroRunway(animate, dragRatio) {
     const absR = Math.abs(r);
     let tPos;
     if (absR === 0) {
-      tPos = { x: 0, y: 0, scale: 1.0, opacity: 1, zIndex: 5, filter: 'blur(0px)' };
+      tPos = { x: 0, y: 0, scale: 1.0, opacity: 1, zIndex: 5 };
     } else if (absR <= 1) {
       const sign = r < 0 ? -1 : 1;
       tPos = {
         x: sign * stageW * 0.34 * absR,
         y: -26 * absR,
         scale: 1.0 - 0.42 * absR,
-        opacity: 1 - 0.34 * absR,
-        zIndex: 3,
-        filter: `blur(${(1.2 * absR).toFixed(1)}px)`
+        opacity: 1 - 0.40 * absR,
+        zIndex: 3
       };
     } else {
       tPos = {
         x: r < 0 ? -stageW * 0.62 : stageW * 0.62,
-        y: -44, scale: 0.42, opacity: 0, zIndex: 1, filter: 'blur(2.5px)'
+        y: -44, scale: 0.42, opacity: 0, zIndex: 1
       };
     }
 
@@ -5498,16 +5646,15 @@ function layoutHeroRunway(animate, dragRatio) {
     if (HAS_GSAP && animate) {
       gsap.to(fig, {
         x: tPos.x, y: tPos.y, scale: tPos.scale, opacity: tPos.opacity,
-        filter: tPos.filter, duration: 0.58, ease: 'power3.out', force3D: true, overwrite: 'auto'
+        duration: 0.54, ease: 'power3.out', force3D: true, overwrite: 'auto'
       });
     } else if (HAS_GSAP) {
       gsap.set(fig, {
-        x: tPos.x, y: tPos.y, scale: tPos.scale, opacity: tPos.opacity,
-        filter: tPos.filter, force3D: true
+        x: tPos.x, y: tPos.y, scale: tPos.scale, opacity: tPos.opacity, force3D: true
       });
     } else {
       fig.style.transform = `translate3d(${tPos.x}px, ${tPos.y}px, 0) scale(${tPos.scale})`;
-      fig.style.opacity = tPos.opacity; fig.style.filter = tPos.filter;
+      fig.style.opacity = tPos.opacity;
     }
   });
 }
@@ -5602,7 +5749,7 @@ function syncVoiceBtnUI() {
 
 function toggleCartVoice() {
   voiceEnabled = !voiceEnabled;
-  localStorage.setItem('dbb_voice_enabled_v62', voiceEnabled ? '1' : '0');
+  safeStorageSet(localStorage, 'dbb_voice_enabled_v62', voiceEnabled ? '1' : '0');
   syncVoiceBtnUI();
   if (!voiceEnabled && 'speechSynthesis' in window) {
     try { window.speechSynthesis.cancel(); } catch (e) {}
@@ -5968,10 +6115,10 @@ function applyLightboxFocus(fid) {
            + BUDGET/STOCK PILLS + FABRIC CARE BADGES
            + SHOWROOM RESERVE + 2-DRESS COMPARE WHATSAPP CARD
    ============================================================ */
-let shopViewMode = localStorage.getItem('dbb_shop_view_v631') === 'model' ? 'model' : 'hanger';
+let shopViewMode = safeStorageGet(localStorage, 'dbb_shop_view_v631', 'hanger') === 'model' ? 'model' : 'hanger';
 let shopInStockOnly = false;
 let shopBudget = 'all';
-let compareList = JSON.parse(sessionStorage.getItem('dbb_compare_v631') || '[]');
+let compareList = safeJsonParse(safeStorageGet(sessionStorage, 'dbb_compare_v631', '[]'), []);
 
 function syncDeviceLayoutMode() {
   const w = window.innerWidth || 390;
@@ -5993,7 +6140,7 @@ window.addEventListener('resize', () => {
 
 function setShopViewMode(mode) {
   shopViewMode = mode === 'model' ? 'model' : 'hanger';
-  localStorage.setItem('dbb_shop_view_v631', shopViewMode);
+  safeStorageSet(localStorage, 'dbb_shop_view_v631', shopViewMode);
   document.getElementById('viewBtnHanger')?.classList.toggle('active', shopViewMode === 'hanger');
   document.getElementById('viewBtnModel')?.classList.toggle('active', shopViewMode === 'model');
   haptic(6);
@@ -6055,15 +6202,15 @@ function renderDetailCareBadges(p) {
 }
 
 /* ---- SHOWROOM RESERVE (1-TAP WHATSAPP) ---- */
-function reserveInShowroom() {
-  if (!curDetail) return;
-  const p = curDetail;
+function reserveInShowroom(targetProduct, overrideSize, overrideColor) {
+  const p = targetProduct || curDetail;
+  if (!p) return;
   if (getAvailableStock(p.sku) <= 0) {
     showToast(`⚠️ ${p.name} বর্তমানে স্টকে নেই!`);
     return;
   }
-  const sz = curDetailSize || (p.sizes && p.sizes[0]) || 'Free Size';
-  const clr = curDetailColor || (p.colors && p.colors[0] ? p.colors[0].name : '');
+  const sz = overrideSize || (!targetProduct ? curDetailSize : '') || (p.sizes && p.sizes[0]) || 'Free Size';
+  const clr = overrideColor || (!targetProduct ? curDetailColor : '') || (p.colors && p.colors[0] ? p.colors[0].name : '');
   const txt =
     `আসসালামু আলাইকুম, আমি *DHALUA BIG BAZAR* শোরুমে এসে এই ড্রেসটি দেখে নিতে চাই—অনুগ্রহ করে ১ পিস রিজার্ভ করে রাখবেন:\n\n` +
     `• পণ্য: *${p.name}*\n` +
@@ -6080,7 +6227,7 @@ function reserveInShowroom() {
 /* ---- 2-DRESS SIDE-BY-SIDE COMPARE + "কোনটা ভালো?" WHATSAPP CARD ---- */
 function syncCompareFloatBar() {
   compareList = compareList.filter(sku => PRODUCTS.some(p => p.sku === sku));
-  sessionStorage.setItem('dbb_compare_v631', JSON.stringify(compareList));
+  safeStorageSet(sessionStorage, 'dbb_compare_v631', JSON.stringify(compareList));
   const bar = document.getElementById('compareFloatBar');
   const txt = document.getElementById('cmpFloatText');
   const btn = document.getElementById('cmpGoBtn');
@@ -6396,26 +6543,36 @@ function detectProductColorMoods(p) {
 }
 
 /* ---- RUNWAY LOOKBOOK FILMSTRIP ---- */
-function renderRunwayLookbook() {
+let lastLookbookSig = '';
+function renderRunwayLookbook(forceRebuild) {
   const wrap = document.getElementById('runwayLookbookWrap');
   const track = document.getElementById('runwayLookbookTrack');
   const cnt = document.getElementById('lookbookCount');
   if (!wrap || !track) return;
   if (!RUNWAY.length) {
     wrap.style.display = 'none';
+    lastLookbookSig = '';
     return;
   }
   wrap.style.display = 'block';
-  if (cnt) cnt.textContent = `${RUNWAY.length} টি লুক`;
-  track.innerHTML = RUNWAY.map((p, i) => `
-    <div class="lb-thumb-card ${i === runwayIdx ? 'active' : ''}" data-lbidx="${i}" onclick="jumpToRunwayLook(${i})">
-      <div class="lb-thumb-img">${renderSmartImgHtml(imgOf(p, 'runway', 260), p.name, true)}</div>
-      <div class="lb-thumb-name">${escapeHtml(p.name)}</div>
-      <div class="lb-thumb-price">${CFG.CURRENCY || '৳'}${p.price.toLocaleString()}</div>
-    </div>
-  `).join('');
+  if (cnt) cnt.textContent = SITE_LANG === 'en' ? `${RUNWAY.length} Looks` : `${RUNWAY.length} টি লুক`;
+  const sig = RUNWAY.map(p => `${p.sku}:${p.price}:${imgOf(p, 'runway', 260)}`).join('|');
+  if (forceRebuild || sig !== lastLookbookSig || track.children.length !== RUNWAY.length) {
+    lastLookbookSig = sig;
+    track.innerHTML = RUNWAY.map((p, i) => `
+      <div class="lb-thumb-card ${i === runwayIdx ? 'active' : ''}" data-lbidx="${i}" onclick="jumpToRunwayLook(${i})">
+        <div class="lb-thumb-img">${renderSmartImgHtml(imgOf(p, 'runway', 260), p.name, true)}</div>
+        <div class="lb-thumb-name">${escapeHtml(p.name)}</div>
+        <div class="lb-thumb-price">${CFG.CURRENCY || '৳'}${p.price.toLocaleString()}</div>
+      </div>
+    `).join('');
+  } else {
+    Array.from(track.children).forEach((card, i) => {
+      card.classList.toggle('active', i === runwayIdx);
+    });
+  }
   // Horizontal-only scroll inside lookbook track — NEVER scrolls the page downward!
-  const activeCard = track.querySelector('.lb-thumb-card.active');
+  const activeCard = track.children[runwayIdx];
   if (activeCard) {
     const targetLeft = Math.max(0, activeCard.offsetLeft - (track.clientWidth / 2) + (activeCard.offsetWidth / 2));
     try { track.scrollTo({ left: targetLeft, behavior: 'smooth' }); }
@@ -6469,18 +6626,15 @@ function applyRunwayQuickFocus(fid) {
 function reserveSkuInShowroom(sku, size) {
   const p = PRODUCTS.find(x => x.sku === sku);
   if (!p) return;
-  curDetail = p;
-  curDetailSize = size || (p.sizes && p.sizes[0]) || 'Free Size';
-  curDetailColor = (p.colors && p.colors[0]) ? p.colors[0].name : '';
-  reserveInShowroom();
+  const sz = size || (p.sizes && p.sizes[0]) || 'Free Size';
+  const clr = (p.colors && p.colors[0]) ? p.colors[0].name : '';
+  reserveInShowroom(p, sz, clr);
 }
 
 function shareProductBySku(sku) {
   const p = PRODUCTS.find(x => x.sku === sku);
   if (!p) return;
-  const prev = curDetail;
-  curDetail = p;
-  shareCurrentProduct().finally(() => { if (prev && document.getElementById('detailOverlay')?.classList.contains('open')) curDetail = prev; });
+  shareCurrentProduct(p);
 }
 
 /* ---- LIGHTBOX DAY / SHOWROOM / NIGHT PARTY LIGHTING PREVIEW ---- */
@@ -6613,9 +6767,9 @@ function updateShowroomLiveBadges() {
 
   const resBtn = document.getElementById('detailReserveBtn');
   if (resBtn) {
-    resBtn.textContent = isOpen
-      ? '🏬 শোরুমে দেখে নিন (এখন খোলা • ১ পিস রিজার্ভ)'
-      : '🏬 শোরুমে দেখে নিন (সকাল ১০টায় খুলবে • রিজার্ভ)';
+    resBtn.textContent = SITE_LANG === 'en'
+      ? (isOpen ? '🏬 Reserve in Showroom (Open Now)' : '🏬 Reserve in Showroom (Opens 10 AM)')
+      : (isOpen ? '🏬 শোরুমে দেখে নিন (এখন খোলা • ১ পিস রিজার্ভ)' : '🏬 শোরুমে দেখে নিন (সকাল ১০টায় খুলবে • রিজার্ভ)');
   }
 }
 updateShowroomLiveBadges();
