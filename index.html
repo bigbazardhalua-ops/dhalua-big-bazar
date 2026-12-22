@@ -971,18 +971,139 @@ window.DBB_CONFIG = {
     .detail-runway-cta:active { transform: scale(0.985); }
 
   
-    /* V6.2.3 Compact 360px-390px Mobile Header Protection */
-    @media (max-width: 400px) {
+    /* V6.3 Mobile Header Protection (up to 460px — zero bag icon clipping!) */
+    @media (max-width: 460px) {
       .top-bar { padding: 8px 10px 7px; gap: 5px; }
-      .logo-script { font-size: 22px; }
-      .top-tabs { gap: 10px; }
+      .logo-script { font-size: 21px; }
+      .top-tabs { gap: 9px; min-width: 0; }
       .top-tab { font-size: 12.5px; padding: 4px 1px 5px; }
-      .top-right { gap: 4px; }
+      .top-right { gap: 4px; padding-right: 3px; flex-shrink: 0; }
       .lang-pill { padding: 3px 6px; font-size: 10px; }
       .voice-pill { padding: 3px 5px; font-size: 11px; }
       .icon-btn { padding: 3px; }
       .icon-btn svg { width: 17px; height: 17px; }
+      .dot-badge { top: -3px; right: -3px; min-width: 15px; height: 15px; font-size: 9px; }
     }
+    @media (max-width: 365px) {
+      .top-bar { padding: 7px 7px 6px; gap: 3px; }
+      .logo-script { font-size: 19px; }
+      .top-tabs { gap: 6px; }
+      .top-tab { font-size: 11.5px; }
+      .top-right { gap: 2px; padding-right: 2px; }
+      .icon-btn { padding: 2px; }
+      .icon-btn svg { width: 16px; height: 16px; }
+    }
+
+    /* V6.3 Runway Back-View Visual Hint Pill */
+    .stage-micro-btn.has-back-hint {
+      width: auto; padding: 0 11px; border-radius: 999px; gap: 4px;
+      border: 1.5px solid rgba(200,162,74,0.85); background: rgba(255,253,249,0.95);
+      color: var(--burgundy); font-size: 11.5px; font-weight: 700;
+      box-shadow: 0 3px 10px rgba(74,18,33,0.14);
+    }
+    .stage-micro-btn.has-back-hint.showing-back {
+      background: var(--burgundy); color: #F3E9D2; border-color: var(--gold);
+    }
+
+    /* V6.3 Quick-Focus Zoom Bar (Detail & Lightbox) */
+    .focus-zoom-bar {
+      display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+      gap: 6px; margin: 4px 0 8px;
+    }
+    .focus-pill {
+      padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(200,162,74,0.5);
+      background: #FAF7F0; color: var(--burgundy); font-family: inherit;
+      font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.18s;
+      white-space: nowrap;
+    }
+    .focus-pill.active {
+      background: var(--burgundy); color: #F5F1E8; border-color: var(--burgundy);
+    }
+
+    /* V6.3 Fullscreen Photo Viewer (Lightbox) + 2-Finger Pinch-Zoom */
+    .lightbox-overlay {
+      position: fixed; inset: 0; z-index: 650;
+      background: #1A0A0F; color: #F5F1E8;
+      display: none; flex-direction: column;
+      touch-action: none; overscroll-behavior: contain;
+    }
+    .lightbox-overlay.open { display: flex; }
+    .lb-topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; background: rgba(26,10,15,0.92);
+      border-bottom: 1px solid rgba(200,162,74,0.22); flex-shrink: 0;
+    }
+    .lb-back-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 7px 13px; border-radius: 999px;
+      border: 1px solid rgba(200,162,74,0.65); background: rgba(74,18,33,0.9);
+      color: #F5F1E8; font-family: inherit; font-size: 13px; font-weight: 700;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .lb-back-btn:active { transform: scale(0.95); }
+    .lb-title-wrap { flex: 1; min-width: 0; text-align: center; }
+    .lb-title {
+      font-size: 13px; font-weight: 700; color: #F5F1E8;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .lb-sub { font-size: 10.5px; color: #E5C983; }
+    .lb-zoom-ctrls { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .lb-zbtn {
+      min-width: 30px; height: 30px; padding: 0 7px; border-radius: 999px;
+      border: 1px solid rgba(245,241,232,0.28); background: rgba(255,255,255,0.10);
+      color: #F5F1E8; font-family: inherit; font-size: 13px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .lb-zbtn:active { background: rgba(200,162,74,0.35); }
+    .lb-stage {
+      flex: 1; position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 50% 45%, #FBF9F4 0%, #EDE5D8 72%, #DFD4C2 100%);
+      touch-action: none; user-select: none; -webkit-user-select: none;
+    }
+    .lb-transform {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      transform-origin: center center; will-change: transform;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .lb-transform.dragging { transition: none; }
+    .lb-transform img {
+      max-width: 96%; max-height: 94%; object-fit: contain;
+      pointer-events: none; -webkit-user-drag: none;
+      filter: drop-shadow(0 12px 24px rgba(38,18,14,0.18));
+    }
+    .lb-transform.quad-frame {
+      width: min(92vw, 72vh); height: min(92vw, 72vh); overflow: hidden; position: relative;
+    }
+    .lb-transform.quad-frame img {
+      position: absolute; width: 200%; height: 200%; max-width: none; max-height: none;
+      object-fit: cover; filter: none;
+    }
+    .lb-hint-pill {
+      position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+      background: rgba(26,10,15,0.72); color: #F5F1E8; font-size: 11px;
+      padding: 4px 12px; border-radius: 999px; pointer-events: none;
+      white-space: nowrap; backdrop-filter: blur(4px);
+    }
+    .lb-bottom {
+      padding: 8px 10px 12px; background: rgba(26,10,15,0.95);
+      border-top: 1px solid rgba(200,162,74,0.22); flex-shrink: 0;
+    }
+    .lb-pill-row {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      overflow-x: auto; scrollbar-width: none; padding: 3px 2px;
+    }
+    .lb-pill-row::-webkit-scrollbar { display: none; }
+    .lb-pill {
+      padding: 5px 11px; border-radius: 999px;
+      border: 1px solid rgba(245,241,232,0.25); background: rgba(255,255,255,0.08);
+      color: #F5F1E8; font-family: inherit; font-size: 11.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .lb-pill.active { background: #C8A24A; color: #240810; border-color: #C8A24A; font-weight: 700; }
+    .lb-pill.focus-type { border-color: rgba(200,162,74,0.5); color: #F3E9D2; font-size: 11px; padding: 4px 10px; }
+    .lb-pill.focus-type.active { background: #F5F1E8; color: #4A1221; border-color: #F5F1E8; }
 
   </style>
 </head>
@@ -1137,7 +1258,8 @@ window.DBB_CONFIG = {
       <span class="back-view-pill" id="backViewPill">পেছনের ভিউ (BACK)</span>
       <button class="stage-micro-btn tl" onclick="replayCurtain()" title="পর্দা ওপেনিং আবার দেখুন">↺</button>
       <button class="stage-micro-btn tr" id="autoPlayBtn" onclick="toggleRunwayAutoPlay()" title="অটো ফ্যাশন শো">▸</button>
-      <button class="stage-micro-btn br" onclick="toggleCenterModelTurn()" title="মডেল ঘোরান (Front ↔ Back)">↻</button>
+      <button class="stage-micro-btn bl" onclick="openCurrentRunwayLightbox()" title="ফুল স্ক্রিন ভিউ ও জুম">⛶</button>
+      <button class="stage-micro-btn br" id="runwayTurnBtn" onclick="toggleCenterModelTurn()" title="মডেল ঘোরান (Front ↔ Back)">↻</button>
     </div>
     <div class="runway-cat-bar" id="runwayCatStrip"></div>
     <div class="runway-nav-row">
@@ -1203,12 +1325,14 @@ window.DBB_CONFIG = {
       <div class="stage-garment-wrap" id="stageGarmentWrap"><img id="detailImg" src="" alt="Product" /></div>
       <div class="stage-bag-layer" id="stageBagFront"><img id="bagFrontImg" src="bag_front.webp" alt="Bag Front Mask" /></div>
 
+      <button class="stage-micro-btn tr" onclick="event.stopPropagation(); openCurrentDetailLightbox();" title="ফুল স্ক্রিন ভিউ ও পিঞ্চ-জুম">⛶</button>
       <button class="stage-micro-btn bl" id="zoomToggleBtn" onclick="event.stopPropagation(); toggleFabricZoom();" title="ফ্যাব্রিক জুম">🔍</button>
       <button class="stage-micro-btn br" onclick="event.stopPropagation(); spinDetail360();" title="ঘোরান">↻</button>
     </div>
 
-    <div class="stage-instruction" id="stageHint">কাপড় কাছে থেকে দেখতে 🔍 জুম চাপুন • ব্যাগে ভরতে বাটনে ট্যাপ করুন</div>
+    <div class="stage-instruction" id="stageHint">২ আঙুলে জুম বা ⛶ ফুল ভিউ চাপুন • বুক/বোতাম দেখতে নিচের ফোকাস ট্যাপ করুন</div>
     <div class="angle-pills" id="detailAngles"></div>
+    <div class="focus-zoom-bar" id="detailFocusBar"></div>
 
     <div class="detail-title-row">
       <h2 class="detail-title" id="detailName"></h2>
@@ -1279,6 +1403,30 @@ window.DBB_CONFIG = {
 </div>
 
 <!-- ==================== SHOPPING BAG & CHECKOUT SHEET ==================== -->
+<!-- ==================== V6.3 FULLSCREEN PHOTO VIEWER (PINCH-ZOOM + QUICK-FOCUS + BACK) ==================== -->
+<div class="lightbox-overlay" id="lightboxOverlay">
+  <div class="lb-topbar">
+    <button class="lb-back-btn" onclick="closeOverlay('lightboxOverlay')">← ব্যাক</button>
+    <div class="lb-title-wrap">
+      <div class="lb-title" id="lbTitle">Product</div>
+      <div class="lb-sub" id="lbSub">SKU</div>
+    </div>
+    <div class="lb-zoom-ctrls">
+      <button class="lb-zbtn" onclick="stepLightboxZoom(-0.6)" title="জুম আউট">−</button>
+      <button class="lb-zbtn" id="lbZoomResetBtn" onclick="resetLightboxTransform()" title="রিসেট">1x</button>
+      <button class="lb-zbtn" onclick="stepLightboxZoom(0.6)" title="জুম ইন">+</button>
+    </div>
+  </div>
+  <div class="lb-stage" id="lbStage">
+    <div class="lb-transform" id="lbTransform"><img id="lbImg" src="" alt="Full View" /></div>
+    <div class="lb-hint-pill" id="lbHint">২ আঙুলে জুম করুন বা ডাবল-ট্যাপ করুন</div>
+  </div>
+  <div class="lb-bottom">
+    <div class="lb-pill-row" id="lbFocusBar"></div>
+    <div class="lb-pill-row" id="lbAngleBar"></div>
+  </div>
+</div>
+
 <div class="sheet-overlay" id="bagOverlay" onclick="if(event.target===this) closeOverlay('bagOverlay')">
   <div class="atelier-sheet" id="bagSheet">
     <div class="sheet-head">
@@ -1682,7 +1830,7 @@ async function initStore() {
   }
 
   // 1. Instant 0ms load from browser cache, or show luxury shimmer skeleton on first visit
-  const cachedRaw = localStorage.getItem('dbb_drive_catalog_v623');
+  const cachedRaw = localStorage.getItem('dbb_drive_catalog_v630');
   if (cachedRaw) {
     try {
       const cJson = JSON.parse(cachedRaw);
@@ -1699,7 +1847,7 @@ async function initStore() {
     const wrap = await res.json();
     catalogLoaded = true;
     if (wrap && wrap.ok && wrap.data) {
-      localStorage.setItem('dbb_drive_catalog_v623', JSON.stringify(wrap.data));
+      localStorage.setItem('dbb_drive_catalog_v630', JSON.stringify(wrap.data));
       applyCatalogData(wrap.data);
     } else {
       renderShopGrid();
@@ -1754,11 +1902,19 @@ function applyCatalogData(json) {
     }
   }
 
+  // Preserve user's active Runway & Hero dress during background refresh (never jump back to LOOK 01!)
+  const prevRunwaySku = (RUNWAY[runwayIdx] && RUNWAY[runwayIdx].sku) || '';
+  const prevHeroSku = (ALL_RUNWAY[heroRunwayIdx] && ALL_RUNWAY[heroRunwayIdx].sku) || '';
+
   // Zero bag placeholders in Runway: ONLY products with real photos appear as models!
   ALL_RUNWAY = PRODUCTS.filter(p => (p.runway || (p.images && p.images.runway)) && hasRealPhoto(p));
   if (!ALL_RUNWAY.length) ALL_RUNWAY = PRODUCTS.filter(hasRealPhoto);
+  if (prevHeroSku) {
+    const hFound = ALL_RUNWAY.findIndex(x => x.sku === prevHeroSku);
+    if (hFound >= 0) heroRunwayIdx = hFound;
+  }
 
-  syncRunwayPool(runwayCat);
+  syncRunwayPool(runwayCat, prevRunwaySku);
   buildHeroRunway();
   layoutHeroRunway(false);
 
@@ -1794,11 +1950,11 @@ function cdnImg(url, width) {
 }
 function hasRealPhoto(p) {
   const im = (p && p.images) || {};
-  return !!(im.main || im.runway || im.folded || im.back);
+  return !!(im.main || im.runway || im.folded || im.back || im.detail);
 }
 function imgOf(p, slot, width) {
   const im = (p && p.images) || {};
-  const raw = im[slot] || im.main || im.runway || im.back || im.folded || (CFG.BAG_IMAGE || 'bag.webp');
+  const raw = im[slot] || im.main || im.runway || im.back || im.folded || im.detail || (CFG.BAG_IMAGE || 'bag.webp');
   return cdnImg(raw, width);
 }
 function parseQuadTag(src) {
@@ -2069,6 +2225,7 @@ function layoutRunway(animate, dragOffsetRatio) {
   document.getElementById('runwayCounter').textContent = `LOOK ${String(runwayIdx + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
   if (fillEl) fillEl.style.width = `${Math.max(12, Math.round(((runwayIdx + 1) / n) * 100))}%`;
   document.getElementById('backViewPill').classList.toggle('show', runwayShowingBack);
+    syncRunwayTurnHint();
 
   document.querySelectorAll('.runway-figure').forEach((fig, i) => {
     let rel = i - runwayIdx;
@@ -2101,7 +2258,11 @@ function layoutRunway(animate, dragOffsetRatio) {
       fig.style.opacity = target.opacity; fig.style.filter = target.filter;
     }
   });
-  if (!dragOffsetRatio) renderRunwayDock();
+  if (!dragOffsetRatio) {
+    renderRunwayDock();
+    syncRunwayTurnHint();
+    preloadRunwayBackImages();
+  }
 }
 
 function getLinkedLookPieces(cur) {
@@ -2367,7 +2528,7 @@ function openProductDetail(p, preSize) {
 
   // Preload all available angles immediately so switching & bag-packing have ZERO blink/lag!
   if (p.images) {
-    ['main', 'back', 'folded', 'runway', 'runwayBack'].forEach(k => {
+    ['main', 'back', 'folded', 'runway', 'runwayBack', 'detail'].forEach(k => {
       if (p.images[k]) { const pre = new Image(); pre.src = String(p.images[k]).replace(/#q=(tl|tr|bl|br)$/i, ''); }
     });
   }
@@ -2377,7 +2538,8 @@ function openProductDetail(p, preSize) {
     { key: 'back', label: 'ব্যাক' },
     { key: 'runway', label: 'মডেল' },
     { key: 'runwayBack', label: 'মডেল ব্যাক' },
-    { key: 'folded', label: 'ভাঁজ করা' }
+    { key: 'folded', label: 'ভাঁজ করা' },
+    { key: 'detail', label: '🔍 আসল ক্লোজ-আপ' }
   ].filter(s => p.images && p.images[s.key]);
 
   curDetailAngle = slots[0] ? slots[0].key : 'main';
@@ -2386,6 +2548,7 @@ function openProductDetail(p, preSize) {
   document.getElementById('detailAngles').innerHTML = slots.length > 1 ? slots.map(s =>
     `<button class="angle-pill ${s.key === curDetailAngle ? 'active' : ''}" data-slot="${s.key}" onclick="setDetailAngle('${s.key}')">${s.label}</button>`
   ).join('') : '';
+  renderDetailFocusBar(p);
 
   document.getElementById('detailName').textContent = p.name;
   const rjBtn = document.getElementById('detailRunwayJumpBtn');
@@ -2454,7 +2617,7 @@ function openProductDetail(p, preSize) {
   if (dwb) dwb.style.display = STORE_CONTROLS.enableWaOrder ? 'flex' : 'none';
   recordRecentlyViewed(p.sku);
   renderProductReviews(p.sku);
-  document.getElementById('detailOverlay').classList.add('open');
+  openModalOverlay('detailOverlay');
   if (HAS_GSAP) gsap.fromTo('#detailSheet', { y: 60, opacity: 0.45 }, { y: 0, opacity: 1, duration: 0.32, ease: 'power3.out' });
 }
 
@@ -2513,43 +2676,186 @@ function pickDetailSize(sz) {
   document.querySelectorAll('.size-box').forEach(b => b.classList.toggle('active', b.textContent === sz));
 }
 
-/* REAL INTERACTIVE HD FABRIC ZOOM (2.4x Pan-Drag + Double Tap) */
+/* V6.3 REAL INTERACTIVE HD FABRIC ZOOM (2-Finger Pinch 1x–4x + Quick-Focus + Pan-Drag + Double Tap) */
+let detailZoomScale = 1;
+let detailPanX = 0;
+let detailPanY = 0;
+let detailActiveFocus = 'full';
+
+function getCategoryFocusPresets(p) {
+  const cat = String((p && p.category) || '').toLowerCase();
+  const isEn = SITE_LANG === 'en';
+  if (['three-piece', 'panjabi', 'kurti', 'borka', 'saree', 'lehenga'].indexOf(cat) !== -1) {
+    return [
+      { id: 'full',  label: isEn ? 'Full View' : 'ফুল ভিউ', scale: 1, x: 0, y: 0 },
+      { id: 'chest', label: isEn ? 'Neck & Chest' : 'গলা ও বুক', scale: 2.5, x: 0, y: 52 },
+      { id: 'hem',   label: isEn ? 'Sleeve & Hem' : 'হাতা ও পাড়', scale: 2.5, x: 0, y: -56 }
+    ];
+  }
+  if (['shirt', 't-shirt', 'polo', 'blazer'].indexOf(cat) !== -1) {
+    return [
+      { id: 'full',   label: isEn ? 'Full View' : 'ফুল ভিউ', scale: 1, x: 0, y: 0 },
+      { id: 'button', label: isEn ? 'Collar & Buttons' : 'কলার ও বোতাম', scale: 2.6, x: 0, y: 58 },
+      { id: 'weave',  label: isEn ? 'Fabric & Weave' : 'কাপড় ও বুনন', scale: 2.8, x: 0, y: -12 }
+    ];
+  }
+  if (cat === 'pant') {
+    return [
+      { id: 'full',   label: isEn ? 'Full View' : 'ফুল ভিউ', scale: 1, x: 0, y: 0 },
+      { id: 'waist',  label: isEn ? 'Waist & Pocket' : 'কোমর ও পকেট', scale: 2.5, x: 0, y: 60 },
+      { id: 'stitch', label: isEn ? 'Fabric & Stitch' : 'কাপড় ও সেলাই', scale: 2.7, x: 0, y: -22 }
+    ];
+  }
+  return [
+    { id: 'full',  label: isEn ? 'Full View' : 'ফুল ভিউ', scale: 1, x: 0, y: 0 },
+    { id: 'close', label: isEn ? 'Close-Up' : 'ক্লোজ-আপ', scale: 2.4, x: 0, y: 12 },
+    { id: 'macro', label: isEn ? 'Fine Detail' : 'ডিটেইল জুম', scale: 3.0, x: 0, y: -14 }
+  ];
+}
+
+function renderDetailFocusBar(p) {
+  const bar = document.getElementById('detailFocusBar');
+  if (!bar) return;
+  const presets = getCategoryFocusPresets(p);
+  bar.innerHTML = presets.map(pr =>
+    `<button class="focus-pill ${pr.id === detailActiveFocus ? 'active' : ''}" data-fid="${pr.id}" onclick="applyDetailFocus('${pr.id}')">${escapeHtml(pr.label)}</button>`
+  ).join('');
+}
+
+function clampDetailPan() {
+  const st = document.getElementById('studioStage');
+  if (!st) return;
+  const maxX = ((st.clientWidth || 320) * (detailZoomScale - 1)) / 2;
+  const maxY = ((st.clientHeight || 290) * (detailZoomScale - 1)) / 2;
+  detailPanX = Math.max(-maxX, Math.min(maxX, detailPanX));
+  detailPanY = Math.max(-maxY, Math.min(maxY, detailPanY));
+}
+
+function applyDetailZoomTransform(instant) {
+  const st = document.getElementById('studioStage');
+  const img = document.getElementById('detailImg');
+  if (!st || !img) return;
+  clampDetailPan();
+  isZoomed = detailZoomScale > 1.04;
+  st.classList.toggle('zoomed', isZoomed);
+  const zb = document.getElementById('zoomToggleBtn');
+  if (zb) zb.classList.toggle('active-play', isZoomed);
+  img.style.transition = instant ? 'none' : 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)';
+  img.style.transformOrigin = '50% 50%';
+  img.style.transform = `translate3d(${detailPanX.toFixed(1)}px, ${detailPanY.toFixed(1)}px, 0) scale(${detailZoomScale.toFixed(3)})`;
+  const hint = document.getElementById('stageHint');
+  if (hint) {
+    hint.textContent = isZoomed
+      ? `🔍 ${detailZoomScale.toFixed(1)}x জুম চালু — আঙুল ঘুরিয়ে কাজ দেখুন বা ⛶ ফুল ভিউ চাপুন`
+      : '২ আঙুলে জুম বা ⛶ ফুল ভিউ চাপুন • বুক/বোতাম দেখতে নিচের ফোকাস ট্যাপ করুন';
+  }
+}
+
+function applyDetailFocus(fid) {
+  if (!curDetail || isPacking) return;
+  const presets = getCategoryFocusPresets(curDetail);
+  const target = presets.find(x => x.id === fid) || presets[0];
+  detailActiveFocus = target.id;
+  const st = document.getElementById('studioStage');
+  const h = (st && st.clientHeight) || 290;
+  detailZoomScale = target.scale;
+  detailPanX = target.x;
+  detailPanY = (target.y / 100) * h;
+  if (detailZoomScale > 1.05) {
+    setSmartImgEl(document.getElementById('detailImg'), imgOf(curDetail, curDetailAngle, 1400));
+  }
+  applyDetailZoomTransform(false);
+  document.querySelectorAll('#detailFocusBar .focus-pill').forEach(b => b.classList.toggle('active', b.dataset.fid === detailActiveFocus));
+  haptic(6);
+}
+
 function toggleFabricZoom() {
   if (isPacking) return;
-  isZoomed = !isZoomed;
-  const st = document.getElementById('studioStage'), img = document.getElementById('detailImg');
-  st.classList.toggle('zoomed', isZoomed);
-  document.getElementById('zoomToggleBtn').classList.toggle('active-play', isZoomed);
-  img.style.transformOrigin = '50% 50%';
-  if (isZoomed && curDetail) setSmartImgEl(img, imgOf(curDetail, curDetailAngle, 1400));
-  img.style.transform = isZoomed ? 'scale(2.4)' : 'scale(1)';
-  document.getElementById('stageHint').textContent = isZoomed
-    ? '🔍 ২.৪x ফ্যাব্রিক জুম চালু — আঙুল ঘুরিয়ে কাপড়ের বুনন ও কাজ দেখুন'
-    : 'কাপড় কাছে থেকে দেখতে 🔍 জুম চাপুন • ব্যাগে ভরতে বাটনে ট্যাপ করুন';
+  if (detailZoomScale > 1.05) {
+    resetFabricZoom();
+  } else {
+    detailZoomScale = 2.4;
+    detailPanX = 0; detailPanY = 0;
+    detailActiveFocus = '';
+    if (curDetail) setSmartImgEl(document.getElementById('detailImg'), imgOf(curDetail, curDetailAngle, 1400));
+    applyDetailZoomTransform(false);
+    document.querySelectorAll('#detailFocusBar .focus-pill').forEach(b => b.classList.remove('active'));
+  }
 }
+
 function resetFabricZoom() {
   isZoomed = false;
+  detailZoomScale = 1; detailPanX = 0; detailPanY = 0; detailActiveFocus = 'full';
   const st = document.getElementById('studioStage'), img = document.getElementById('detailImg');
   if (st) st.classList.remove('zoomed');
   const zb = document.getElementById('zoomToggleBtn'); if (zb) zb.classList.remove('active-play');
-  if (img) { img.style.transform = 'scale(1)'; img.style.transformOrigin = '50% 50%'; }
+  if (img) {
+    img.style.transition = 'transform 0.22s ease';
+    img.style.transform = 'translate3d(0,0,0) scale(1)';
+    img.style.transformOrigin = '50% 50%';
+  }
+  document.querySelectorAll('#detailFocusBar .focus-pill').forEach(b => b.classList.toggle('active', b.dataset.fid === 'full'));
 }
+
 function initFabricZoomGestures() {
-  const st = document.getElementById('studioStage'), img = document.getElementById('detailImg');
+  const st = document.getElementById('studioStage');
+  if (!st) return;
   let lastTap = 0;
+  const pts = new Map();
+  let pinchStartDist = 0, pinchStartScale = 1;
+  let dragStartX = 0, dragStartY = 0, panOriginX = 0, panOriginY = 0;
+
   st.addEventListener('pointerdown', e => {
-    if (e.target.closest('button')) return;
-    const now = Date.now();
-    if (now - lastTap < 300) toggleFabricZoom();
-    lastTap = now;
+    if (e.target.closest('button') || isPacking) return;
+    st.setPointerCapture && st.setPointerCapture(e.pointerId);
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (pts.size === 1) {
+      const now = Date.now();
+      if (now - lastTap < 300) {
+        toggleFabricZoom();
+        lastTap = 0;
+        return;
+      }
+      lastTap = now;
+      dragStartX = e.clientX; dragStartY = e.clientY;
+      panOriginX = detailPanX; panOriginY = detailPanY;
+    } else if (pts.size === 2) {
+      const arr = Array.from(pts.values());
+      pinchStartDist = Math.hypot(arr[0].x - arr[1].x, arr[0].y - arr[1].y) || 1;
+      pinchStartScale = detailZoomScale;
+    }
   });
+
   st.addEventListener('pointermove', e => {
-    if (!isZoomed) return;
-    const r = st.getBoundingClientRect();
-    const px = Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100));
-    const py = Math.max(0, Math.min(100, ((e.clientY - r.top) / r.height) * 100));
-    img.style.transformOrigin = `${px}% ${py}%`;
+    if (!pts.has(e.pointerId) || isPacking) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (pts.size === 2) {
+      const arr = Array.from(pts.values());
+      const dist = Math.hypot(arr[0].x - arr[1].x, arr[0].y - arr[1].y) || 1;
+      detailZoomScale = Math.max(1, Math.min(4, pinchStartScale * (dist / pinchStartDist)));
+      if (detailZoomScale <= 1.03) { detailPanX = 0; detailPanY = 0; }
+      applyDetailZoomTransform(true);
+    } else if (pts.size === 1 && detailZoomScale > 1.04) {
+      detailPanX = panOriginX + (e.clientX - dragStartX);
+      detailPanY = panOriginY + (e.clientY - dragStartY);
+      applyDetailZoomTransform(true);
+    }
   });
+
+  const endPtr = (e) => {
+    pts.delete(e.pointerId);
+    if (pts.size === 1) {
+      const rem = Array.from(pts.values())[0];
+      dragStartX = rem.x; dragStartY = rem.y;
+      panOriginX = detailPanX; panOriginY = detailPanY;
+    } else if (pts.size === 0 && detailZoomScale <= 1.04) {
+      resetFabricZoom();
+    }
+  };
+  st.addEventListener('pointerup', endPtr);
+  st.addEventListener('pointercancel', endPtr);
 }
 
 function spinDetail360() {
@@ -2975,7 +3281,7 @@ function syncBadges(animate) {
 
 function openBagSheet() {
   renderBagSheet();
-  document.getElementById('bagOverlay').classList.add('open');
+  openModalOverlay('bagOverlay');
   if (HAS_GSAP) gsap.fromTo('#bagSheet', { y: 60, opacity: 0.5 }, { y: 0, opacity: 1, duration: 0.32, ease: 'power3.out' });
 }
 function adjustCart(idx, delta) {
@@ -3304,7 +3610,7 @@ function showThermalReceipt(rc) {
     `\n*সর্বমোট: ৳${rc.total}*`
   );
   document.getElementById('receiptWaBtn').href = `https://wa.me/${CFG.WHATSAPP_NUMBER || '8801713607313'}?text=${waTxt}`;
-  document.getElementById('receiptOverlay').classList.add('open');
+  openModalOverlay('receiptOverlay');
 
   if (HAS_GSAP) {
     const paper = document.getElementById('paperReceiptWrap'), stamp = document.getElementById('inkStamp'), frame = document.getElementById('receiptFrame');
@@ -3378,7 +3684,7 @@ function openSizeGuide() {
   ` : '';
   document.getElementById('sizeGuideBody').innerHTML = calcHtml + html + `<p style="font-size:11.5px;color:var(--muted);margin-top:10px;">* মাপে ±০.৫ ইঞ্চি পার্থক্য হতে পারে। সাইজ না মিললে ${STORE_META.exchangeDays} দিনের মধ্যে সহজ এক্সচেঞ্জ সুবিধা আছে।</p>`;
   if (STORE_CONTROLS.enableSizeCalc) runSmartSizeCalc();
-  document.getElementById('sizeGuideOverlay').classList.add('open');
+  openModalOverlay('sizeGuideOverlay');
 }
 
 function toggleWish(sku) {
@@ -3407,11 +3713,11 @@ function openWishlistModal() {
       <button class="circle-ghost" onclick="event.stopPropagation(); toggleWish('${p.sku}'); openWishlistModal();">✕</button>
     </div>
   `).join('') : '<p style="text-align:center;color:var(--muted);padding:20px 0;">এখনো কোনো পছন্দের পণ্য সেভ করা হয়নি।</p>';
-  document.getElementById('wishOverlay').classList.add('open');
+  openModalOverlay('wishOverlay');
 }
 
 function openTrackModal() {
-  document.getElementById('trackOverlay').classList.add('open');
+  openModalOverlay('trackOverlay');
   if (localOrders.length) renderTrackCards(localOrders.slice(0, 2));
 }
 async function runOrderTrack() {
@@ -3468,7 +3774,7 @@ function renderTrackCards(orders) {
 }
 
 let obIdx = { top: 0, acc: 0 };
-function openOutfitBuilder() { renderOutfitBuilder(); document.getElementById('outfitOverlay').classList.add('open'); }
+function openOutfitBuilder() { renderOutfitBuilder(); openModalOverlay('outfitOverlay'); }
 function renderOutfitBuilder() {
   const tops = PRODUCTS.filter(p => p.displayZone !== 'shelf'), accs = PRODUCTS.filter(p => p.displayZone === 'shelf');
   const el = document.getElementById('outfitBuilderBody');
@@ -3509,7 +3815,47 @@ function addOutfitToBag() {
   closeOverlay('outfitOverlay'); showToast(`✓ ${added.length} টি পণ্যসহ আউটফিট ব্যাগে যুক্ত হয়েছে!`);
 }
 
-function closeOverlay(id) { document.getElementById(id).classList.remove('open'); }
+let modalHistoryStack = [];
+let closingFromPopstate = false;
+
+function openModalOverlay(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const already = el.classList.contains('open');
+  el.classList.add('open');
+  if (!already) {
+    modalHistoryStack.push(id);
+    try { history.pushState({ dbbModal: id }, ''); } catch (e) {}
+  }
+}
+
+function closeOverlay(id, fromPopstate) {
+  const el = document.getElementById(id);
+  if (el) el.classList.remove('open');
+  if (id === 'lightboxOverlay') resetLightboxTransform();
+  if (id === 'detailOverlay') resetFabricZoom();
+  const pos = modalHistoryStack.lastIndexOf(id);
+  if (pos !== -1) {
+    modalHistoryStack.splice(pos, 1);
+    if (!fromPopstate && !closingFromPopstate) {
+      try {
+        if (history.state && history.state.dbbModal === id) {
+          closingFromPopstate = true;
+          history.back();
+          setTimeout(() => { closingFromPopstate = false; }, 120);
+        }
+      } catch (e) {}
+    }
+  }
+}
+
+window.addEventListener('popstate', () => {
+  if (closingFromPopstate) { closingFromPopstate = false; return; }
+  if (modalHistoryStack.length) {
+    const topId = modalHistoryStack[modalHistoryStack.length - 1];
+    closeOverlay(topId, true);
+  }
+});
 
 
 
@@ -3672,12 +4018,12 @@ function openSecretAdminGate() {
   }
   document.getElementById('secretPinInput').value = '';
   document.getElementById('secretPinMsg').textContent = 'আপনার গোপন অ্যাডমিন PIN দিন (৫ বার ভুলে ১৫ মিনিট লক)';
-  document.getElementById('secretPinOverlay').classList.add('open');
+  openModalOverlay('secretPinOverlay');
   setTimeout(() => document.getElementById('secretPinInput').focus(), 180);
 }
 
 function closeSecretPinModal() {
-  document.getElementById('secretPinOverlay').classList.remove('open');
+  closeOverlay('secretPinOverlay');
 }
 
 async function submitSecretAdminPin() {
@@ -3726,7 +4072,7 @@ async function refreshLiveCatalogFresh() {
     const res = await fetch(CFG.APPS_SCRIPT_URL + '?action=getCatalog&fresh=1');
     const wrap = await res.json();
     if (wrap && wrap.ok && wrap.data) {
-      localStorage.setItem('dbb_drive_catalog_v623', JSON.stringify(wrap.data));
+      localStorage.setItem('dbb_drive_catalog_v630', JSON.stringify(wrap.data));
       applyCatalogData(wrap.data);
     }
   } catch (e) {}
@@ -4467,6 +4813,253 @@ function speakCartAddition(p) {
     }
   } catch (e) {}
 }
+
+
+/* ============================================================
+   V6.3: INSTANT BACK-VIEW PRELOAD + RUNWAY BACK HINT + FULLSCREEN LIGHTBOX
+   ============================================================ */
+const preloadedBackUrls = new Set();
+
+function preloadSingleUrlDecoded(url) {
+  const clean = String(url || '').replace(/#q=(tl|tr|bl|br)$/i, '').trim();
+  if (!clean || preloadedBackUrls.has(clean)) return;
+  preloadedBackUrls.add(clean);
+  const im = new Image();
+  im.decoding = 'async';
+  im.src = clean;
+  if (im.decode) im.decode().catch(() => {});
+}
+
+function preloadRunwayBackImages() {
+  const n = RUNWAY.length;
+  if (!n) return;
+  const indices = [runwayIdx, (runwayIdx + 1) % n, (runwayIdx - 1 + n) % n];
+  indices.forEach(i => {
+    const p = RUNWAY[i];
+    if (!p || !p.images) return;
+    if (p.images.runwayBack) preloadSingleUrlDecoded(cdnImg(p.images.runwayBack));
+    if (p.images.back) preloadSingleUrlDecoded(cdnImg(p.images.back));
+    if (p.images.detail) preloadSingleUrlDecoded(cdnImg(p.images.detail));
+  });
+}
+
+function syncRunwayTurnHint() {
+  const btn = document.getElementById('runwayTurnBtn');
+  if (!btn) return;
+  const cur = RUNWAY[runwayIdx];
+  const hasBack = !!(cur && cur.images && (cur.images.runwayBack || cur.images.back));
+  btn.classList.toggle('has-back-hint', hasBack);
+  btn.classList.toggle('showing-back', hasBack && runwayShowingBack);
+  if (hasBack) {
+    btn.textContent = runwayShowingBack
+      ? (SITE_LANG === 'en' ? '↻ Front' : '↻ সামনে')
+      : (SITE_LANG === 'en' ? '↻ Back' : '↻ ব্যাক');
+  } else {
+    btn.textContent = '↻';
+  }
+}
+
+/* ---- FULLSCREEN PHOTO VIEWER (LIGHTBOX) ---- */
+let lbProduct = null;
+let lbSlot = 'runway';
+let lbScale = 1;
+let lbPanX = 0;
+let lbPanY = 0;
+let lbActiveFocus = 'full';
+
+function getLightboxSlots(p) {
+  if (!p || !p.images) return [];
+  const showRail = p.displayZone !== 'shelf';
+  const isEn = SITE_LANG === 'en';
+  return [
+    { key: 'runway',     label: isEn ? 'Model Front' : 'মডেল সামনে' },
+    { key: 'runwayBack', label: isEn ? 'Model Back' : 'মডেল ব্যাক' },
+    { key: 'main',       label: showRail ? (isEn ? 'Hanger' : 'হ্যাঙ্গার') : (isEn ? 'Main' : 'মেইন') },
+    { key: 'back',       label: isEn ? 'Back' : 'ব্যাক' },
+    { key: 'folded',     label: isEn ? 'Folded' : 'ভাঁজ করা' },
+    { key: 'detail',     label: isEn ? '🔍 Close-Up' : '🔍 আসল ক্লোজ-আপ' }
+  ].filter(s => p.images[s.key]);
+}
+
+function openProductLightbox(p, initialSlot) {
+  if (!p) return;
+  lbProduct = p;
+  const slots = getLightboxSlots(p);
+  if (initialSlot && p.images && p.images[initialSlot]) {
+    lbSlot = initialSlot;
+  } else if (slots.length) {
+    lbSlot = slots[0].key;
+  } else {
+    lbSlot = 'main';
+  }
+
+  // Preload all angles for instant switching inside Lightbox
+  slots.forEach(s => preloadSingleUrlDecoded(imgOf(p, s.key)));
+
+  document.getElementById('lbTitle').textContent = p.name || p.sku;
+  document.getElementById('lbSub').textContent = `${p.sku} • ${CFG.CURRENCY || '৳'}${Number(p.price || 0).toLocaleString()}`;
+  renderLightboxBars();
+  setLightboxImage(lbSlot);
+  openModalOverlay('lightboxOverlay');
+  haptic(8);
+}
+
+function openCurrentRunwayLightbox() {
+  const cur = RUNWAY[runwayIdx];
+  if (!cur) return;
+  const slot = runwayShowingBack && cur.images && (cur.images.runwayBack || cur.images.back)
+    ? (cur.images.runwayBack ? 'runwayBack' : 'back')
+    : 'runway';
+  openProductLightbox(cur, slot);
+}
+
+function openCurrentDetailLightbox() {
+  if (!curDetail) return;
+  openProductLightbox(curDetail, curDetailAngle || 'main');
+}
+
+function renderLightboxBars() {
+  if (!lbProduct) return;
+  const presets = getCategoryFocusPresets(lbProduct);
+  document.getElementById('lbFocusBar').innerHTML = presets.map(pr =>
+    `<button class="lb-pill focus-type ${pr.id === lbActiveFocus ? 'active' : ''}" data-fid="${pr.id}" onclick="applyLightboxFocus('${pr.id}')">${escapeHtml(pr.label)}</button>`
+  ).join('');
+
+  const slots = getLightboxSlots(lbProduct);
+  const aBar = document.getElementById('lbAngleBar');
+  aBar.innerHTML = slots.length > 1 ? slots.map(s =>
+    `<button class="lb-pill ${s.key === lbSlot ? 'active' : ''}" data-slot="${s.key}" onclick="setLightboxImage('${s.key}')">${escapeHtml(s.label)}</button>`
+  ).join('') : '';
+}
+
+function setLightboxImage(slot) {
+  if (!lbProduct) return;
+  lbSlot = slot;
+  resetLightboxTransform();
+  const src = imgOf(lbProduct, slot, 1400);
+  setSmartImgEl(document.getElementById('lbImg'), src);
+  document.querySelectorAll('#lbAngleBar .lb-pill').forEach(b => b.classList.toggle('active', b.dataset.slot === slot));
+}
+
+function clampLightboxPan() {
+  const st = document.getElementById('lbStage');
+  if (!st) return;
+  const maxX = ((st.clientWidth || 360) * (lbScale - 1)) / 2;
+  const maxY = ((st.clientHeight || 520) * (lbScale - 1)) / 2;
+  lbPanX = Math.max(-maxX, Math.min(maxX, lbPanX));
+  lbPanY = Math.max(-maxY, Math.min(maxY, lbPanY));
+}
+
+function applyLightboxTransform(instant) {
+  const tr = document.getElementById('lbTransform');
+  if (!tr) return;
+  clampLightboxPan();
+  tr.classList.toggle('dragging', !!instant);
+  tr.style.transform = `translate3d(${lbPanX.toFixed(1)}px, ${lbPanY.toFixed(1)}px, 0) scale(${lbScale.toFixed(3)})`;
+  const zBtn = document.getElementById('lbZoomResetBtn');
+  if (zBtn) zBtn.textContent = lbScale <= 1.04 ? '1x' : `${lbScale.toFixed(1)}x`;
+  const hint = document.getElementById('lbHint');
+  if (hint) {
+    hint.textContent = lbScale > 1.04
+      ? `🔍 ${lbScale.toFixed(1)}x জুম — আঙুল দিয়ে টেনে কাপড় ও কাজ দেখুন`
+      : '২ আঙুলে জুম করুন, ডাবল-ট্যাপ বা নিচের ফোকাস ট্যাপ করুন';
+  }
+}
+
+function resetLightboxTransform() {
+  lbScale = 1; lbPanX = 0; lbPanY = 0; lbActiveFocus = 'full';
+  applyLightboxTransform(false);
+  document.querySelectorAll('#lbFocusBar .lb-pill').forEach(b => b.classList.toggle('active', b.dataset.fid === 'full'));
+}
+
+function stepLightboxZoom(delta) {
+  lbScale = Math.max(1, Math.min(4, +(lbScale + delta).toFixed(2)));
+  if (lbScale <= 1.04) { lbScale = 1; lbPanX = 0; lbPanY = 0; lbActiveFocus = 'full'; }
+  else { lbActiveFocus = ''; }
+  applyLightboxTransform(false);
+  document.querySelectorAll('#lbFocusBar .lb-pill').forEach(b => b.classList.toggle('active', b.dataset.fid === lbActiveFocus));
+}
+
+function applyLightboxFocus(fid) {
+  if (!lbProduct) return;
+  const presets = getCategoryFocusPresets(lbProduct);
+  const target = presets.find(x => x.id === fid) || presets[0];
+  lbActiveFocus = target.id;
+  const st = document.getElementById('lbStage');
+  const h = (st && st.clientHeight) || 520;
+  lbScale = target.scale;
+  lbPanX = target.x;
+  lbPanY = (target.y / 100) * h;
+  applyLightboxTransform(false);
+  document.querySelectorAll('#lbFocusBar .lb-pill').forEach(b => b.classList.toggle('active', b.dataset.fid === lbActiveFocus));
+  haptic(6);
+}
+
+(function initLightboxGestures() {
+  const st = document.getElementById('lbStage');
+  if (!st) return;
+  const pts = new Map();
+  let lastTap = 0;
+  let pinchStartDist = 0, pinchStartScale = 1;
+  let dragStartX = 0, dragStartY = 0, panOriginX = 0, panOriginY = 0;
+
+  st.addEventListener('pointerdown', e => {
+    st.setPointerCapture && st.setPointerCapture(e.pointerId);
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (pts.size === 1) {
+      const now = Date.now();
+      if (now - lastTap < 300) {
+        if (lbScale > 1.1) resetLightboxTransform();
+        else { lbScale = 2.6; lbPanX = 0; lbPanY = 0; lbActiveFocus = ''; applyLightboxTransform(false); }
+        lastTap = 0;
+        return;
+      }
+      lastTap = now;
+      dragStartX = e.clientX; dragStartY = e.clientY;
+      panOriginX = lbPanX; panOriginY = lbPanY;
+    } else if (pts.size === 2) {
+      const arr = Array.from(pts.values());
+      pinchStartDist = Math.hypot(arr[0].x - arr[1].x, arr[0].y - arr[1].y) || 1;
+      pinchStartScale = lbScale;
+    }
+  });
+
+  st.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (pts.size === 2) {
+      const arr = Array.from(pts.values());
+      const dist = Math.hypot(arr[0].x - arr[1].x, arr[0].y - arr[1].y) || 1;
+      lbScale = Math.max(1, Math.min(4, pinchStartScale * (dist / pinchStartDist)));
+      if (lbScale <= 1.04) { lbPanX = 0; lbPanY = 0; }
+      applyLightboxTransform(true);
+    } else if (pts.size === 1 && lbScale > 1.04) {
+      lbPanX = panOriginX + (e.clientX - dragStartX);
+      lbPanY = panOriginY + (e.clientY - dragStartY);
+      applyLightboxTransform(true);
+    }
+  });
+
+  const endLbPtr = (e) => {
+    pts.delete(e.pointerId);
+    if (pts.size === 1) {
+      const rem = Array.from(pts.values())[0];
+      dragStartX = rem.x; dragStartY = rem.y;
+      panOriginX = lbPanX; panOriginY = lbPanY;
+    } else if (pts.size === 0 && lbScale <= 1.04) {
+      resetLightboxTransform();
+    }
+  };
+  st.addEventListener('pointerup', endLbPtr);
+  st.addEventListener('pointercancel', endLbPtr);
+
+  st.addEventListener('wheel', e => {
+    e.preventDefault();
+    stepLightboxZoom(e.deltaY < 0 ? 0.35 : -0.35);
+  }, { passive: false });
+})();
 
 </script>
 </body>

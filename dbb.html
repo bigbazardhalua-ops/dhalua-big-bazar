@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Admin Studio V6.2.3 — DHALUA BIG BAZAR</title>
+  <title>Admin Studio V6.3 — DHALUA BIG BAZAR</title>
   <meta name="theme-color" content="#4A1221" />
   <link rel="icon" href="icon-192.png" />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -277,7 +277,7 @@
   </div>
   <header>
     <div>
-      <h1>DHALUA ADMIN V6.2.3</h1>
+      <h1>DHALUA ADMIN V6.3</h1>
       <div style="font-size:10px;color:var(--gold-soft);">Secure Portal • Batch ZIP • Voice • CRM • Profit</div>
     </div>
     <div class="hdr-actions">
@@ -460,7 +460,8 @@
             <div class="slot-card"><div class="slot-badge" id="badge-folded">✓ আগের ছবি আছে</div><img id="prev-folded" /><label>🛍️ folded (ভাঁজ প্যাকিং)<input type="file" accept="image/*" onchange="handleSlotFile(event,'folded')" /></label></div>
             <div class="slot-card"><div class="slot-badge" id="badge-runway">✓ আগের ছবি আছে</div><img id="prev-runway" /><label>✨ runway (মডেল সামনে)<input type="file" accept="image/*" onchange="handleSlotFile(event,'runway')" /></label></div>
             <div class="slot-card"><div class="slot-badge" id="badge-runway_back">✓ আগের ছবি আছে</div><img id="prev-runway_back" /><label>🔁 runway_back (মডেল ব্যাক)<input type="file" accept="image/*" onchange="handleSlotFile(event,'runway_back')" /></label></div>
-            <div class="slot-card" style="grid-column:1/-1;"><div class="slot-badge" id="badge-back">✓ আগের ছবি আছে</div><img id="prev-back" /><label>🔄 back (ঐচ্ছিক হ্যাঙ্গার ব্যাক)<input type="file" accept="image/*" onchange="handleSlotFile(event,'back')" /></label></div>
+            <div class="slot-card"><div class="slot-badge" id="badge-back">✓ আগের ছবি আছে</div><img id="prev-back" /><label>🔄 back (ঐচ্ছিক হ্যাঙ্গার ব্যাক)<input type="file" accept="image/*" onchange="handleSlotFile(event,'back')" /></label></div>
+            <div class="slot-card"><div class="slot-badge" id="badge-detail">✓ আগের ছবি আছে</div><img id="prev-detail" /><label>🔍 detail (বুক/বোতাম/পাড় ক্লোজ-আপ)<input type="file" accept="image/*" onchange="handleSlotFile(event,'detail')" /></label></div>
           </div>
 
           <div class="row2">
@@ -730,6 +731,7 @@
             <option value="runway">✨ মডেল রানওয়ে</option>
             <option value="main">📷 হ্যাঙ্গার মেইন</option>
             <option value="folded">🛍️ ফোল্ডেড</option>
+            <option value="detail">🔍 বুক / বোতাম ক্লোজ-আপ</option>
           </select>
         </div>
       </div>
@@ -771,7 +773,7 @@ let ADMIN_COUPONS = [];
 let ADMIN_PIN = '';
 let ADMIN_PRODUCTS = [];
 let editingSku = null;
-let slotImages = { main: '', back: '', folded: '', runway: '', runway_back: '' };
+let slotImages = { main: '', back: '', folded: '', runway: '', runway_back: '', detail: '' };
 let batchQueue = [];
 
 const TAXONOMY = {
@@ -956,11 +958,14 @@ function showToast(msg) {
 }
 
 /* REFRESH-SAFE SESSION AUTH + LOCK BUTTON */
+let authInFlight = false;
 async function verifyAdminPin(silentPin) {
+  if (ADMIN_PIN || authInFlight) return;
   const pin = (silentPin !== undefined ? silentPin : document.getElementById('pinInput').value).trim();
   if (!pin) return showToast('PIN লিখুন');
+  authInFlight = true;
   const btn = document.getElementById('unlockBtn');
-  if (btn) { btn.disabled = true; btn.textContent = '⏳ যাচাই হচ্ছে...'; }
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ আনলক হচ্ছে...'; }
   try {
     const res = await (await fetch(CFG.APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'verifyPin', pin }) })).json();
     if (res.ok) {
@@ -973,8 +978,10 @@ async function verifyAdminPin(silentPin) {
     }
   } catch (e) {
     if (silentPin === undefined) showToast('⚠️ সার্ভার সংযোগ চেক করুন');
+  } finally {
+    authInFlight = false;
+    if (btn) { btn.disabled = false; btn.textContent = '🔓 আনলক করুন'; }
   }
-  if (btn) { btn.disabled = false; btn.textContent = '🔓 আনলক করুন'; }
 }
 
 function lockAdmin() {
@@ -1186,13 +1193,14 @@ function openFullEdit(sku) {
   renderLookQuickChips();
 
   // Clear new base64 uploads, but show existing Drive image previews so user sees what's already saved!
-  slotImages = { main: '', back: '', folded: '', runway: '', runway_back: '' };
+  slotImages = { main: '', back: '', folded: '', runway: '', runway_back: '', detail: '' };
   const mapExisting = {
     main: p.images && p.images.main,
     folded: p.images && p.images.folded,
     runway: p.images && p.images.runway,
     runway_back: p.images && p.images.runwayBack,
-    back: p.images && p.images.back
+    back: p.images && p.images.back,
+    detail: p.images && p.images.detail
   };
   Object.keys(mapExisting).forEach(slot => {
     const prev = document.getElementById('prev-' + slot);
@@ -1551,7 +1559,7 @@ function handleSlotFile(e, slot) {
   reader.onload = ev => {
     const img = new Image();
     img.onload = () => {
-      const dataUrl = processCanvasRegion(img, 0, 0, img.width, img.height, cleanBg);
+      const dataUrl = processCanvasRegion(img, 0, 0, img.width, img.height, slot === 'detail' ? false : cleanBg);
       slotImages[slot] = dataUrl;
       const prev = document.getElementById('prev-' + slot);
       const badge = document.getElementById('badge-' + slot);
@@ -1594,8 +1602,8 @@ function resetProductForm() {
   ['pName','pPrice','pOldPrice','pDesc','pSubCatCustom','pLookItems','pBuyPrice'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
   document.getElementById('pStock').value = 12;
   document.getElementById('pStatus').value = 'Active';
-  slotImages = { main: '', back: '', folded: '', runway: '', runway_back: '' };
-  ['main','back','folded','runway','runway_back'].forEach(s => {
+  slotImages = { main: '', back: '', folded: '', runway: '', runway_back: '', detail: '' };
+  ['main','back','folded','runway','runway_back','detail'].forEach(s => {
     const p = document.getElementById('prev-' + s); p.src = ''; p.style.display = 'none';
     const b = document.getElementById('badge-' + s); if (b) b.style.display = 'none';
   });
@@ -1700,6 +1708,7 @@ async function handleBulkGeminiZip(e) {
       if (!groups[folder]) groups[folder] = {};
       if ((fname.includes('runway') || fname.includes('model')) && fname.includes('back')) groups[folder].runway_back = entry;
       else if (fname.includes('runway') || fname.includes('model')) groups[folder].runway = entry;
+      else if (fname.includes('detail') || fname.includes('closeup') || fname.includes('close_up') || fname.includes('neck') || fname.includes('button') || fname.includes('macro')) groups[folder].detail = entry;
       else if (fname.includes('fold') || fname.includes('pack')) groups[folder].folded = entry;
       else if (fname.includes('back')) groups[folder].back = entry;
       else if (fname.includes('main') || fname.includes('hanger') || fname.includes('front')) groups[folder].main = entry;
@@ -1732,15 +1741,15 @@ async function handleBulkGeminiZip(e) {
       const fName = folderNames[idx];
       if (hint) hint.textContent = `⏳ প্রসেস হচ্ছে (${idx + 1}/${folderNames.length}): ${fName}...`;
       const slots = groups[fName];
-      const imgsOut = { main: '', back: '', folded: '', runway: '', runway_back: '' };
+      const imgsOut = { main: '', back: '', folded: '', runway: '', runway_back: '', detail: '' };
 
-      for (const slotKey of ['main', 'folded', 'runway', 'runway_back', 'back']) {
+      for (const slotKey of ['main', 'folded', 'runway', 'runway_back', 'back', 'detail']) {
         const entry = slots[slotKey];
         if (!entry) continue;
         const b64 = await entry.async('base64');
         const ext = entry.name.toLowerCase().endsWith('.png') ? 'png' : (entry.name.toLowerCase().endsWith('.webp') ? 'webp' : 'jpeg');
         const im = await loadImageFromDataUrl(`data:image/${ext};base64,${b64}`);
-        imgsOut[slotKey] = processCanvasRegion(im, 0, 0, im.width, im.height, cleanBg);
+        imgsOut[slotKey] = processCanvasRegion(im, 0, 0, im.width, im.height, slotKey === 'detail' ? false : cleanBg);
       }
 
       const meta = csvMeta[fName.toLowerCase()] || {};
@@ -1836,7 +1845,7 @@ async function pingBackend() {
     const res = await adminPost('adminPing');
     if (res.ok) {
       if (res.driveUrl) document.getElementById('openDriveLink').href = res.driveUrl;
-      log.textContent = `✅ কানেকশন সফল (${res.version || 'v6.2.3'})!
+      log.textContent = `✅ কানেকশন সফল (${res.version || 'v6.3.0'})!
 Mode: ${res.mode}
 Store: ${res.store}
 Drive: ${res.driveUrl}
@@ -1877,12 +1886,8 @@ async function triggerSheetRepair() {
       const createdTxt = (res.createdTabs && res.createdTabs.length) ? res.createdTabs.join(', ') : 'কোনোটি নয় (সব ঠিক আছে)';
       const colsTxt = (res.addedCols && res.addedCols.length) ? res.addedCols.join(', ') : 'কোনোটি নয় (সব কলাম ঠিক আছে)';
       const dupTxt = (res.duplicateSkus && res.duplicateSkus.length)
-        ? `
-⚠️ ডুপ্লিকেট SKU সতর্কতা (ডেটা সুরক্ষার জন্য ডিলিট করা হয়নি):
-   ${res.duplicateSkus.join('
-   ')}`
-        : '
-✅ কোনো ডুপ্লিকেট SKU পাওয়া যায়নি।';
+        ? ('\n⚠️ ডুপ্লিকেট SKU সতর্কতা (ডেটা সুরক্ষার জন্য ডিলিট করা হয়নি):\n   ' + res.duplicateSkus.join('\n   '))
+        : '\n✅ কোনো ডুপ্লিকেট SKU পাওয়া যায়নি।';
 
       log.textContent =
 `✅ Google Sheet অটো-ফিক্স ও রিপেয়ার সম্পন্ন! (${res.time || ''})
