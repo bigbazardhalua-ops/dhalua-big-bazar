@@ -19,7 +19,7 @@ const DRIVE_ROOT_NAME   = 'DBB_Store';
 const BACKUP_DIR_NAME   = '_Backups';
 const SHEET_REVIEWS     = 'Reviews';
 const REVIEWS_DIR_NAME  = '_Reviews';
-const CACHE_KEY_CATALOG = 'DBB_LIVE_CATALOG_V612';
+const CACHE_KEY_CATALOG = 'DBB_LIVE_CATALOG_V613';
 const CACHE_KEY_PIN_ERR = 'DBB_PIN_FAILS_V60';
 const CACHE_KEY_PIN_LCK = 'DBB_PIN_LOCK_UNTIL_V60';
 const MAX_PIN_ATTEMPTS  = 5;
@@ -772,7 +772,7 @@ function doGet(e) {
   const action = (e && e.parameter && e.parameter.action) ? e.parameter.action : 'ping';
   if (action === 'ping') {
     return jsonOut_({
-      ok: true, mode: 'drive-direct-v6', store: 'DHALUA BIG BAZAR', version: 'v6.1.2',
+      ok: true, mode: 'drive-direct-v6', store: 'DHALUA BIG BAZAR', version: 'v6.1.3',
       time: new Date().toISOString(),
       driveUrl: getRootDriveFolder_().getUrl(),
       sheetUrl: SpreadsheetApp.getActiveSpreadsheet().getUrl(),

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Admin Studio V6.1.2 — DHALUA BIG BAZAR</title>
+  <title>Admin Studio V6.1.3 — DHALUA BIG BAZAR</title>
   <meta name="theme-color" content="#4A1221" />
   <link rel="icon" href="icon-192.png" />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -271,7 +271,7 @@
 <body>
   <header>
     <div>
-      <h1>DHALUA ADMIN V6.1.2</h1>
+      <h1>DHALUA ADMIN V6.1.3</h1>
       <div style="font-size:10px;color:var(--gold-soft);">Clean Studio • Batch ZIP • Prompts • CRM • Profit</div>
     </div>
     <div class="hdr-actions">
@@ -788,10 +788,10 @@ const GEMINI_PRO_PROMPTS = {
     quads: ["উপরে-বামে: হ্যাঙ্গার ফ্রন্ট", "উপরে-ডানে: বুটিক ফোল্ডেড", "নিচে-বামে: মডেল সামনে", "নিচে-ডানে: মডেল ১৮০° ব্যাক"],
     gridPrompt: "Create an ultra-sharp 4K @dhalua_big_bazar luxury boutique 2x2 photo sheet (4 equal panels on a pure seamless #FFFFFF white background, generous white margin around every subject, zero borders, zero text, zero watermarks) featuring the EXACT ladies three-piece outfit from my photo — preserve 100% of embroidery, neckline motif, floral print, hem border, fabric weave, and colors across every panel:\n• Top-Left: Kameez steamed and hanging straight on a slim matte walnut hanger with brass hook.\n• Top-Right: Kameez, trouser, and dupatta boutique-folded into a crisp stack tied with a thin champagne-gold (#C8A24A) silk ribbon, 20-degree angle.\n• Bottom-Left: Full-body editorial runway photo of a graceful South Asian female model walking forward wearing this exact three-piece outfit and champagne heels.\n• Bottom-Right: Exact same model and three-piece outfit turned 180 degrees walking away (full back view).\nPure solid #FFFFFF white background in all 4 panels.",
     shots: [
-      { slot: "main", title: "১. হ্যাঙ্গার ফ্রন্ট (৩:৪ • main)", prompt: "High-fashion 3:4 vertical luxury e-commerce photograph following @dhalua_big_bazar style of the EXACT ladies three-piece kameez from my attached photo. Preserve 100% of original embroidery, neckline motif, floral prints, hem border, sleeve trim, and exact color tones. Present it freshly steamed, symmetrical, hanging on a slim matte walnut wooden hanger with a small brass hook. Soft diffused studio light, generous clean margin, pure seamless solid #FFFFFF white background. Zero text or watermark." },
-      { slot: "folded", title: "২. বুটিক ফোল্ডেড প্যাকিং (৩:৪ • folded)", prompt: "Luxury 3:4 vertical boutique packaging photograph following @dhalua_big_bazar style of the EXACT three-piece outfit (kameez, matching trouser, and dupatta) from my photo, neatly folded into a crisp rectangular stack showing the embroidered neckline on top and tied with a thin champagne-gold (#C8A24A) silk ribbon. 20-degree elevated studio angle, soft natural shadow, pure seamless solid #FFFFFF white background. Zero text." },
+      { slot: "main", title: "১. হ্যাঙ্গার ফ্রন্ট (৩:৪ • main)", prompt: "High-fashion 3:4 vertical luxury e-commerce photograph following @dhalua_big_bazar style of the EXACT ladies three-piece kameez from my attached photo. Preserve 100% of original embroidery, neckline motif, floral prints, hem border, sleeve trim, and exact color tones. Present it freshly steamed, symmetrical, hanging on a slim matte walnut wooden hanger with a small brass hook. Soft diffused studio light, generous clean margin, pure seamless solid #FFFFFF white background. Zero floor shadow, zero cast shadow, zero ground patches, clean cutout silhouette. Zero text or watermark." },
+      { slot: "folded", title: "২. বুটিক ফোল্ডেড প্যাকিং (৩:৪ • folded)", prompt: "Luxury 3:4 vertical boutique packaging photograph following @dhalua_big_bazar style of the EXACT three-piece outfit (kameez, matching trouser, and dupatta) from my photo, neatly folded into a crisp rectangular stack showing the embroidered neckline on top and tied with a thin champagne-gold (#C8A24A) silk ribbon. 20-degree elevated studio angle, soft natural shadow, pure seamless solid #FFFFFF white background. Zero floor shadow, zero cast shadow, zero ground patches, clean cutout silhouette. Zero text." },
       { slot: "runway", title: "৩. রানওয়ে মডেল — সামনে (৩:৪ • runway)", prompt: "Full-body 3:4 vertical luxury South Asian fashion editorial runway photograph following @dhalua_big_bazar style of a graceful Bangladeshi/South Asian female model (natural editorial makeup, sleek soft waves, warm poised expression) walking forward mid-stride. Wearing the EXACT three-piece kameez from my photo (100% accurate embroidery, print, colors) with matching straight trouser, draped matching dupatta, and minimalist champagne heels. Full head-to-toe framing with comfortable white margin, 85mm studio lighting, pure seamless #FFFFFF white background." },
-      { slot: "runway_back", title: "৪. একই মডেল — ১৮০° ব্যাক (৩:৪ • runway_back)", prompt: "Keep the EXACT same female model, hairstyle, champagne heels, lighting, and EXACT same three-piece outfit from the previous image in 3:4 vertical ratio, now turned 180 degrees walking away (full head-to-toe back view). Clearly display back kameez tailoring, hem border, trouser drape, and flowing dupatta on a pure seamless solid #FFFFFF white background." }
+      { slot: "runway_back", title: "৪. একই মডেল — ১৮০° ব্যাক (৩:৪ • runway_back)", prompt: "Keep the EXACT same female model, hairstyle, champagne heels, lighting, and EXACT same three-piece outfit from the previous image in 3:4 vertical ratio, now turned 180 degrees walking away (full head-to-toe back view). Clearly display back kameez tailoring, hem border, trouser drape, and flowing dupatta on a pure seamless solid #FFFFFF white background. Zero floor shadow, zero cast shadow, zero ground patches, clean cutout silhouette." }
     ]
   },
   "Shirt": {
@@ -1383,7 +1383,7 @@ function processCanvasRegion(img, sx, sy, sw, sh, cleanBg) {
       const dist = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
       const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
       // Low saturation light studio pixels or pure light shadows at edges
-      return (dist < 64 && (maxC - minC) < 26 && minC > 192) || (r > 234 && g > 234 && b > 234);
+      const isNeutralShadow = (maxC - minC) < 22 && minC > 148 && (y > dh * 0.52 || x < dw * 0.25 || x > dw * 0.75); return (dist < 68 && (maxC - minC) < 28 && minC > 185) || isNeutralShadow || (r > 232 && g > 232 && b > 232);
     };
 
     const vis = new Uint8Array(dw * dh);

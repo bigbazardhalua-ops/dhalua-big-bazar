@@ -189,7 +189,7 @@ window.DBB_CONFIG = {
       display: inline-flex; align-items: center; gap: 6px;
       background: rgba(255, 253, 249, 0.86); backdrop-filter: blur(8px);
       border: 1px solid rgba(200, 162, 74, 0.45); border-radius: 999px;
-      padding: 4px 10px; font-size: 10px; font-weight: 700; letter-spacing: 1px;
+      padding: 3px 8px; font-size: 9.5px; opacity: 0.92; font-weight: 700; letter-spacing: 1px;
       color: var(--burgundy); pointer-events: none;
     }
     .hero-nav-arrow {
@@ -204,7 +204,7 @@ window.DBB_CONFIG = {
     .hero-nav-arrow.next { right: 9px; }
     .hero-nav-arrow:active { transform: translateY(-50%) scale(0.92); }
     .hero-figure {
-      position: absolute; bottom: 8px; height: 93%; width: 72%;
+      position: absolute; bottom: 52px; height: 78%; width: 68%;
       display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
       cursor: pointer; will-change: transform, opacity, filter; transform-origin: center bottom;
     }
@@ -398,7 +398,7 @@ window.DBB_CONFIG = {
     }
     .back-view-pill.show { opacity: 1; }
     .runway-figure {
-      position: absolute; bottom: 8px; height: 95%; width: 82%;
+      position: absolute; bottom: 16px; height: 87%; width: 78%;
       display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
       cursor: pointer; will-change: transform, opacity, filter; transform-origin: center bottom;
     }
@@ -1623,7 +1623,7 @@ async function initStore() {
   }
 
   // 1. Instant 0ms load from browser cache, or show luxury shimmer skeleton on first visit
-  const cachedRaw = localStorage.getItem('dbb_drive_catalog_v612');
+  const cachedRaw = localStorage.getItem('dbb_drive_catalog_v613');
   if (cachedRaw) {
     try {
       const cJson = JSON.parse(cachedRaw);
@@ -1640,7 +1640,7 @@ async function initStore() {
     const wrap = await res.json();
     catalogLoaded = true;
     if (wrap && wrap.ok && wrap.data) {
-      localStorage.setItem('dbb_drive_catalog_v612', JSON.stringify(wrap.data));
+      localStorage.setItem('dbb_drive_catalog_v613', JSON.stringify(wrap.data));
       applyCatalogData(wrap.data);
     } else {
       renderShopGrid();
@@ -1967,7 +1967,7 @@ function buildRunwayFigures() {
 function getOrbitTarget(rel, stageW) {
   // 5-Model 3D Depth Arc (Center zoomed large up front, side models smaller & softly recessed)
   const absR = Math.abs(rel);
-  if (absR === 0) return { x: 0, y: 4, scale: 1.07, opacity: 1, zIndex: 6, filter: 'blur(0px)' };
+  if (absR === 0) return { x: 0, y: 0, scale: 1.01, opacity: 1, zIndex: 6, filter: 'blur(0px)' };
   if (absR <= 1) {
     const sign = rel < 0 ? -1 : 1;
     return { x: sign * stageW * 0.37 * absR, y: -46 * absR, scale: 1.07 - 0.53 * absR, opacity: 1 - 0.28 * absR, zIndex: 4, filter: `blur(${(1.2 * absR).toFixed(1)}px)` };
@@ -3236,7 +3236,7 @@ async function refreshLiveCatalogFresh() {
     const res = await fetch(CFG.APPS_SCRIPT_URL + '?action=getCatalog&fresh=1');
     const wrap = await res.json();
     if (wrap && wrap.ok && wrap.data) {
-      localStorage.setItem('dbb_drive_catalog_v612', JSON.stringify(wrap.data));
+      localStorage.setItem('dbb_drive_catalog_v613', JSON.stringify(wrap.data));
       applyCatalogData(wrap.data);
     }
   } catch (e) {}
@@ -3662,7 +3662,7 @@ function layoutHeroRunway(animate, dragRatio) {
   const cur = RUNWAY[heroRunwayIdx];
 
   document.getElementById('heroRunwayBadge').textContent =
-    `✨ 3D RUNWAY • LOOK ${String(heroRunwayIdx + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
+    `LOOK ${String(heroRunwayIdx + 1).padStart(2, '0')}/${String(n).padStart(2, '0')}`;
   if (cur) {
     document.getElementById('heroGlassName').textContent = cur.name;
     document.getElementById('heroGlassPrice').textContent = `${CFG.CURRENCY || '৳'}${cur.price.toLocaleString()}`;
@@ -3678,7 +3678,7 @@ function layoutHeroRunway(animate, dragRatio) {
     const absR = Math.abs(r);
     let tPos;
     if (absR === 0) {
-      tPos = { x: 0, y: -12, scale: 1.04, opacity: 1, zIndex: 5, filter: 'blur(0px)' };
+      tPos = { x: 0, y: 0, scale: 1.0, opacity: 1, zIndex: 5, filter: 'blur(0px)' };
     } else if (absR <= 1) {
       const sign = r < 0 ? -1 : 1;
       tPos = {
