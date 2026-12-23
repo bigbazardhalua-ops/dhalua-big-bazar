@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Admin Studio V6.3.10 — DHALUA BIG BAZAR</title>
+  <title>Admin Studio V6.3.12 — DHALUA BIG BAZAR</title>
   <meta name="theme-color" content="#4A1221" />
   <link rel="icon" href="icon-192.png" />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -266,6 +266,27 @@
       background: #FFFFFF; font-family: inherit; font-size: 12px; font-weight: 600; outline: none;
     }
 
+
+    .role-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800;
+      background: #C8A24A; color: #240810; letter-spacing: 0.4px;
+    }
+    .role-badge.is-mgr {
+      background: #FAF3E3; color: #4A1221; border: 1px solid #C8A24A;
+    }
+    .pzone-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: #F4EFE7; color: var(--burgundy); border: 1px solid rgba(74,18,33,0.18);
+    }
+    .pzone-badge.acc { background: #FAF3E3; border-color: #C8A24A; color: #5C3D0C; }
+    .mgr-notice-banner {
+      background: #FAF3E3; border: 1px solid #C8A24A; border-radius: 12px;
+      padding: 9px 12px; font-size: 11.5px; color: #4A1221; margin-bottom: 10px;
+      display: none; align-items: center; justify-content: space-between; gap: 8px;
+    }
+
   </style>
 </head>
 <body>
@@ -277,8 +298,11 @@
   </div>
   <header>
     <div>
-      <h1>DHALUA ADMIN V6.3.10</h1>
-      <div style="font-size:10px;color:var(--gold-soft);">Secure Portal • Batch ZIP • Voice • CRM • Profit</div>
+      <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+        <h1>DHALUA ADMIN V6.3.12</h1>
+        <span id="roleBadge" class="role-badge" style="display:none;">👑 OWNER</span>
+      </div>
+      <div style="font-size:10px;color:var(--gold-soft);" id="hdrSubLine">Secure Portal • Batch ZIP • Prompts • CRM • Profit</div>
     </div>
     <div class="hdr-actions">
       <button class="hdr-pill" id="lockBtn" style="display:none;" onclick="lockAdmin()">🔒 লক</button>
@@ -289,13 +313,14 @@
   <div class="container">
     <div id="pinGate" class="card" style="max-width:420px;margin:28px auto;text-align:center;">
       <img src="bag.webp" style="width:76px;margin-bottom:8px;" />
-      <h2 style="margin:0 0 6px;color:var(--burgundy);">অ্যাডমিন লগইন</h2>
+      <h2 style="margin:0 0 6px;color:var(--burgundy);">অ্যাডমিন / ম্যানেজার লগইন</h2>
       <p id="apiStatusHint" style="font-size:12px;color:var(--muted);margin:0 0 14px;">✓ Drive-Direct API যুক্ত আছে — আপনার গোপন PIN দিন।</p>
       <input type="password" id="pinInput" class="field" autocomplete="current-password" placeholder="আপনার গোপন অ্যাডমিন PIN দিন" style="text-align:center;font-size:17px;letter-spacing:2px;" onkeydown="if(event.key==='Enter') verifyAdminPin()" />
       <button class="btn" id="unlockBtn" style="width:100%;" onclick="verifyAdminPin()">🔓 আনলক করুন</button>
     </div>
 
     <div id="workspace" style="display:none;">
+      <div class="mgr-notice-banner" id="mgrNoticeBanner"></div>
       <div class="tabs">
         <button class="tab-btn active" id="tabBtn-manage" onclick="showTab('manage', this)">📋 পণ্য ম্যানেজ</button>
         <button class="tab-btn" id="tabBtn-upload" onclick="showTab('upload', this)">➕ যোগ / এডিট</button>
@@ -400,13 +425,13 @@
           </div>
           <div class="row2">
             <input class="field" id="pColors" value="Sky Blue:#9DB3D8, White:#F5F5F5" placeholder="রঙ (Name:#HEX)" />
-            <select class="field" id="pZone">
+            <select class="field" id="pZone" onchange="onZoneChange()">
               <option value="hanger">হ্যাঙ্গার রেইল (পোশাক)</option>
               <option value="shelf">শোকেস শেলফ (অ্যাক্সেসরিজ)</option>
             </select>
           </div>
           <div style="display:flex;gap:16px;margin-bottom:8px;flex-wrap:wrap;font-size:13px;">
-            <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="pRunway" checked /> ৩ডি রানওয়েতে দেখাবে</label>
+            <label id="pRunwayWrap" style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="pRunway" checked /> <span id="pRunwayLbl">৩ডি রানওয়েতে দেখাবে</span></label>
             <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="pFeatured" checked /> জনপ্রিয় (Featured)</label>
           </div>
           <textarea class="field" id="pDesc" rows="2" placeholder="সংক্ষিপ্ত বিবরণ (কাপড়, সেলাই, ফিটিং)"></textarea>
@@ -420,7 +445,7 @@
               <span class="lbl">✨ ম্যাচিং লুক SKU (In This Look — ঐচ্ছিক)</span>
               <input class="field" id="pLookItems" placeholder="যেমন: DBB-PT-201, DBB-SG-301" />
             </div>
-            <div>
+            <div id="buyPriceFieldWrap">
               <span class="lbl">🔒 কেনা দাম ৳ (শুধু গোপন হিসাব)</span>
               <input class="field" id="pBuyPrice" type="number" placeholder="পাবলিক সাইটে দেখাবে না" />
             </div>
@@ -455,7 +480,7 @@
           <div class="magic-split-box">
             <label>
               ⚡ সিঙ্গেল 4-in-1 গ্রিড আপলোড (Gemini-র ১টি ছবি দিন → অটো ৪ স্লটে ভাগ হয়ে যাবে!)
-              <div style="font-size:11px;font-weight:400;color:var(--muted);margin-top:3px;">Top-Left: হ্যাঙ্গার • Top-Right: ফোল্ডেড • Bottom-Left: মডেল সামনে • Bottom-Right: মডেল ব্যাক</div>
+              <div id="magicSplitHint" style="font-size:11px;font-weight:400;color:var(--muted);margin-top:3px;">Top-Left: হ্যাঙ্গার • Top-Right: ফোল্ডেড • Bottom-Left: মডেল সামনে • Bottom-Right: মডেল ব্যাক</div>
               <input type="file" accept="image/*" onchange="handle4in1GridFile(event)" />
             </label>
           </div>
@@ -463,8 +488,8 @@
           <div class="slot-grid">
             <div class="slot-card"><div class="slot-badge" id="badge-main">✓ আগের ছবি আছে</div><img id="prev-main" /><label>📷 main (হ্যাঙ্গার)<input type="file" accept="image/*" onchange="handleSlotFile(event,'main')" /></label></div>
             <div class="slot-card"><div class="slot-badge" id="badge-folded">✓ আগের ছবি আছে</div><img id="prev-folded" /><label>🛍️ folded (ভাঁজ প্যাকিং)<input type="file" accept="image/*" onchange="handleSlotFile(event,'folded')" /></label></div>
-            <div class="slot-card"><div class="slot-badge" id="badge-runway">✓ আগের ছবি আছে</div><img id="prev-runway" /><label>✨ runway (মডেল সামনে)<input type="file" accept="image/*" onchange="handleSlotFile(event,'runway')" /></label></div>
-            <div class="slot-card"><div class="slot-badge" id="badge-runway_back">✓ আগের ছবি আছে</div><img id="prev-runway_back" /><label>🔁 runway_back (মডেল ব্যাক)<input type="file" accept="image/*" onchange="handleSlotFile(event,'runway_back')" /></label></div>
+            <div class="slot-card" id="slotCard-runway"><div class="slot-badge" id="badge-runway">✓ আগের ছবি আছে</div><img id="prev-runway" /><label>✨ runway (মডেল সামনে)<input type="file" accept="image/*" onchange="handleSlotFile(event,'runway')" /></label></div>
+            <div class="slot-card" id="slotCard-runway_back"><div class="slot-badge" id="badge-runway_back">✓ আগের ছবি আছে</div><img id="prev-runway_back" /><label>🔁 runway_back (মডেল ব্যাক)<input type="file" accept="image/*" onchange="handleSlotFile(event,'runway_back')" /></label></div>
             <div class="slot-card"><div class="slot-badge" id="badge-back">✓ আগের ছবি আছে</div><img id="prev-back" /><label>🔄 back (ঐচ্ছিক হ্যাঙ্গার ব্যাক)<input type="file" accept="image/*" onchange="handleSlotFile(event,'back')" /></label></div>
             <div class="slot-card"><div class="slot-badge" id="badge-detail">✓ আগের ছবি আছে</div><img id="prev-detail" /><label>🔍 detail (বুক/বোতাম/পাড় ক্লোজ-আপ)<input type="file" accept="image/*" onchange="handleSlotFile(event,'detail')" /></label></div>
           </div>
@@ -584,6 +609,43 @@
             </div>
           </div>
 
+          <!-- 4. Manager Login & Role Permissions (Owner-Only) -->
+          <div class="ctrl-group" style="border-color:rgba(200,162,74,0.65);background:#FFFBF2;">
+            <div class="ctrl-group-title"><span>👤 ম্যানেজার লগইন ও পারমিশন (শুধু মালিক)</span></div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:8px;line-height:1.45;">
+              ম্যানেজারও একই <strong>Dhalua.</strong> লোগো ২.৫ সেকেন্ড চেপে ধরে নিজের PIN দিয়ে লগইন করবেন। ম্যানেজার কখনো <strong>লাভ-ক্ষতি, কেনা দাম (BuyPrice), ডিলিট, ব্যাকআপ বা এই কন্ট্রোল প্যানেল</strong> দেখতে পারবেন না।
+            </div>
+            <div class="sw-row">
+              <div class="sw-info">
+                <div class="sw-title">ম্যানেজার লগইন চালু রাখুন</div>
+                <div class="sw-sub">OFF করলে ম্যানেজারের PIN কাজ করবে না</div>
+              </div>
+              <label class="sw-toggle"><input type="checkbox" id="ctl_enableManagerLogin" /><span class="sw-slider"></span></label>
+            </div>
+            <div class="row2" style="margin-top:8px;">
+              <div>
+                <span class="lbl">ম্যানেজারের নাম</span>
+                <input class="field" id="ctl_managerName" placeholder="যেমন: Showroom Manager" />
+              </div>
+              <div>
+                <span class="lbl">ম্যানেজারের গোপন PIN (৪–১০ অক্ষর)</span>
+                <div style="display:flex;gap:4px;">
+                  <input class="field" id="ctl_managerPin" type="password" autocomplete="new-password" placeholder="নতুন PIN দিন (বদলাতে চাইলে)" style="margin:0;flex:1;" />
+                  <button type="button" class="btn secondary sm" style="padding:0 10px;" onclick="toggleMgrPinVis()" title="PIN দেখুন/লুকান">👁️</button>
+                </div>
+                <div id="mgrPinStatusHint" style="font-size:10px;color:var(--muted);margin-top:3px;">PIN সেট না করলে আগেরটিই থাকবে</div>
+              </div>
+            </div>
+            <div style="font-size:11px;font-weight:700;color:var(--burgundy);margin:8px 0 4px;">ম্যানেজার যা যা করতে পারবেন:</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;">
+              <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="ctl_mgrCanUpload" checked /> ➕ পণ্য যোগ ও এডিট</label>
+              <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="ctl_mgrCanEditPrice" checked /> 💾 দাম ও স্টক সেভ</label>
+              <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="ctl_mgrCanOrders" checked /> 📦 অর্ডার ম্যানেজ</label>
+              <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="ctl_mgrCanReviews" checked /> ⭐ রিভিউ অ্যাপ্রুভ</label>
+              <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="ctl_mgrCanSync" checked /> 🔄 Drive সিঙ্ক</label>
+            </div>
+          </div>
+
           <button class="btn" id="saveControlsBtn" style="width:100%;padding:13px;font-size:14.5px;" onclick="saveMasterControls()">
             💾 সব কন্ট্রোল ও অফার সেভ করুন (লাইভ আপডেট)
           </button>
@@ -631,7 +693,7 @@
         <div class="card">
           <h3 style="margin:0 0 4px;color:var(--burgundy);">✨ @dhalua_big_bazar প্রম্পট স্টুডিও</h3>
           <div style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">
-            সব <strong>১৪টি ক্যাটাগরি</strong> (Men, Women, Kids, Accessories) • <strong>৩:৪</strong> রেশিও, জিরো-শ্যাডো <strong>#FFFFFF</strong>, সাদা/ক্রিম বর্ডার সুরক্ষা এবং রিয়েল-ফোল্ড ব্যাগ প্যাকিং স্ট্যান্ডার্ডে আপডেট করা।
+            সব <strong>১৫টি ক্যাটাগরি</strong> (পোশাক: হ্যাঙ্গার+ফোল্ডেড+রানওয়ে • অ্যাক্সেসরিজ: <strong>রানওয়ে-মুক্ত শোকেস ৪-শট</strong>) • <strong>৩:৪</strong> রেশিও ও জিরো-শ্যাডো <strong>#FFFFFF</strong> স্ট্যান্ডার্ড।
           </div>
           <div class="mode-seg">
             <button class="mode-seg-btn active" id="pmode-batch" onclick="setPromptMode('batch')">📦 ১০-ড্রেস ব্যাচ ZIP</button>
@@ -820,6 +882,17 @@ async function adminPost(action, extra) {
 }
 let ADMIN_COUPONS = [];
 let ADMIN_PIN = '';
+let ADMIN_ROLE = 'admin';
+let MANAGER_NAME = '';
+let MANAGER_PERMS = { canUpload: true, canEditPrice: true, canOrders: true, canReviews: true, canSync: true };
+const SESSION_ROLE_KEY = 'dbb_admin_role_v6312';
+
+function isOwnerRole() { return ADMIN_ROLE !== 'manager'; }
+function hasManagerPerm(key) { return isOwnerRole() || !!(MANAGER_PERMS && MANAGER_PERMS[key]); }
+function toggleMgrPinVis() {
+  const el = document.getElementById('ctl_managerPin');
+  if (el) el.type = el.type === 'password' ? 'text' : 'password';
+}
 let ADMIN_PRODUCTS = [];
 let editingSku = null;
 let slotImages = { main: '', back: '', folded: '', runway: '', runway_back: '', detail: '' };
@@ -856,7 +929,7 @@ const TAXONOMY = {
 };
 
 const FLAT_WHITE_RULE =
-  "Pure flat solid #FFFFFF white background — ZERO floor shadow, ZERO cast shadow, ZERO studio horizon line, ZERO grey ground gradient, ZERO borders, ZERO text, ZERO watermarks. Keep the entire subject cleanly centered with generous #FFFFFF margin on all 4 sides so nothing is clipped. For white, pearl-ivory, or cream garments, preserve crisp natural fabric edge definition and subtle seam contrast so outer edges never blend into the #FFFFFF background.";
+  "Pure flat solid #FFFFFF white background — ZERO floor shadow, ZERO cast shadow, ZERO studio horizon line, ZERO grey ground gradient, ZERO borders, ZERO text, ZERO watermarks. Keep the entire subject cleanly centered with generous #FFFFFF margin on all 4 sides so nothing is clipped. Keep crisp high-contrast silhouettes with ZERO soft white halo around dark hair or black frames, and preserve crisp natural seam contrast on white/pearl-ivory/cream garments so edges never blend into #FFFFFF.";
 
 const FOLDED_PACK_RULE =
   "NO wooden hanger visible, centered compact boutique-folded rectangle with generous #FFFFFF margin on all 4 sides and zero cast shadow so it animates cleanly into the shopping bag.";
@@ -1118,159 +1191,204 @@ const GEMINI_PRO_PROMPTS = {
     ]
   },
   "Sunglass": {
-    batchLabel: "সানগ্লাস — শোকেস (ব্যাচ ZIP + ColorHex)",
+    isAccessory: true,
+    batchLabel: "সানগ্লাস — শোকেস (রানওয়ে মুক্ত • ৪-শট ব্যাচ ZIP)",
     itemNoun: "luxury sunglasses",
     zipName: "dhalua-sunglass-batch.zip",
-    fileTree: ["main.png", "folded.png", "runway.png", "back.png"],
+    fileTree: ["main.png", "folded.png", "back.png", "detail.png"],
     shotSpec:
-      "1. main.png — Clean 3/4 commercial macro hero shot of the open sunglasses with crisp lens highlights. " + FLAT_WHITE_RULE + "\n" +
-      "2. folded.png — The exact sunglasses neatly folded shut at 18-degree elevated angle. " + FLAT_WHITE_RULE + "\n" +
-      "3. runway.png — Luxury editorial portrait of a stylish South Asian model wearing these exact sunglasses. " + FLAT_WHITE_RULE + "\n" +
-      "4. back.png — Sleek side-temple profile macro shot showing hinge detail. " + FLAT_WHITE_RULE,
-    gridTitle: "সানগ্লাস — ফ্লোর-শ্যাডো মুক্ত 4-in-1 গ্রিড",
-    quads: ["উপরে-বামে: ৩/৪ হিরো শট", "উপরে-ডানে: ফোল্ডেড শট", "নিচে-বামে: মডেল পোর্ট্রেট", "নিচে-ডানে: সাইড প্রোফাইল (back)"],
+      "1. main.png — Clean 3/4 commercial macro hero shot of the open sunglasses cleanly centered with crisp lens reflections and sharp black/metallic frame edges. " + FLAT_WHITE_RULE + "\n" +
+      "2. folded.png — The exact sunglasses neatly folded shut at an 18-degree elevated studio angle (for boutique bag-packing preview). " + FLAT_WHITE_RULE + "\n" +
+      "3. back.png — Sleek side-temple & rear bridge profile shot showing arm craftsmanship and hinge detail. " + FLAT_WHITE_RULE + "\n" +
+      "4. detail.png — Ultra-sharp 3:4 macro close-up of the lens tint, nose bridge, metallic hinge, and temple emblem under crisp studio light, zero text.",
+    gridTitle: "সানগ্লাস — শোকেস 4-in-1 গ্রিড (রানওয়ে মুক্ত)",
+    quads: ["উপরে-বামে: ৩/৪ হিরো (main)", "উপরে-ডানে: ফোল্ডেড (folded)", "নিচে-বামে: সাইড/ব্যাক (back)", "নিচে-ডানে: ম্যাক্রো ক্লোজ-আপ (detail)"],
     gridPrompt:
-      "Create an ultra-sharp 4K @dhalua_big_bazar eyewear 2x2 grid (4 equal seamless panels on flat pure solid #FFFFFF white background — ZERO floor shadow, ZERO cast shadow, ZERO borders, ZERO text). Generous #FFFFFF white padding in every quadrant. Preserve 100% frame shape, lens tint, and metallic accents:\n" +
-      "• Top-Left: 3/4 commercial macro hero shot.\n" +
-      "• Top-Right: Neatly folded shut at 18-degree angle.\n" +
-      "• Bottom-Left: Luxury editorial portrait of a South Asian model wearing these exact sunglasses.\n" +
-      "• Bottom-Right: Sleek side-temple profile macro.\n" +
+      "Create an ultra-sharp 4K @dhalua_big_bazar luxury eyewear showcase 2x2 photo sheet (4 equal seamless panels on flat pure solid #FFFFFF white background — ZERO human models, ZERO floor shadow, ZERO cast shadow, ZERO borders, ZERO text). Keep every subject strictly centered with generous #FFFFFF white padding inside each quadrant and crisp frame edges with zero white halo. Preserve 100% frame shape, lens tint, and metallic accents from my attached photo:\n" +
+      "• Top-Left (main): 3/4 commercial macro hero shot of the open sunglasses.\n" +
+      "• Top-Right (folded): Neatly folded shut at 18-degree elevated angle.\n" +
+      "• Bottom-Left (back): Clean side-temple and rear bridge profile shot.\n" +
+      "• Bottom-Right (detail): Ultra-sharp macro close-up of metallic hinge, temple emblem, and lens finish.\n" +
       "Flat pure solid #FFFFFF background everywhere with zero shadow.",
     shots: [
-      { slot: "main", title: "১. ৩/৪ হিরো ম্যাক্রো (main)", prompt: "Luxury 3:4 commercial macro photograph of the EXACT sunglasses from my photo (100% frame shape, lens tint, metallic accents), 3/4 hero angle. " + FLAT_WHITE_RULE },
-      { slot: "folded", title: "২. ফোল্ডেড প্যাকিং (folded)", prompt: "Luxury 3:4 macro photograph of the EXACT sunglasses neatly folded shut, 18-degree elevated angle. " + FLAT_WHITE_RULE },
-      { slot: "runway", title: "৩. এডিটোরিয়াল পোর্ট্রেট (runway)", prompt: "High-fashion 3:4 editorial portrait of a stylish South Asian model wearing the EXACT sunglasses from my photo, crisp 85mm studio lighting. " + FLAT_WHITE_RULE },
-      { slot: "detail", title: "৪. টেম্পল ও হিঞ্জ ক্লোজ-আপ (detail)", prompt: "Ultra-sharp 3:4 macro close-up of the EXACT sunglass frame bridge, metallic hinge, and lens finish from my attached photo, zero text, zero watermark." }
+      { slot: "main", title: "১. ৩/৪ হিরো ম্যাক্রো (৩:৪ • main)", prompt: "Luxury 3:4 commercial macro photograph following @dhalua_big_bazar style of the EXACT open sunglasses from my photo (100% frame shape, lens tint, metallic accents), 3/4 hero angle, zero model. " + FLAT_WHITE_RULE },
+      { slot: "folded", title: "২. ফোল্ডেড প্যাকিং (৩:৪ • folded)", prompt: "Luxury 3:4 macro studio photograph of the EXACT sunglasses neatly folded shut at an 18-degree elevated angle. " + FLAT_WHITE_RULE },
+      { slot: "back", title: "৩. সাইড টেম্পল ও ব্যাক প্রোফাইল (৩:৪ • back)", prompt: "Clean 3:4 studio profile photograph of the EXACT sunglasses showing the side temple arm, rear frame bridge, and hinge silhouette clearly. " + FLAT_WHITE_RULE },
+      { slot: "detail", title: "৪. টেম্পল ও হিঞ্জ ম্যাক্রো ক্লোজ-আপ (৩:৪ • detail)", prompt: "Ultra-sharp 3:4 macro close-up of the EXACT sunglass frame bridge, metallic hinge, emblem, and lens finish from my attached photo, crisp studio lighting, zero text, zero watermark." }
     ]
   },
   "Cosmetics": {
-    batchLabel: "কসমেটিকস / পারফিউম — শোকেস (ব্যাচ ZIP + ColorHex)",
-    itemNoun: "luxury cosmetic/perfume bottles",
+    isAccessory: true,
+    batchLabel: "কসমেটিকস — শোকেস (রানওয়ে মুক্ত • ৪-শট ব্যাচ ZIP)",
+    itemNoun: "luxury cosmetic / skincare products",
     zipName: "dhalua-cosmetics-batch.zip",
-    fileTree: ["main.png", "folded.png", "back.png"],
+    fileTree: ["main.png", "folded.png", "back.png", "detail.png"],
     shotSpec:
-      "1. main.png — Straight-on luxury commercial hero shot of the exact bottle preserving 100% of original label typography and cap. " + FLAT_WHITE_RULE + "\n" +
-      "2. folded.png — Clean 18-degree angled packing hero shot. " + FLAT_WHITE_RULE + "\n" +
-      "3. back.png — Rear/angled shot of the bottle alongside its matching box. " + FLAT_WHITE_RULE,
-    gridTitle: "কসমেটিকস / পারফিউম — ফ্লোর-শ্যাডো মুক্ত 4-in-1 গ্রিড",
-    quads: ["উপরে-বামে: হিরো বটল", "উপরে-ডানে: প্যাকিং শট", "নিচে-বামে: এডিটোরিয়াল", "নিচে-ডানে: ব্যাক / বক্স (back)"],
+      "1. main.png — Straight-on luxury commercial hero shot of the exact cosmetic bottle/jar preserving 100% of original label typography, cap, and glass/tube finish. " + FLAT_WHITE_RULE + "\n" +
+      "2. folded.png — Clean 18-degree angled presentation alongside its original retail box (for boutique bag-packing preview). " + FLAT_WHITE_RULE + "\n" +
+      "3. back.png — Clean rear-label / side-profile view showing ingredient panel and bottle contour cleanly. " + FLAT_WHITE_RULE + "\n" +
+      "4. detail.png — Ultra-sharp 3:4 macro close-up of the cap, dispenser nozzle, and authentic label typography under crisp studio lighting, zero added text.",
+    gridTitle: "কসমেটিকস — শোকেস 4-in-1 গ্রিড (রানওয়ে মুক্ত)",
+    quads: ["উপরে-বামে: হিরো প্রোডাক্ট (main)", "উপরে-ডানে: বক্স/অ্যাঙ্গেল (folded)", "নিচে-বামে: ব্যাক/সাইড (back)", "নিচে-ডানে: ম্যাক্রো লেবেল (detail)"],
     gridPrompt:
-      "Create an ultra-sharp 4K @dhalua_big_bazar luxury beauty 2x2 grid (4 equal seamless panels on flat pure solid #FFFFFF white background — ZERO floor shadow, ZERO cast shadow, ZERO borders, ZERO added text). Generous #FFFFFF padding in every quadrant. Preserve 100% original label typography, cap, and bottle silhouette:\n" +
-      "• Top-Left: Straight-on commercial hero bottle shot.\n" +
-      "• Top-Right: Clean 18-degree packing view.\n" +
-      "• Bottom-Left: Luxury editorial beauty hero with soft specular glass highlight.\n" +
-      "• Bottom-Right: Rear/side profile alongside matching box.\n" +
+      "Create an ultra-sharp 4K @dhalua_big_bazar luxury beauty showcase 2x2 grid (4 equal seamless panels on flat pure solid #FFFFFF white background — ZERO human models, ZERO floor shadow, ZERO cast shadow, ZERO borders, ZERO added text). Generous #FFFFFF padding in every quadrant. Preserve 100% original label typography, cap, and silhouette:\n" +
+      "• Top-Left (main): Straight-on commercial hero bottle/jar shot.\n" +
+      "• Top-Right (folded): Clean 18-degree angled view with matching box.\n" +
+      "• Bottom-Left (back): Rear/side profile showing authentic packaging cleanly.\n" +
+      "• Bottom-Right (detail): Ultra-sharp macro close-up of cap, texture, and authentic printed label.\n" +
       "Flat pure solid #FFFFFF background everywhere with zero shadow.",
     shots: [
-      { slot: "main", title: "১. লাক্সারি হিরো বটল (main)", prompt: "Ultra-sharp 3:4 beauty & fragrance studio photograph of the EXACT bottle from my photo (100% original label typography, cap, glass silhouette), straight-on hero shot. " + FLAT_WHITE_RULE },
-      { slot: "folded", title: "২. প্যাকিং শট (folded)", prompt: "Luxury 3:4 studio photograph of the EXACT cosmetic/perfume bottle at a clean 18-degree angle. " + FLAT_WHITE_RULE },
-      { slot: "back", title: "৩. ব্যাক / বক্স শট (back)", prompt: "Clean 3:4 studio photograph showing the rear/side profile of the EXACT bottle alongside its matching box. " + FLAT_WHITE_RULE }
+      { slot: "main", title: "১. লাক্সারি হিরো শট (৩:৪ • main)", prompt: "Ultra-sharp 3:4 beauty studio photograph of the EXACT cosmetic product from my photo (100% original label typography, cap, silhouette), straight-on hero shot. " + FLAT_WHITE_RULE },
+      { slot: "folded", title: "২. বক্স ও অ্যাঙ্গেল প্যাকিং (৩:৪ • folded)", prompt: "Luxury 3:4 studio photograph of the EXACT cosmetic product positioned cleanly at an 18-degree angle alongside its original box. " + FLAT_WHITE_RULE },
+      { slot: "back", title: "৩. ব্যাক / সাইড প্রোফাইল (৩:৪ • back)", prompt: "Clean 3:4 studio photograph showing the rear/side profile of the EXACT cosmetic product cleanly centered. " + FLAT_WHITE_RULE },
+      { slot: "detail", title: "৪. ক্যাপ ও লেবেল ম্যাক্রো (৩:৪ • detail)", prompt: "Ultra-sharp 3:4 macro close-up photograph of the EXACT cosmetic cap, nozzle, and authentic printed label finish from my attached photo, crisp studio lighting, zero added text, zero watermark." }
+    ]
+  },
+  "Perfume": {
+    isAccessory: true,
+    batchLabel: "পারফিউম / আতর — শোকেস (রানওয়ে মুক্ত • ৪-শট ব্যাচ ZIP)",
+    itemNoun: "luxury perfume / attar bottles",
+    zipName: "dhalua-perfume-batch.zip",
+    fileTree: ["main.png", "folded.png", "back.png", "detail.png"],
+    shotSpec:
+      "1. main.png — Straight-on upright luxury fragrance hero shot of the exact glass flacon preserving 100% original label typography, liquid hue, metallic atomizer, and cap. " + FLAT_WHITE_RULE + "\n" +
+      "2. folded.png — Clean 18-degree luxury boutique presentation of the bottle beside its matching box (for bag-packing preview). " + FLAT_WHITE_RULE + "\n" +
+      "3. back.png — Clean rear / side glass silhouette profile showing faceted bottle depth and cap alignment. " + FLAT_WHITE_RULE + "\n" +
+      "4. detail.png — Ultra-sharp 3:4 macro close-up of the metallic spray collar, embossed glass crest, and authentic fragrance label, zero added text.",
+    gridTitle: "পারফিউম / আতর — শোকেস 4-in-1 গ্রিড (রানওয়ে মুক্ত)",
+    quads: ["উপরে-বামে: হিরো বটল (main)", "উপরে-ডানে: বটল ও বক্স (folded)", "নিচে-বামে: ব্যাক/সাইড (back)", "নিচে-ডানে: স্প্রে ও লেবেল ম্যাক্রো (detail)"],
+    gridPrompt:
+      "Create an ultra-sharp 4K @dhalua_big_bazar luxury fragrance showcase 2x2 grid (4 equal seamless panels on flat pure solid #FFFFFF white background — ZERO human models, ZERO floor shadow, ZERO cast shadow, ZERO borders, ZERO added text). Generous #FFFFFF padding in every quadrant. Preserve 100% original bottle geometry, liquid color, cap, and label typography:\n" +
+      "• Top-Left (main): Straight-on upright commercial hero flacon shot.\n" +
+      "• Top-Right (folded): Clean 18-degree view of bottle neatly paired with its matching box.\n" +
+      "• Bottom-Left (back): Crisp rear/side glass contour profile.\n" +
+      "• Bottom-Right (detail): Ultra-sharp macro close-up of atomizer neck, cap finish, and authentic label.\n" +
+      "Flat pure solid #FFFFFF background everywhere with zero shadow.",
+    shots: [
+      { slot: "main", title: "১. হিরো পারফিউম বটল (৩:৪ • main)", prompt: "Ultra-sharp 3:4 luxury fragrance studio photograph of the EXACT perfume/attar bottle from my photo (100% original glass shape, liquid tint, cap, label typography), straight-on hero angle. " + FLAT_WHITE_RULE },
+      { slot: "folded", title: "২. বটল ও বক্স প্যাকিং (৩:৪ • folded)", prompt: "Luxury 3:4 boutique studio photograph of the EXACT perfume bottle neatly positioned at an 18-degree angle with its matching box. " + FLAT_WHITE_RULE },
+      { slot: "back", title: "৩. সাইড / ব্যাক গ্লাস প্রোফাইল (৩:৪ • back)", prompt: "Clean 3:4 studio profile photograph showing the rear/side contour and cap geometry of the EXACT perfume bottle. " + FLAT_WHITE_RULE },
+      { slot: "detail", title: "৪. ক্যাপ ও লেবেল ম্যাক্রো (৩:৪ • detail)", prompt: "Ultra-sharp 3:4 macro close-up of the EXACT perfume metallic collar, embossed glass, and printed fragrance label from my attached photo, zero added text, zero watermark." }
     ]
   },
   "Watch": {
-    batchLabel: "ঘড়ি — শোকেস (ব্যাচ ZIP + ColorHex)",
+    isAccessory: true,
+    batchLabel: "ঘড়ি — শোকেস (রানওয়ে মুক্ত • ৪-শট ব্যাচ ZIP)",
     itemNoun: "luxury wristwatches",
     zipName: "dhalua-watch-batch.zip",
-    fileTree: ["main.png", "folded.png", "runway.png", "back.png"],
+    fileTree: ["main.png", "folded.png", "back.png", "detail.png"],
     shotSpec:
-      "1. main.png — Upright front commercial hero shot of the exact wristwatch standing cleanly with hands near 10:10, crisp dial typography. " + FLAT_WHITE_RULE + "\n" +
-      "2. folded.png — Clean 3/4 macro angle displaying bezel, crown, and leather/steel strap texture. " + FLAT_WHITE_RULE + "\n" +
-      "3. runway.png — Luxury wrist editorial close-up of a well-styled South Asian model's wrist wearing this exact watch. " + FLAT_WHITE_RULE + "\n" +
-      "4. back.png — Clean side-crown and clasp profile shot. " + FLAT_WHITE_RULE,
-    gridTitle: "ঘড়ি — ফ্লোর-শ্যাডো মুক্ত 4-in-1 গ্রিড",
-    quads: ["উপরে-বামে: ফ্রন্ট হিরো", "উপরে-ডানে: ৩/৪ স্ট্র্যাপ ভিউ", "নিচে-বামে: রিস্ট এডিটোরিয়াল", "নিচে-ডানে: সাইড ও ক্ল্যাস্প (back)"],
+      "1. main.png — Upright front commercial hero shot of the exact wristwatch standing cleanly with hands near 10:10 and crisp dial typography. " + FLAT_WHITE_RULE + "\n" +
+      "2. folded.png — Clean 3/4 luxury studio angle displaying bezel polish, crown, and leather/steel strap texture (for bag-packing preview). " + FLAT_WHITE_RULE + "\n" +
+      "3. back.png — Clean side-crown and clasp/caseback profile shot showing steel/leather craftsmanship. " + FLAT_WHITE_RULE + "\n" +
+      "4. detail.png — Ultra-sharp 3:4 extreme macro close-up of the dial indices, metallic hands, bezel, and crystal finish, zero added text.",
+    gridTitle: "ঘড়ি — শোকেস 4-in-1 গ্রিড (রানওয়ে মুক্ত)",
+    quads: ["উপরে-বামে: ফ্রন্ট হিরো (main)", "উপরে-ডানে: ৩/৪ স্ট্র্যাপ ভিউ (folded)", "নিচে-বামে: সাইড ও ক্ল্যাস্প (back)", "নিচে-ডানে: ডায়াল ম্যাক্রো (detail)"],
     gridPrompt:
-      "Create an ultra-sharp 4K @dhalua_big_bazar luxury timepiece 2x2 grid (4 equal seamless panels on flat pure solid #FFFFFF white background — ZERO floor shadow, ZERO cast shadow, ZERO borders, ZERO added text). Generous #FFFFFF white padding inside every quadrant. Preserve 100% dial design, logo, bezel, hands, and strap from my attached watch photo:\n" +
-      "• Top-Left: Upright straight-on hero shot.\n" +
-      "• Top-Right: 3/4 macro angle showing bezel, crown, and strap texture.\n" +
-      "• Bottom-Left: Luxury editorial wrist shot worn by a stylish South Asian model.\n" +
-      "• Bottom-Right: Side-crown and clasp profile.\n" +
+      "Create an ultra-sharp 4K @dhalua_big_bazar luxury timepiece showcase 2x2 grid (4 equal seamless panels on flat pure solid #FFFFFF white background — ZERO human hands/models, ZERO floor shadow, ZERO cast shadow, ZERO borders, ZERO added text). Generous #FFFFFF white padding inside every quadrant. Preserve 100% dial design, logo, bezel, hands, and strap from my attached watch photo:\n" +
+      "• Top-Left (main): Upright straight-on hero shot.\n" +
+      "• Top-Right (folded): 3/4 studio angle showing bezel polish, crown, and strap texture.\n" +
+      "• Bottom-Left (back): Clean side-crown and clasp profile.\n" +
+      "• Bottom-Right (detail): Extreme macro close-up of dial indices, hands, and sapphire crystal finish.\n" +
       "Flat pure solid #FFFFFF background everywhere with zero shadow.",
     shots: [
-      { slot: "main", title: "১. ফ্রন্ট হিরো শট (main)", prompt: "Ultra-sharp 3:4 commercial macro photograph of the EXACT wristwatch from my attached photo (100% dial details, indices, bezel, strap), upright front hero angle. " + FLAT_WHITE_RULE },
-      { slot: "folded", title: "২. ৩/৪ ডায়াল ও স্ট্র্যাপ (folded)", prompt: "Luxury 3:4 studio macro photograph of the EXACT wristwatch at a refined 3/4 angle showcasing bezel finish, crown, and strap texture. " + FLAT_WHITE_RULE },
-      { slot: "runway", title: "৩. রিস্ট এডিটোরিয়াল (runway)", prompt: "Luxury 3:4 fashion editorial wrist close-up of a stylish South Asian model wearing the EXACT wristwatch from my photo paired with a crisp tailored cuff. " + FLAT_WHITE_RULE },
-      { slot: "detail", title: "৪. ডায়াল ম্যাক্রো ক্লোজ-আপ (detail)", prompt: "Ultra-sharp 3:4 extreme macro close-up of the EXACT wristwatch dial, metallic hands, and crystal finish from my photo, zero added text, zero watermark." }
+      { slot: "main", title: "১. ফ্রন্ট হিরো শট (৩:৪ • main)", prompt: "Ultra-sharp 3:4 commercial macro photograph of the EXACT wristwatch from my attached photo (100% dial details, indices, bezel, strap), upright front hero angle, zero wrist/model. " + FLAT_WHITE_RULE },
+      { slot: "folded", title: "২. ৩/৪ ডায়াল ও স্ট্র্যাপ (৩:৪ • folded)", prompt: "Luxury 3:4 studio macro photograph of the EXACT wristwatch at a refined 3/4 angle showcasing bezel finish, crown, and strap texture. " + FLAT_WHITE_RULE },
+      { slot: "back", title: "৩. সাইড ক্রাউন ও ক্ল্যাস্প (৩:৪ • back)", prompt: "Clean 3:4 commercial profile photograph showing the side crown, case thickness, and strap clasp of the EXACT wristwatch. " + FLAT_WHITE_RULE },
+      { slot: "detail", title: "৪. ডায়াল ম্যাক্রো ক্লোজ-আপ (৩:৪ • detail)", prompt: "Ultra-sharp 3:4 extreme macro close-up of the EXACT wristwatch dial, metallic hands, and crystal finish from my photo, zero added text, zero watermark." }
     ]
   },
   "Shoes": {
-    batchLabel: "জুতা — শোকেস (ব্যাচ ZIP + ColorHex)",
+    isAccessory: true,
+    batchLabel: "জুতা — শোকেস (রানওয়ে মুক্ত • ৪-শট ব্যাচ ZIP)",
     itemNoun: "luxury footwear pairs",
     zipName: "dhalua-shoes-batch.zip",
-    fileTree: ["main.png", "folded.png", "runway.png", "back.png"],
+    fileTree: ["main.png", "folded.png", "back.png", "detail.png"],
     shotSpec:
       "1. main.png — Clean 3/4 hero shot of the exact pair of shoes neatly positioned side-by-side showing silhouette, toe box, and stitching. " + FLAT_WHITE_RULE + "\n" +
-      "2. folded.png — Top-down 35-degree boutique presentation of the pair cleanly aligned. " + FLAT_WHITE_RULE + "\n" +
-      "3. runway.png — Clean side-profile studio hero shot highlighting sole contour and heel shape. " + FLAT_WHITE_RULE + "\n" +
-      "4. back.png — Clean rear-heel & sole craftsmanship view. " + FLAT_WHITE_RULE,
-    gridTitle: "জুতা — ফ্লোর-শ্যাডো মুক্ত 4-in-1 গ্রিড",
-    quads: ["উপরে-বামে: ৩/৪ পেয়ার হিরো", "উপরে-ডানে: টপ-অ্যাঙ্গেল", "নিচে-বামে: সাইড প্রোফাইল", "নিচে-ডানে: ব্যাক হিল (back)"],
+      "2. folded.png — Top-down 35-degree boutique presentation of both shoes cleanly aligned (for bag-packing preview). " + FLAT_WHITE_RULE + "\n" +
+      "3. back.png — Clean side-and-rear heel craftsmanship view highlighting sole contour, arch, and heel shape. " + FLAT_WHITE_RULE + "\n" +
+      "4. detail.png — Ultra-sharp 3:4 macro close-up of genuine leather grain, fine welt stitching, and buckle/eyelets, zero text.",
+    gridTitle: "জুতা — শোকেস 4-in-1 গ্রিড (রানওয়ে মুক্ত)",
+    quads: ["উপরে-বামে: ৩/৪ পেয়ার হিরো (main)", "উপরে-ডানে: টপ-অ্যাঙ্গেল (folded)", "নিচে-বামে: সাইড ও হিল (back)", "নিচে-ডানে: লেদার ম্যাক্রো (detail)"],
     gridPrompt:
-      "Create an ultra-sharp 4K @dhalua_big_bazar luxury footwear 2x2 grid (4 equal seamless panels on flat pure solid #FFFFFF white background — ZERO floor shadow, ZERO cast shadow, ZERO horizon line, ZERO borders, ZERO text). Generous #FFFFFF white padding in every quadrant. Preserve 100% leather grain, stitching, buckle, sole, and color from my attached shoe photo:\n" +
-      "• Top-Left: Clean 3/4 commercial hero shot of the exact pair.\n" +
-      "• Top-Right: Elevated 35-degree top view of both shoes aligned.\n" +
-      "• Bottom-Left: Crisp side-profile studio shot.\n" +
-      "• Bottom-Right: Rear-heel craftsmanship angle.\n" +
+      "Create an ultra-sharp 4K @dhalua_big_bazar luxury footwear showcase 2x2 grid (4 equal seamless panels on flat pure solid #FFFFFF white background — ZERO human models/feet, ZERO floor shadow, ZERO cast shadow, ZERO horizon line, ZERO borders, ZERO text). Generous #FFFFFF white padding in every quadrant. Preserve 100% leather grain, stitching, buckle, sole, and color from my attached shoe photo:\n" +
+      "• Top-Left (main): Clean 3/4 commercial hero shot of the exact pair.\n" +
+      "• Top-Right (folded): Elevated 35-degree top view of both shoes cleanly aligned.\n" +
+      "• Bottom-Left (back): Crisp side-and-rear heel craftsmanship profile.\n" +
+      "• Bottom-Right (detail): Extreme macro close-up of leather grain, stitching, and buckle hardware.\n" +
       "Flat pure solid #FFFFFF background everywhere with zero floor shadow.",
     shots: [
-      { slot: "main", title: "১. ৩/৪ পেয়ার হিরো শট (main)", prompt: "Ultra-sharp 3:4 luxury footwear e-commerce photograph of the EXACT pair of shoes from my attached photo (100% leather texture, stitching, buckle, sole, color), clean 3/4 hero angle. " + FLAT_WHITE_RULE },
-      { slot: "folded", title: "২. টপ-অ্যাঙ্গেল ভিউ (folded)", prompt: "Luxury 3:4 studio photograph of the EXACT pair of shoes neatly aligned side-by-side at an elevated 35-degree top angle. " + FLAT_WHITE_RULE },
-      { slot: "runway", title: "৩. সাইড প্রোফাইল হিরো (runway)", prompt: "Clean 3:4 side-profile luxury commercial photograph of the EXACT shoe showcasing sole contour, arch, and stitching craftsmanship. " + FLAT_WHITE_RULE },
-      { slot: "detail", title: "৪. লেদার ও সেলাই ম্যাক্রো (detail)", prompt: "Ultra-sharp 3:4 macro close-up of the EXACT shoe leather grain, fine stitching, and hardware detail from my attached photo, zero text, zero watermark." }
+      { slot: "main", title: "১. ৩/৪ পেয়ার হিরো শট (৩:৪ • main)", prompt: "Ultra-sharp 3:4 luxury footwear e-commerce photograph of the EXACT pair of shoes from my attached photo (100% leather texture, stitching, buckle, sole, color), clean 3/4 hero angle. " + FLAT_WHITE_RULE },
+      { slot: "folded", title: "২. টপ-অ্যাঙ্গেল ভিউ (৩:৪ • folded)", prompt: "Luxury 3:4 studio photograph of the EXACT pair of shoes neatly aligned side-by-side at an elevated 35-degree top angle. " + FLAT_WHITE_RULE },
+      { slot: "back", title: "৩. সাইড ও ব্যাক হিল প্রোফাইল (৩:৪ • back)", prompt: "Clean 3:4 side-and-rear luxury commercial photograph of the EXACT shoe showcasing sole contour, heel craft, and arch silhouette. " + FLAT_WHITE_RULE },
+      { slot: "detail", title: "৪. লেদার ও সেলাই ম্যাক্রো (৩:৪ • detail)", prompt: "Ultra-sharp 3:4 macro close-up of the EXACT shoe leather grain, fine stitching, and hardware detail from my attached photo, zero text, zero watermark." }
     ]
   },
   "Bag": {
-    batchLabel: "ব্যাগ / ওয়ালেট — শোকেস (ব্যাচ ZIP + ColorHex)",
+    isAccessory: true,
+    batchLabel: "ব্যাগ / ওয়ালেট — শোকেস (রানওয়ে মুক্ত • ৪-শট ব্যাচ ZIP)",
     itemNoun: "luxury handbags / wallets",
     zipName: "dhalua-bag-batch.zip",
-    fileTree: ["main.png", "folded.png", "runway.png", "back.png"],
+    fileTree: ["main.png", "folded.png", "back.png", "detail.png"],
     shotSpec:
       "1. main.png — Straight-on upright luxury commercial hero shot of the exact bag/wallet preserving hardware, clasp, leather grain, and straps. " + FLAT_WHITE_RULE + "\n" +
-      "2. folded.png — Refined 3/4 angle showcasing side gusset, stitching, and metallic accents. " + FLAT_WHITE_RULE + "\n" +
-      "3. runway.png — Luxury fashion editorial shot of a stylish South Asian model holding/carrying this exact bag in crisp studio light. " + FLAT_WHITE_RULE + "\n" +
-      "4. back.png — Clean back-panel view showing rear pocket/zipper craftsmanship. " + FLAT_WHITE_RULE,
-    gridTitle: "ব্যাগ / ওয়ালেট — ফ্লোর-শ্যাডো মুক্ত 4-in-1 গ্রিড",
-    quads: ["উপরে-বামে: ফ্রন্ট হিরো", "উপরে-ডানে: ৩/৪ স্ট্র্যাপ ভিউ", "নিচে-বামে: মডেল ক্যারি", "নিচে-ডানে: ব্যাক প্যানেল (back)"],
+      "2. folded.png — Refined 3/4 boutique angle showcasing side gusset, structured silhouette, and metallic accents (for bag-packing preview). " + FLAT_WHITE_RULE + "\n" +
+      "3. back.png — Clean rear-panel view showing back pocket/zipper craftsmanship and strap anchor. " + FLAT_WHITE_RULE + "\n" +
+      "4. detail.png — Ultra-sharp 3:4 macro close-up of the metallic clasp, logo hardware, saddle stitching, and leather grain, zero text.",
+    gridTitle: "ব্যাগ / ওয়ালেট — শোকেস 4-in-1 গ্রিড (রানওয়ে মুক্ত)",
+    quads: ["উপরে-বামে: ফ্রন্ট হিরো (main)", "উপরে-ডানে: ৩/৪ অ্যাঙ্গেল (folded)", "নিচে-বামে: ব্যাক প্যানেল (back)", "নিচে-ডানে: ক্ল্যাস্প ম্যাক্রো (detail)"],
     gridPrompt:
-      "Create an ultra-sharp 4K @dhalua_big_bazar luxury leather-goods 2x2 grid (4 equal seamless panels on flat pure solid #FFFFFF white background — ZERO floor shadow, ZERO cast shadow, ZERO borders, ZERO text). Generous #FFFFFF padding inside every quadrant. Preserve 100% shape, clasp, strap, hardware, leather grain, and color from my attached bag/wallet photo:\n" +
-      "• Top-Left: Straight-on upright commercial hero shot.\n" +
-      "• Top-Right: Refined 3/4 angle showing side structure and clasp.\n" +
-      "• Bottom-Left: Luxury fashion editorial shot of a South Asian model carrying this exact bag.\n" +
-      "• Bottom-Right: Clean rear-panel view.\n" +
+      "Create an ultra-sharp 4K @dhalua_big_bazar luxury leather-goods showcase 2x2 grid (4 equal seamless panels on flat pure solid #FFFFFF white background — ZERO human models, ZERO floor shadow, ZERO cast shadow, ZERO borders, ZERO text). Generous #FFFFFF padding inside every quadrant. Preserve 100% shape, clasp, strap, hardware, leather grain, and color from my attached bag/wallet photo:\n" +
+      "• Top-Left (main): Straight-on upright commercial hero shot.\n" +
+      "• Top-Right (folded): Refined 3/4 angle showing side structure and clasp.\n" +
+      "• Bottom-Left (back): Clean rear-panel craftsmanship view.\n" +
+      "• Bottom-Right (detail): Ultra-sharp macro close-up of clasp hardware, stitching, and leather texture.\n" +
       "Flat pure solid #FFFFFF background everywhere with zero shadow.",
     shots: [
-      { slot: "main", title: "১. ফ্রন্ট হিরো শট (main)", prompt: "Ultra-sharp 3:4 luxury leather-goods studio photograph of the EXACT bag/wallet from my attached photo (100% silhouette, clasp, strap, hardware, grain, color), upright front hero view. " + FLAT_WHITE_RULE },
-      { slot: "folded", title: "২. ৩/৪ অ্যাঙ্গেল ভিউ (folded)", prompt: "Luxury 3:4 studio photograph of the EXACT bag/wallet at a clean 3/4 angle highlighting side gusset, stitching, and metallic hardware. " + FLAT_WHITE_RULE },
-      { slot: "runway", title: "৩. মডেল ক্যারি এডিটোরিয়াল (runway)", prompt: "High-fashion 3:4 editorial photograph of a stylish South Asian model gracefully holding/carrying the EXACT bag from my photo, crisp 85mm studio lighting. " + FLAT_WHITE_RULE },
-      { slot: "detail", title: "৪. ক্ল্যাস্প ও লেদার ম্যাক্রো (detail)", prompt: "Ultra-sharp 3:4 macro close-up of the EXACT bag clasp, stitching, and leather grain texture from my attached photo, zero text, zero watermark." }
+      { slot: "main", title: "১. ফ্রন্ট হিরো শট (৩:৪ • main)", prompt: "Ultra-sharp 3:4 luxury leather-goods studio photograph of the EXACT bag/wallet from my attached photo (100% silhouette, clasp, strap, hardware, grain, color), upright front hero view, zero model. " + FLAT_WHITE_RULE },
+      { slot: "folded", title: "২. ৩/৪ অ্যাঙ্গেল ভিউ (৩:৪ • folded)", prompt: "Luxury 3:4 studio photograph of the EXACT bag/wallet at a clean 3/4 angle highlighting side gusset, stitching, and metallic hardware. " + FLAT_WHITE_RULE },
+      { slot: "back", title: "৩. ব্যাক প্যানেল ভিউ (৩:৪ • back)", prompt: "Clean 3:4 studio photograph showing the rear panel, back zipper/pocket, and strap attachment of the EXACT bag/wallet. " + FLAT_WHITE_RULE },
+      { slot: "detail", title: "৪. ক্ল্যাস্প ও লেদার ম্যাক্রো (৩:৪ • detail)", prompt: "Ultra-sharp 3:4 macro close-up of the EXACT bag clasp, stitching, and leather grain texture from my attached photo, zero text, zero watermark." }
     ]
   }
 };
 
 function buildBatchZipMasterPrompt(catKey) {
   const item = GEMINI_PRO_PROMPTS[catKey] || GEMINI_PRO_PROMPTS["Three-Piece"];
-  const files = item.fileTree || ["main.png", "folded.png", "runway.png", "runway_back.png", "detail.png (optional macro close-up)"];
+  const isAcc = !!item.isAccessory;
+  const files = item.fileTree || (isAcc
+    ? ["main.png", "folded.png", "back.png", "detail.png"]
+    : ["main.png", "folded.png", "runway.png", "runway_back.png", "detail.png (optional macro close-up)"]);
   const treeLines = files.map((f, i) => `│   ${i === files.length - 1 ? '└──' : '├──'} ${f}`).join('\n');
+  const modeSpecificRules = isAcc
+    ? `- SHOWCASE ACCESSORY MODE: Do NOT include human models, hands, or hangers. Generate pure commercial product shots ONLY (main.png, folded.png, back.png, detail.png).
+- Keep crisp high-contrast edges around dark frames, glass bottles, and metallic hardware with ZERO white halo or grey floor reflection.`
+    : `- Keep folded.png 100% hanger-free and compactly centered so it animates smoothly into the DHALUA BIG BAZAR shopping bag.
+- Keep runway front & back shots at identical camera distance and 85–90% body height scale so Front ↔ Back flipping never jumps in size.
+- Keep crisp silhouettes with zero white halo around dark hair, and preserve natural seam edges on white/pearl-ivory/cream garments.`;
+  const csvExample = isAcc
+    ? `01_Obsidian_Gold_Wayfarer,Obsidian Square Gold-Accent Sunglasses,Matte Black & Gold,UV400 Polarized Acetate,#1A1A1D`
+    : `01_Royal_Emerald_Floral,Royal Emerald Floral Three-Piece,Emerald Green,Premium Lawn & Embroidery,#1B6B4D`;
+
   return `You are the luxury e-commerce photoshoot & catalog production assistant for @dhalua_big_bazar (DHALUA BIG BAZAR — Pearl Ivory #F5F1E8, Deep Royal Burgundy #4A1221, Champagne Gold #C8A24A aesthetic).
 
-I have attached multiple ${item.itemNoun}. Process EVERY attached item separately with 100% design accuracy — NEVER mix prints, embroidery, colors, borders, or details between different items.
+I have attached multiple ${item.itemNoun}. Process EVERY attached item separately with 100% design accuracy — NEVER mix prints, shapes, colors, logos, or details between different items.
 
 GLOBAL STUDIO RULES (MANDATORY FOR EVERY IMAGE):
 - Pure flat solid #FFFFFF white background — ZERO floor shadow, ZERO cast shadow, ZERO studio horizon line, ZERO grey ground gradient, ZERO borders, ZERO text, ZERO watermarks.
 - Keep every subject cleanly centered with generous #FFFFFF white margin on all 4 sides.
-- For white, pearl-ivory, or cream garments, keep crisp natural fabric seam edges so soft background removal never clips collars or shoulders.
-- Keep folded.png 100% hanger-free and compactly centered so it animates smoothly into the DHALUA BIG BAZAR shopping bag.
-- Keep runway front & back shots at identical camera distance and 85–90% body height scale so Front ↔ Back flipping never jumps in size.
+${modeSpecificRules}
 
 STEP 1 — NAMING & FOLDER PLAN:
-First, list all attached items (Item 01, Item 02, ...) and assign each a short, clean, luxury English folder name based on its color/pattern (e.g., "01_Teal_Rose_Garden", "02_Royal_Emerald_Floral"). Then proceed immediately to Item 01.
+First, list all attached items (Item 01, Item 02, ...) and assign each a short, clean, luxury English folder name based on its color/style (e.g., "01_Obsidian_Gold", "02_Royal_Emerald"). Then proceed immediately to Item 01.
 
 STEP 2 — GENERATE SEPARATE 3:4 STUDIO PHOTOS PER ITEM:
 For EACH item, generate SEPARATE high-resolution 3:4 vertical luxury studio images:
 ${item.shotSpec}
 
 BATCH RULE (TO PREVENT MIXING OR IMAGE LIMITS):
-- Generate all shots cleanly for 1 item at a time (or up to 1–2 items per reply if image limit allows) with 100% faithful fabric/pattern preservation.
+- Generate all shots cleanly for 1 item at a time (or up to 1–2 items per reply if image limit allows) with 100% faithful preservation of original product details.
 - Clearly label each generated image with its folder path (e.g., \`01_Item_Name/main.png\`).
 - After I reply "Next", immediately generate the next item in the exact same style until all attached items are finished.
 
@@ -1283,7 +1401,7 @@ ${treeLines}
 │   └── ...
 Also include a \`catalog_names.csv\` file inside the ZIP with exact columns:
 FolderName,SuggestedProductName,MainColor,FabricGuess,ColorHex
-(Wrap values containing commas in double quotes. Example row: 01_Royal_Emerald_Floral,Royal Emerald Floral Three-Piece,Emerald Green,Premium Lawn & Embroidery,#1B6B4D)`;
+(Wrap values containing commas in double quotes. Example row: ${csvExample})`;
 }
 
 function showToast(msg) {
@@ -1294,7 +1412,7 @@ function showToast(msg) {
 
 /* REFRESH-SAFE SESSION AUTH + LOCK BUTTON */
 let authInFlight = false;
-async function verifyAdminPin(silentPin) {
+async function verifyAdminPin(silentPin, hintRoleObj) {
   if (ADMIN_PIN || authInFlight) return;
   const pin = (silentPin !== undefined ? silentPin : document.getElementById('pinInput').value).trim();
   if (!pin) return showToast('PIN লিখুন');
@@ -1302,14 +1420,23 @@ async function verifyAdminPin(silentPin) {
   const btn = document.getElementById('unlockBtn');
   if (btn) { btn.disabled = true; btn.textContent = '⏳ আনলক হচ্ছে...'; }
   try {
-    const res = await (await fetch(CFG.APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'verifyPin', pin }) })).json();
-    if (res.ok) {
+    const rawRes = await fetch(CFG.APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'verifyPin', pin }) });
+    const res = rawRes.ok ? await rawRes.json() : { ok: false, error: 'সার্ভার এরর (HTTP ' + rawRes.status + ')' };
+    if (res && res.ok) {
       ADMIN_PIN = pin;
+      ADMIN_ROLE = (res.role === 'manager') ? 'manager' : ((hintRoleObj && hintRoleObj.role === 'manager' && !res.role) ? 'manager' : 'admin');
+      MANAGER_NAME = String(res.managerName || (hintRoleObj && hintRoleObj.managerName) || 'Manager');
+      MANAGER_PERMS = Object.assign(
+        { canUpload: true, canEditPrice: true, canOrders: true, canReviews: true, canSync: true },
+        res.permissions || (hintRoleObj && hintRoleObj.permissions) || {}
+      );
       sessionStorage.setItem(SESSION_PIN_KEY, pin);
+      sessionStorage.setItem(SESSION_ROLE_KEY, JSON.stringify({ role: ADMIN_ROLE, managerName: MANAGER_NAME, permissions: MANAGER_PERMS }));
       unlockWorkspace();
     } else {
       sessionStorage.removeItem(SESSION_PIN_KEY);
-      if (silentPin === undefined) showToast('❌ ' + (res.error || 'ভুল অ্যাডমিন PIN!'));
+      sessionStorage.removeItem(SESSION_ROLE_KEY);
+      if (silentPin === undefined) showToast('❌ ' + ((res && res.error) || 'ভুল PIN!'));
     }
   } catch (e) {
     if (silentPin === undefined) showToast('⚠️ সার্ভার সংযোগ চেক করুন');
@@ -1321,12 +1448,17 @@ async function verifyAdminPin(silentPin) {
 
 function lockAdmin() {
   ADMIN_PIN = '';
+  ADMIN_ROLE = 'admin';
+  MANAGER_NAME = '';
   sessionStorage.removeItem(SESSION_PIN_KEY);
+  sessionStorage.removeItem(SESSION_ROLE_KEY);
   document.getElementById('pinInput').value = '';
   document.getElementById('workspace').style.display = 'none';
   document.getElementById('pinGate').style.display = 'block';
   document.getElementById('lockBtn').style.display = 'none';
-  showToast('🔒 অ্যাডমিন প্যানেল লক করা হয়েছে');
+  const rb = document.getElementById('roleBadge');
+  if (rb) rb.style.display = 'none';
+  showToast('🔒 প্যানেল লক করা হয়েছে');
 }
 
 function handleBackToStore(e) {
@@ -1337,6 +1469,44 @@ function handleBackToStore(e) {
   }
   return true;
 }
+function applyRoleUI() {
+  const owner = isOwnerRole();
+  const rb = document.getElementById('roleBadge');
+  const sub = document.getElementById('hdrSubLine');
+  const banner = document.getElementById('mgrNoticeBanner');
+  if (rb) {
+    rb.style.display = 'inline-flex';
+    rb.classList.toggle('is-mgr', !owner);
+    rb.textContent = owner ? '👑 OWNER' : `👤 MANAGER • ${MANAGER_NAME || 'Staff'}`;
+  }
+  if (sub) {
+    sub.textContent = owner
+      ? 'Owner Full Access • Batch ZIP • Prompts • CRM • Profit'
+      : 'Manager Portal • Products • Orders • Prompts (Profit/Settings Locked)';
+  }
+  if (banner) {
+    if (!owner) {
+      banner.style.display = 'flex';
+      banner.innerHTML = `<span>👤 <strong>ম্যানেজার মোড (${escapeHtml(MANAGER_NAME || 'Manager')}):</strong> পণ্য, অর্ডার, প্রম্পট ও রিভিউ অনুমোদিত। লাভ-ক্ষতি, কেনা দাম, ডিলিট ও সিস্টেম সেটিংস মালিকের জন্য সংরক্ষিত।</span>`;
+    } else {
+      banner.style.display = 'none';
+    }
+  }
+
+  const setVis = (id, show) => { const el = document.getElementById(id); if (el) el.style.display = show ? '' : 'none'; };
+  // Permanently Owner-only
+  setVis('tabBtn-controls', owner);
+  setVis('tabBtn-profit', owner);
+  setVis('buyPriceFieldWrap', owner);
+  setVis('repairSheetBtn', owner);
+
+  // Permission-controlled for Manager
+  setVis('tabBtn-upload', hasManagerPerm('canUpload'));
+  setVis('tabBtn-orders', hasManagerPerm('canOrders'));
+  setVis('tabBtn-reviews', hasManagerPerm('canReviews'));
+  setVis('tabBtn-sync', hasManagerPerm('canSync'));
+}
+
 function unlockWorkspace() {
   document.getElementById('pinGate').style.display = 'none';
   document.getElementById('workspace').style.display = 'block';
@@ -1345,21 +1515,29 @@ function unlockWorkspace() {
     const b = document.getElementById('backToStoreBtn');
     if (b) b.textContent = '✕ স্টোরে ফিরুন';
   }
+  applyRoleUI();
   initTaxonomySelectors();
   initPromptStudio();
   loadAdminProducts();
-  loadAdminSettings();
+  if (isOwnerRole()) loadAdminSettings();
   pingBackend();
 }
 
 function showTab(name, btn) {
+  if (!isOwnerRole()) {
+    if (name === 'controls' || name === 'profit') return showToast('🔒 এটি শুধুমাত্র মালিকের (Owner) জন্য সংরক্ষিত');
+    if (name === 'upload' && !hasManagerPerm('canUpload')) return showToast('🔒 নতুন পণ্য আপলোডের অনুমতি বন্ধ আছে');
+    if (name === 'orders' && !hasManagerPerm('canOrders')) return showToast('🔒 অর্ডার ট্যাবের অনুমতি বন্ধ আছে');
+    if (name === 'reviews' && !hasManagerPerm('canReviews')) return showToast('🔒 রিভিউ ট্যাবের অনুমতি বন্ধ আছে');
+    if (name === 'sync' && !hasManagerPerm('canSync')) return showToast('🔒 Drive সিঙ্কের অনুমতি বন্ধ আছে');
+  }
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
   (btn || document.getElementById('tabBtn-' + name)).classList.add('active');
   document.getElementById('panel-' + name).classList.add('active');
   if (name === 'orders') loadOrders();
-  if (name === 'controls') loadAdminSettings();
-  if (name === 'profit') loadProfitSummary();
+  if (name === 'controls' && isOwnerRole()) loadAdminSettings();
+  if (name === 'profit' && isOwnerRole()) loadProfitSummary();
   if (name === 'reviews') loadAdminReviews();
   if (name === 'manage' && !ADMIN_PRODUCTS.length) loadAdminProducts();
   if (name === 'upload') renderLookQuickChips();
@@ -1447,10 +1625,10 @@ function renderManageList() {
         </div>
 
         <div class="m-actions">
-          <button class="btn green sm" style="flex:1;" id="qbtn-${safeSku}" onclick="saveQuickEdit('${escapeJsArg(p.sku)}','${safeSku}')">💾 সেভ</button>
-          <button class="btn secondary sm" style="flex:1;" onclick="openFullEdit('${escapeJsArg(p.sku)}')">✏️ এডিট</button>
+          ${hasManagerPerm('canEditPrice') ? `<button class="btn green sm" style="flex:1;" id="qbtn-${safeSku}" onclick="saveQuickEdit('${escapeJsArg(p.sku)}','${safeSku}')">💾 সেভ</button>` : ''}
+          ${hasManagerPerm('canUpload') ? `<button class="btn secondary sm" style="flex:1;" onclick="openFullEdit('${escapeJsArg(p.sku)}')">✏️ এডিট</button>` : ''}
           <button class="btn sm" style="flex:1;" onclick="openPosterStudio('${escapeJsArg(p.sku)}')">📸 পোস্টার</button>
-          <button class="btn danger sm" onclick="deleteProductConfirm('${escapeJsArg(p.sku)}')">🗑️</button>
+          ${isOwnerRole() ? `<button class="btn danger sm" onclick="deleteProductConfirm('${escapeJsArg(p.sku)}')">🗑️</button>` : ''}
         </div>
       </div>
     `;
@@ -1527,7 +1705,8 @@ function openFullEdit(sku) {
   document.getElementById('pFabric').value = p.fabric || '';
   document.getElementById('pColors').value = p.colorsRaw || (p.colors || []).map(c => `${c.name}:${c.hex}`).join(', ');
   document.getElementById('pZone').value = p.displayZone || 'hanger';
-  document.getElementById('pRunway').checked = !!p.runway;
+  document.getElementById('pRunway').checked = (p.displayZone === 'shelf') ? false : !!p.runway;
+  onZoneChange();
   document.getElementById('pFeatured').checked = !!p.featured;
   const _d3 = splitDescAnd3d(p.description || '');
   document.getElementById('pDesc').value = _d3.cleanDesc;
@@ -1578,6 +1757,7 @@ function cancelEditMode() {
 }
 
 async function deleteProductConfirm(sku) {
+  if (!isOwnerRole()) return showToast('🔒 পণ্য ডিলিট শুধুমাত্র মালিক করতে পারবেন');
   if (!confirm(`⚠️ আপনি কি নিশ্চিত "${sku}" পণ্যটি ওয়েবসাইট, Google Sheet এবং Drive ফোল্ডার থেকে ডিলিট করতে চান?`)) return;
   showToast(`⏳ ${sku} ডিলিট করা হচ্ছে...`);
   try {
@@ -1617,7 +1797,31 @@ function onCatChange() {
     document.getElementById('pRunway').checked = meta.zone === 'hanger';
     generateNextSku();
   }
+  onZoneChange();
   onSubCatChange();
+}
+function onZoneChange() {
+  const zone = document.getElementById('pZone')?.value || 'hanger';
+  const isShelf = zone === 'shelf';
+  const rwChk = document.getElementById('pRunway');
+  const rwLbl = document.getElementById('pRunwayLbl');
+  const splitHint = document.getElementById('magicSplitHint');
+  const scRw = document.getElementById('slotCard-runway');
+  const scRwb = document.getElementById('slotCard-runway_back');
+  if (rwChk) {
+    if (isShelf) { rwChk.checked = false; rwChk.disabled = true; }
+    else { rwChk.disabled = false; }
+  }
+  if (rwLbl) {
+    rwLbl.textContent = isShelf ? 'অ্যাক্সেসরিজ (শুধু শপ ও শোকেস — রানওয়ে মুক্ত)' : '৩ডি রানওয়েতে দেখাবে';
+  }
+  if (splitHint) {
+    splitHint.textContent = isShelf
+      ? 'Top-Left: মেইন হিরো • Top-Right: ফোল্ডেড/বক্স • Bottom-Left: সাইড/ব্যাক • Bottom-Right: ম্যাক্রো ক্লোজ-আপ'
+      : 'Top-Left: হ্যাঙ্গার • Top-Right: ফোল্ডেড • Bottom-Left: মডেল সামনে • Bottom-Right: মডেল ব্যাক';
+  }
+  if (scRw) scRw.style.display = isShelf ? 'none' : '';
+  if (scRwb) scRwb.style.display = isShelf ? 'none' : '';
 }
 function onSubCatChange() {
   const isCustom = document.getElementById('pSubCat').value === '__CUSTOM__';
@@ -1684,7 +1888,7 @@ function initPromptStudio() {
       <div class="prompt-box">
         <div class="prompt-head">
           <strong style="font-size:13.5px;color:var(--burgundy);">📦 ${item.batchLabel}</strong>
-          <span class="file-pill">৩:৪ • অটো ZIP</span>
+          <span class="pzone-badge ${item.isAccessory ? 'acc' : ''}">${item.isAccessory ? '💎 শোকেস (রানওয়ে মুক্ত)' : '🧥 হ্যাঙ্গার + রানওয়ে'}</span>
         </div>
         <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;line-height:1.45;">
           নতুন Gemini চ্যাটে ৫–১০টি ছবি একসাথে দিয়ে নিচের মাস্টার প্রম্পট পাঠান → পরের ড্রেসের জন্য <strong>Next</strong> লিখুন → শেষে <strong>Make ZIP</strong> কপি করে পাঠালেই ফোল্ডার-সাজানো ZIP পাবেন!
@@ -1805,6 +2009,10 @@ function processCanvasRegion(img, sx, sy, sw, sh, cleanBg) {
       stack.push(y * dw, y * dw + dw - 1);
     }
 
+    const cleanLevel = document.getElementById('shadowCleanLevel')?.value || 'normal';
+    const strongShadow = cleanLevel === 'strong';
+    const softClean = cleanLevel === 'soft';
+
     while (stack.length) {
       const pos = stack.pop();
       if (vis[pos]) continue;
@@ -1815,9 +2023,6 @@ function processCanvasRegion(img, sx, sy, sw, sh, cleanBg) {
       const dist = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
       const maxC = Math.max(r, g, b);
       const minC = Math.min(r, g, b);
-      const cleanLevel = document.getElementById('shadowCleanLevel')?.value || 'normal';
-      const strongShadow = cleanLevel === 'strong';
-      const softClean = cleanLevel === 'soft';
       const isNeutralShadow = softClean
         ? false
         : (strongShadow
@@ -1840,6 +2045,47 @@ function processCanvasRegion(img, sx, sy, sw, sh, cleanBg) {
       if (y < dh - 1 && !vis[pos + dw]) stack.push(pos + dw);
     }
 
+    // V6.3.11 Pass A: Anti-Halo White Fringe & Speckle Strip (kills white outlines on dark hair & black frames)
+    if (!softClean) {
+      const stripList = [];
+      for (let y = 1; y < dh - 1; y++) {
+        for (let x = 1; x < dw - 1; x++) {
+          const pos = y * dw + x;
+          if (vis[pos]) continue;
+          const p4 = pos * 4;
+          if (d[p4 + 3] === 0) continue;
+          const bgSides = vis[pos - 1] + vis[pos + 1] + vis[pos - dw] + vis[pos + dw];
+          if (!bgSides) continue;
+          const r = d[p4], g = d[p4 + 1], b = d[p4 + 2];
+          const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
+          const lum = (r + g + b) / 3;
+          const spread = maxC - minC;
+          let hasDarkAdj = false;
+          for (let dy = -1; dy <= 1 && !hasDarkAdj; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              if (!dx && !dy) continue;
+              const nPos = pos + dy * dw + dx;
+              if (vis[nPos]) continue;
+              const n4 = nPos * 4;
+              if (d[n4 + 3] > 200 && ((d[n4] + d[n4 + 1] + d[n4 + 2]) / 3) < 118) {
+                hasDarkAdj = true; break;
+              }
+            }
+          }
+          const isStrayWhite = (bgSides >= 3 && lum > 170 && spread < 34);
+          const isDarkEdgeHalo = (hasDarkAdj && lum > 148 && spread < 32);
+          const isBrightFringe = (lum > 204 && spread < 26);
+          if (isStrayWhite || isDarkEdgeHalo || isBrightFringe) stripList.push(pos);
+        }
+      }
+      for (let i = 0; i < stripList.length; i++) {
+        const pos = stripList[i];
+        vis[pos] = 1;
+        d[pos * 4 + 3] = 0;
+      }
+    }
+
+    // V6.3.11 Pass B: Color Decontamination & Smooth Anti-Alias Feather (zero white edge bleed!)
     for (let y = 1; y < dh - 1; y++) {
       for (let x = 1; x < dw - 1; x++) {
         const pos = y * dw + x;
@@ -1847,10 +2093,41 @@ function processCanvasRegion(img, sx, sy, sw, sh, cleanBg) {
         const p4 = pos * 4;
         if (d[p4 + 3] === 0) continue;
         const touchesBg = vis[pos - 1] || vis[pos + 1] || vis[pos - dw] || vis[pos + dw];
-        if (touchesBg) {
-          const lum = (d[p4] + d[p4 + 1] + d[p4 + 2]) / 3;
-          if (lum > 218) d[p4 + 3] = Math.round(d[p4 + 3] * 0.35);
-          else if (lum > 195) d[p4 + 3] = Math.round(d[p4 + 3] * 0.72);
+        if (!touchesBg) continue;
+        const r = d[p4], g = d[p4 + 1], b = d[p4 + 2];
+        const lum = (r + g + b) / 3;
+        const spread = Math.max(r, g, b) - Math.min(r, g, b);
+
+        // Average solid interior neighbor RGB for true edge color decontamination
+        let sr = 0, sg = 0, sb = 0, sc = 0;
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            if (!dx && !dy) continue;
+            const nPos = pos + dy * dw + dx;
+            if (vis[nPos]) continue;
+            const n4 = nPos * 4;
+            if (d[n4 + 3] < 220) continue;
+            const nLum = (d[n4] + d[n4 + 1] + d[n4 + 2]) / 3;
+            if (nLum < lum - 12 || !softClean) {
+              sr += d[n4]; sg += d[n4 + 1]; sb += d[n4 + 2]; sc++;
+            }
+          }
+        }
+        if (sc > 0) {
+          const ir = sr / sc, ig = sg / sc, ib = sb / sc;
+          const iLum = (ir + ig + ib) / 3;
+          if (!softClean && lum > iLum + 22 && spread < 36) {
+            const pull = iLum < 110 ? 0.72 : 0.48;
+            d[p4]     = Math.round(r * (1 - pull) + ir * pull);
+            d[p4 + 1] = Math.round(g * (1 - pull) + ig * pull);
+            d[p4 + 2] = Math.round(b * (1 - pull) + ib * pull);
+          }
+        }
+        if (softClean) {
+          if (lum > 236 && spread < 14) d[p4 + 3] = Math.round(d[p4 + 3] * 0.45);
+        } else {
+          if (lum > 205 && spread < 28) d[p4 + 3] = Math.round(d[p4 + 3] * 0.34);
+          else if (lum > 175 && spread < 28) d[p4 + 3] = Math.round(d[p4 + 3] * 0.68);
         }
       }
     }
@@ -1902,16 +2179,23 @@ function handle4in1GridFile(e) {
       const w = img.width, h = img.height;
       const mw = Math.floor(w / 2), mh = Math.floor(h / 2);
       const mx = Math.max(4, Math.floor(mw * 0.025)), my = Math.max(4, Math.floor(mh * 0.025));
-      const brSlot = (document.getElementById('pZone')?.value === 'shelf') ? 'back' : 'runway_back';
-      const quads = {
-        main:   [mx, my, mw - mx * 2, mh - my * 2],
-        folded: [mw + mx, my, mw - mx * 2, mh - my * 2],
-        runway: [mx, mh + my, mw - mx * 2, mh - my * 2]
-      };
-      quads[brSlot] = [mw + mx, mh + my, mw - mx * 2, mh - my * 2];
+      const isShelf = (document.getElementById('pZone')?.value === 'shelf');
+      const quads = isShelf
+        ? {
+            main:   [mx, my, mw - mx * 2, mh - my * 2],
+            folded: [mw + mx, my, mw - mx * 2, mh - my * 2],
+            back:   [mx, mh + my, mw - mx * 2, mh - my * 2],
+            detail: [mw + mx, mh + my, mw - mx * 2, mh - my * 2]
+          }
+        : {
+            main:        [mx, my, mw - mx * 2, mh - my * 2],
+            folded:      [mw + mx, my, mw - mx * 2, mh - my * 2],
+            runway:      [mx, mh + my, mw - mx * 2, mh - my * 2],
+            runway_back: [mw + mx, mh + my, mw - mx * 2, mh - my * 2]
+          };
       Object.keys(quads).forEach(slot => {
         const [sx, sy, sw, sh] = quads[slot];
-        const dataUrl = processCanvasRegion(img, sx, sy, sw, sh, cleanBg);
+        const dataUrl = processCanvasRegion(img, sx, sy, sw, sh, slot === 'detail' ? false : cleanBg);
         slotImages[slot] = dataUrl;
         const prev = document.getElementById('prev-' + slot);
         const badge = document.getElementById('badge-' + slot);
@@ -1961,12 +2245,12 @@ function collectProductForm() {
     fabric: document.getElementById('pFabric').value.trim(),
     colors: document.getElementById('pColors').value.trim(),
     stock: Number(document.getElementById('pStock').value) || 0,
-    runway: document.getElementById('pRunway').checked,
+    runway: (document.getElementById('pZone').value === 'shelf' || document.getElementById('pDept').value === 'Accessories') ? false : document.getElementById('pRunway').checked,
     featured: document.getElementById('pFeatured').checked,
     status: document.getElementById('pStatus').value || 'Active',
     description: packDescWith3d(document.getElementById('pDesc').value.trim(), document.getElementById('pModel3d')?.value || ''),
     lookItems: (document.getElementById('pLookItems').value || '').split(',').map(s => s.trim().toUpperCase()).filter(Boolean),
-    buyPrice: Number(document.getElementById('pBuyPrice').value) || 0,
+    buyPrice: isOwnerRole() ? (Number(document.getElementById('pBuyPrice').value) || 0) : undefined,
     imagesBase64: { ...slotImages }
   };
 }
@@ -1980,6 +2264,7 @@ function resetProductForm() {
     const p = document.getElementById('prev-' + s); p.src = ''; p.style.display = 'none';
     const b = document.getElementById('badge-' + s); if (b) b.style.display = 'none';
   });
+  onZoneChange();
   generateNextSku();
 }
 
@@ -2156,7 +2441,7 @@ async function handleBulkGeminiZip(e) {
         fabric: meta.fabric || defaultFabric,
         colors: meta.color ? (meta.color.includes(':') ? meta.color : `${meta.color}:${/^#[0-9a-f]{6}$/i.test(meta.colorHex || '') ? meta.colorHex : '#4A1221'}`) : `Signature:${/^#[0-9a-f]{6}$/i.test(meta.colorHex || '') ? meta.colorHex : '#4A1221'}`, 
         stock: Number(document.getElementById('pStock').value) || 10,
-        runway: !!imgsOut.runway || zone === 'hanger',
+        runway: (zone === 'shelf' || dept === 'Accessories') ? false : (!!imgsOut.runway || zone === 'hanger'),
         featured: true,
         status: 'Active',
         description: `${niceName} — Premium collection from DHALUA BIG BAZAR.`,
@@ -2265,6 +2550,7 @@ async function triggerDriveSync() {
 }
 
 async function triggerSheetRepair() {
+  if (!isOwnerRole()) return showToast('🔒 শিট রিপেয়ার শুধুমাত্র মালিক করতে পারবেন');
   const btn = document.getElementById('repairSheetBtn');
   const log = document.getElementById('syncLog');
   btn.disabled = true;
@@ -2567,7 +2853,7 @@ async function loadAdminReviews() {
           <div style="display:flex;gap:6px;margin-top:8px;">
             ${r.status !== 'Approved' ? `<button class="btn green sm" style="flex:1;" onclick="moderateReview('${escapeJsArg(r.reviewId)}','Approved')">✅ অ্যাপ্রুভ করুন</button>` : ''}
             ${r.status !== 'Rejected' ? `<button class="btn secondary sm" style="flex:1;" onclick="moderateReview('${escapeJsArg(r.reviewId)}','Rejected')">✕ লুকিয়ে রাখুন</button>` : ''}
-            <button class="btn danger sm" onclick="removeReview('${escapeJsArg(r.reviewId)}')">🗑️</button>
+            ${isOwnerRole() ? `<button class="btn danger sm" onclick="removeReview('${escapeJsArg(r.reviewId)}')">🗑️</button>` : ''}
           </div>
         </div>
       `;
@@ -2583,6 +2869,7 @@ async function moderateReview(reviewId, status) {
 }
 
 async function removeReview(reviewId) {
+  if (!isOwnerRole()) return showToast('🔒 রিভিউ ডিলিট শুধুমাত্র মালিক করতে পারবেন');
   if (!confirm('এই রিভিউটি স্থায়ীভাবে ডিলিট করবেন?')) return;
   try {
     const res = await adminPost('deleteReview', { reviewId });
@@ -2872,6 +3159,19 @@ async function loadAdminSettings() {
     setChk('ctl_enableReviews', c.enableReviews);
     setChk('ctl_enableRecentReminder', c.enableRecentReminder);
 
+    // Manager Access Settings (Owner-Only)
+    setChk('ctl_enableManagerLogin', c.enableManagerLogin);
+    setVal('ctl_managerName', c.managerName || 'Showroom Manager');
+    setVal('ctl_managerPin', '');
+    const mHint = document.getElementById('mgrPinStatusHint');
+    if (mHint) mHint.textContent = c.managerPinSet ? '✅ ম্যানেজার PIN সেট করা আছে (বদলাতে নতুন PIN দিন)' : '⚠️ এখনো ম্যানেজার PIN সেট করা হয়নি';
+    const mp = c.managerPerms || {};
+    setChk('ctl_mgrCanUpload', mp.canUpload !== false);
+    setChk('ctl_mgrCanEditPrice', mp.canEditPrice !== false);
+    setChk('ctl_mgrCanOrders', mp.canOrders !== false);
+    setChk('ctl_mgrCanReviews', mp.canReviews !== false);
+    setChk('ctl_mgrCanSync', mp.canSync !== false);
+
     setChk('ctl_weeklyBackup', res.weeklyBackupEnabled);
     const bst = document.getElementById('backupStatusTxt');
     if (bst) bst.textContent = res.weeklyBackupEnabled ? '✅ চালু আছে (শেষ ৪ কপি সংরক্ষিত)' : '⏸️ বর্তমানে বন্ধ আছে';
@@ -2906,12 +3206,37 @@ async function saveMasterControls() {
     ENABLE_CART_VOICE: chk('ctl_enableCartVoice'),
     ENABLE_SIZE_CALC: chk('ctl_enableSizeCalc'),
     ENABLE_REVIEWS: chk('ctl_enableReviews'),
-    ENABLE_RECENT_REMINDER: chk('ctl_enableRecentReminder')
+    ENABLE_RECENT_REMINDER: chk('ctl_enableRecentReminder'),
+    ENABLE_MANAGER_LOGIN: chk('ctl_enableManagerLogin'),
+    MANAGER_NAME: (val('ctl_managerName') || 'Showroom Manager').trim().slice(0, 40),
+    MANAGER_CAN_UPLOAD: chk('ctl_mgrCanUpload'),
+    MANAGER_CAN_EDIT_PRICE: chk('ctl_mgrCanEditPrice'),
+    MANAGER_CAN_ORDERS: chk('ctl_mgrCanOrders'),
+    MANAGER_CAN_REVIEWS: chk('ctl_mgrCanReviews'),
+    MANAGER_CAN_SYNC: chk('ctl_mgrCanSync')
   };
+  const newMgrPin = (val('ctl_managerPin') || '').trim();
+  if (newMgrPin) {
+    if (newMgrPin.length < 4) {
+      btn.disabled = false; btn.textContent = '💾 সব কন্ট্রোল ও অফার সেভ করুন (লাইভ আপডেট)';
+      return showToast('⚠️ ম্যানেজার PIN কমপক্ষে ৪ অক্ষরের হতে হবে');
+    }
+    if (newMgrPin === ADMIN_PIN) {
+      btn.disabled = false; btn.textContent = '💾 সব কন্ট্রোল ও অফার সেভ করুন (লাইভ আপডেট)';
+      return showToast('⚠️ ম্যানেজার PIN এবং মালিকের PIN একই রাখা যাবে না!');
+    }
+    settings.MANAGER_PIN = newMgrPin;
+  }
   try {
     const res = await adminPost('saveStoreSettings', { settings });
     if (res.ok) {
-      showToast('✅ সব মাস্টার কন্ট্রোল ও অফার লাইভ আপডেট হয়েছে!');
+      const mpEl = document.getElementById('ctl_managerPin');
+      if (mpEl && newMgrPin) {
+        mpEl.value = '';
+        const mHint = document.getElementById('mgrPinStatusHint');
+        if (mHint) mHint.textContent = '✅ নতুন ম্যানেজার PIN সেভ হয়েছে!';
+      }
+      showToast('✅ সব মাস্টার কন্ট্রোল ও ম্যানেজার সেটিংস লাইভ আপডেট হয়েছে!');
       notifyParentCatalogRefresh();
     } else showToast('❌ ' + res.error);
   } catch (e) { showToast('❌ ' + e.message); }
@@ -3012,7 +3337,7 @@ async function toggleWeeklyBackup(enable) {
     if (window.location.origin && window.location.origin !== 'null' && e.origin !== window.location.origin) return;
     if (!e.data || typeof e.data !== 'object') return;
     if (e.data.type === 'dbb-init-auth' && e.data.pin && !ADMIN_PIN) {
-      verifyAdminPin(String(e.data.pin));
+      verifyAdminPin(String(e.data.pin), { role: e.data.role, managerName: e.data.managerName, permissions: e.data.permissions });
     }
   });
 

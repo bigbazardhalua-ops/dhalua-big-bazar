@@ -1053,7 +1053,7 @@ window.DBB_CONFIG = {
     /* V6.3 Fullscreen Photo Viewer (Lightbox) + 2-Finger Pinch-Zoom */
     .lightbox-overlay {
       position: fixed; inset: 0; z-index: 650;
-      background: #1A0A0F; color: #F5F1E8;
+      background: #F5F1E8; color: var(--ink);
       display: flex; flex-direction: column;
       touch-action: none; overscroll-behavior: contain;
       visibility: hidden; opacity: 0; pointer-events: none;
@@ -1063,31 +1063,31 @@ window.DBB_CONFIG = {
     .lightbox-overlay.open { visibility: visible; opacity: 1; pointer-events: auto; transform: scale(1); }
     .lb-topbar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 10px 12px; background: rgba(26,10,15,0.92);
-      border-bottom: 1px solid rgba(200,162,74,0.22); flex-shrink: 0;
+      padding: 10px 12px; background: rgba(245,241,232,0.97);
+      border-bottom: 1px solid rgba(74,18,33,0.14); flex-shrink: 0;
     }
     .lb-back-btn {
       display: inline-flex; align-items: center; gap: 5px;
       padding: 7px 13px; border-radius: 999px;
-      border: 1px solid rgba(200,162,74,0.65); background: rgba(74,18,33,0.9);
+      border: 1px solid #C8A24A; background: #4A1221;
       color: #F5F1E8; font-family: inherit; font-size: 13px; font-weight: 700;
       cursor: pointer; flex-shrink: 0;
     }
     .lb-back-btn:active { transform: scale(0.95); }
     .lb-title-wrap { flex: 1; min-width: 0; text-align: center; }
     .lb-title {
-      font-size: 13px; font-weight: 700; color: #F5F1E8;
+      font-size: 13px; font-weight: 700; color: var(--ink);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .lb-sub { font-size: 10.5px; color: #E5C983; }
+    .lb-sub { font-size: 10.5px; font-weight: 700; color: var(--burgundy); }
     .lb-zoom-ctrls { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .lb-zbtn {
       min-width: 30px; height: 30px; padding: 0 7px; border-radius: 999px;
-      border: 1px solid rgba(245,241,232,0.28); background: rgba(255,255,255,0.10);
-      color: #F5F1E8; font-family: inherit; font-size: 13px; font-weight: 700;
+      border: 1px solid rgba(74,18,33,0.22); background: #FFFDF9;
+      color: var(--burgundy); font-family: inherit; font-size: 13px; font-weight: 700;
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
     }
-    .lb-zbtn:active { background: rgba(200,162,74,0.35); }
+    .lb-zbtn:active { background: #FAF3E3; border-color: #C8A24A; }
     .lb-stage {
       flex: 1; position: relative; overflow: hidden;
       display: flex; align-items: center; justify-content: center;
@@ -1115,13 +1115,14 @@ window.DBB_CONFIG = {
     }
     .lb-hint-pill {
       position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
-      background: rgba(26,10,15,0.72); color: #F5F1E8; font-size: 11px;
+      background: rgba(255,253,249,0.94); color: var(--burgundy); font-size: 11px; font-weight: 600;
       padding: 4px 12px; border-radius: 999px; pointer-events: none;
-      white-space: nowrap; backdrop-filter: blur(4px);
+      border: 1px solid rgba(200,162,74,0.48); box-shadow: 0 4px 14px rgba(74,18,33,0.09);
+      white-space: nowrap;
     }
     .lb-bottom {
-      padding: 8px 10px 12px; background: rgba(26,10,15,0.95);
-      border-top: 1px solid rgba(200,162,74,0.22); flex-shrink: 0;
+      padding: 8px 10px 12px; background: rgba(245,241,232,0.98);
+      border-top: 1px solid rgba(74,18,33,0.14); flex-shrink: 0;
     }
     .lb-pill-row {
       display: flex; align-items: center; justify-content: flex-start; gap: 6px;
@@ -1133,13 +1134,13 @@ window.DBB_CONFIG = {
     .lb-pill-row::-webkit-scrollbar { display: none; }
     .lb-pill {
       padding: 5px 10px; border-radius: 999px;
-      border: 1px solid rgba(245,241,232,0.25); background: rgba(255,255,255,0.08);
-      color: #F5F1E8; font-family: inherit; font-size: 11px; font-weight: 600;
+      border: 1px solid rgba(74,18,33,0.22); background: #FFFDF9;
+      color: var(--ink); font-family: inherit; font-size: 11px; font-weight: 600;
       cursor: pointer; white-space: nowrap; flex-shrink: 0;
     }
-    .lb-pill.active { background: #C8A24A; color: #240810; border-color: #C8A24A; font-weight: 700; }
-    .lb-pill.focus-type { border-color: rgba(200,162,74,0.5); color: #F3E9D2; font-size: 11px; padding: 4px 10px; }
-    .lb-pill.focus-type.active { background: #F5F1E8; color: #4A1221; border-color: #F5F1E8; }
+    .lb-pill.active { background: #4A1221; color: #F5F1E8; border-color: #4A1221; font-weight: 700; }
+    .lb-pill.focus-type { border-color: rgba(200,162,74,0.55); background: #FAF7F0; color: #4A1221; font-size: 11px; padding: 4px 10px; }
+    .lb-pill.focus-type.active { background: #C8A24A; color: #240810; border-color: #C8A24A; font-weight: 700; }
 
 
     /* ============================================================
@@ -1438,7 +1439,7 @@ window.DBB_CONFIG = {
     /* Lightbox Day / Showroom Lighting Preview (Clean Bright Boutique Only) */
     .lb-stage.light-day { background: radial-gradient(circle at 50% 45%, #FFFFFF 0%, #F4F7FA 72%, #E4EBF2 100%); }
     .lb-stage.light-day img { filter: brightness(1.04) contrast(1.03) saturate(1.04) drop-shadow(0 12px 24px rgba(25,35,50,0.14)); }
-    .lb-pill.light-type { font-size: 10.5px; padding: 3px 9px; border-color: rgba(245,241,232,0.22); color: #EEDDC0; }
+    .lb-pill.light-type { font-size: 10.5px; padding: 3px 10px; border-color: rgba(74,18,33,0.20); background: #FFFDF9; color: #4A1221; }
     .lb-pill.light-type.active { background: #4A1221; color: #F5F1E8; border-color: #C8A24A; }
 
     /* Smart Showcase Pairing & Family/Couple Color Match Blocks */
@@ -1832,6 +1833,38 @@ window.DBB_CONFIG = {
     @media (prefers-reduced-motion: reduce) {
       .curtain-mono, .disc-badge::after { animation: none !important; }
       .curtain-mono { color: #FFFFFF; -webkit-background-clip: initial; background-clip: initial; }
+    }
+
+
+    /* ============================================================
+       V6.3.11: RUNWAY ACCESSORY SAFE CENTERING (ZERO OVERLAP WITH
+                SIDE MODELS OR `↻ সামনে` BUTTON)
+       ============================================================ */
+    .runway-figure.is-shelf-fig {
+      justify-content: center;
+    }
+    .runway-figure.is-shelf-fig .runway-media-wrap {
+      align-items: center;
+      padding: 26px 0 46px;
+      width: 74%;
+    }
+    .runway-figure.is-shelf-fig img {
+      max-width: 88%;
+      max-height: 78%;
+      object-position: center center;
+    }
+    .runway-figure.is-shelf-fig.is-shelf-product .runway-media-wrap {
+      width: 66%;
+      padding: 22px 0 56px;
+    }
+    .runway-figure.is-shelf-fig.is-shelf-product img {
+      max-width: 86%;
+      max-height: 62%;
+    }
+    .runway-figure.is-shelf-fig .runway-shadow {
+      width: 44%;
+      margin-top: -38px;
+      opacity: 0.72;
     }
 
   </style>
@@ -2389,8 +2422,8 @@ window.DBB_CONFIG = {
 <div class="sheet-overlay" id="secretPinOverlay" style="align-items:center;justify-content:center;" onclick="if(event.target===this) closeSecretPinModal()">
   <div class="secret-pin-card">
     <img src="bag.webp" style="width:62px;margin-bottom:6px;" alt="DHALUA" />
-    <h3 style="margin:0 0 4px;font-family:'Cormorant Garamond','Hind Siliguri',serif;font-size:21px;color:var(--burgundy);">অ্যাডমিন অ্যাক্সেস</h3>
-    <p id="secretPinMsg" style="margin:0 0 12px;font-size:12px;color:var(--muted);">আপনার গোপন অ্যাডমিন PIN দিন (৫ বার ভুলে ১৫ মিনিট লক)</p>
+    <h3 style="margin:0 0 4px;font-family:'Cormorant Garamond','Hind Siliguri',serif;font-size:21px;color:var(--burgundy);">অ্যাডমিন / ম্যানেজার অ্যাক্সেস</h3>
+    <p id="secretPinMsg" style="margin:0 0 12px;font-size:12px;color:var(--muted);">আপনার অ্যাডমিন বা ম্যানেজার PIN দিন (৫ বার ভুলে ১৫ মিনিট লক)</p>
     <input type="password" id="secretPinInput" class="clean-field" autocomplete="current-password" placeholder="গোপন PIN লিখুন" style="text-align:center;font-size:16px;letter-spacing:2px;margin-bottom:10px;" onkeydown="if(event.key==='Enter') submitSecretAdminPin()" />
     <div style="display:flex;gap:8px;">
       <button class="hero-btn ghost" style="flex:1;padding:10px;" onclick="closeSecretPinModal()">বাতিল</button>
@@ -2827,7 +2860,7 @@ async function initStore() {
   }
 
   // 1. Instant 0ms load from browser cache, or show luxury shimmer skeleton on first visit
-  const cachedRaw = localStorage.getItem('dbb_drive_catalog_v6310');
+  const cachedRaw = localStorage.getItem('dbb_drive_catalog_v6312');
   if (cachedRaw) {
     try {
       const cJson = JSON.parse(cachedRaw);
@@ -2845,7 +2878,7 @@ async function initStore() {
     catalogLoaded = true;
     if (isValidCatalogPayload(wrap)) {
       lastCatalogSyncAt = Date.now();
-      safeStorageSet(localStorage, 'dbb_drive_catalog_v6310', JSON.stringify(wrap.data));
+      safeStorageSet(localStorage, 'dbb_drive_catalog_v6312', JSON.stringify(wrap.data));
       applyCatalogData(wrap.data);
     } else {
       renderShopGrid();
@@ -2904,9 +2937,10 @@ function applyCatalogData(json) {
   const prevRunwaySku = (RUNWAY[runwayIdx] && RUNWAY[runwayIdx].sku) || '';
   const prevHeroSku = (ALL_RUNWAY[heroRunwayIdx] && ALL_RUNWAY[heroRunwayIdx].sku) || '';
 
-  // Zero bag placeholders in Runway: ONLY products with real photos appear as models!
-  ALL_RUNWAY = PRODUCTS.filter(p => (p.runway || (p.images && p.images.runway)) && hasRealPhoto(p));
-  if (!ALL_RUNWAY.length) ALL_RUNWAY = PRODUCTS.filter(hasRealPhoto);
+  // Zero Accessories & zero placeholders in 3D Runway: ONLY apparel with real photos appear as models!
+  const apparelWithPhoto = PRODUCTS.filter(p => !isShelfProduct(p) && hasRealPhoto(p));
+  ALL_RUNWAY = apparelWithPhoto.filter(p => p.runway || (p.images && p.images.runway));
+  if (!ALL_RUNWAY.length) ALL_RUNWAY = apparelWithPhoto;
   if (prevHeroSku) {
     const hFound = ALL_RUNWAY.findIndex(x => x.sku === prevHeroSku);
     if (hFound >= 0) heroRunwayIdx = hFound;
@@ -3149,7 +3183,7 @@ function renderShopGrid() {
           </div>
           <button class="wish-heart ${isSaved ? 'saved' : ''}" onclick="event.stopPropagation(); toggleWish('${escapeJsArg(p.sku)}')" aria-label="Wishlist">${isSaved ? '♥' : '♡'}</button>
           <button class="cmp-card-btn ${compareList.includes(p.sku) ? 'picked' : ''}" onclick="event.stopPropagation(); toggleCompareSku('${escapeJsArg(p.sku)}')" title="পাশাপাশি তুলনা করুন" aria-label="Compare">⚖️</button>
-          ${renderSmartImgHtml(imgOf(p, (shopViewMode === 'model' && p.images && p.images.runway) ? 'runway' : 'main', 520), p.name, true)}
+          ${renderSmartImgHtml(imgOf(p, (!isShelfProduct(p) && shopViewMode === 'model' && p.images && p.images.runway) ? 'runway' : 'main', 520), p.name, true)}
         </div>
         <div class="p-body">
           <div class="crumb-line">${escapeHtml([p.department, p.category, p.subCategory].filter(Boolean).join(' › '))}</div>
@@ -3244,12 +3278,23 @@ function initArchwayDust() {
   wakeArchwayDust();
 }
 
+function isShelfProduct(p) {
+  if (!p) return false;
+  if (p.displayZone === 'shelf') return true;
+  if (String(p.department || '').toLowerCase() === 'accessories') return true;
+  const cat = String(p.category || '').toLowerCase();
+  return ['sunglass', 'watch', 'shoes', 'bag', 'cosmetics', 'perfume'].indexOf(cat) !== -1;
+}
+
 function buildRunwayFigures() {
   const stage = document.getElementById('runwayStage');
   stage.querySelectorAll('.runway-figure').forEach(el => el.remove());
   RUNWAY.forEach((p, i) => {
     const fig = document.createElement('div');
-    fig.className = 'runway-figure'; fig.dataset.idx = i;
+    const isShelf = isShelfProduct(p);
+    const hasRunwayPortrait = !!(p.images && p.images.runway);
+    fig.className = 'runway-figure' + (isShelf ? (' is-shelf-fig' + (!hasRunwayPortrait ? ' is-shelf-product' : '')) : '');
+    fig.dataset.idx = i;
     const hasVid = p.images && p.images.runwayVideo;
     fig.innerHTML = `
       <div class="runway-media-wrap">
@@ -3311,6 +3356,11 @@ function layoutRunway(animate, dragOffsetRatio) {
     }
     if (!isDragging) {
       const p = RUNWAY[i], imgEl = fig.querySelector('img');
+      const isShelf = isShelfProduct(p);
+      const showBackHere = (i === runwayIdx && runwayShowingBack);
+      if (isShelf) {
+        fig.classList.toggle('is-shelf-product', showBackHere || !(p && p.images && p.images.runway));
+      }
       if (imgEl && i !== runwayIdx) setSmartImgEl(imgEl, imgOf(p, 'runway', 650));
       else if (imgEl && i === runwayIdx && !runwayShowingBack) setSmartImgEl(imgEl, imgOf(p, 'runway', 950));
     }
@@ -3511,6 +3561,7 @@ function toggleCenterModelTurn() {
           duration: 0.20, ease: 'power2.in'
         })
         .call(() => {
+          if (isShelfProduct(cur)) fig.classList.toggle('is-shelf-product', runwayShowingBack || !(cur.images && cur.images.runway));
           setSmartImgEl(img, targetSrc);
           gsap.set(wrap, { rotateY: -flipDir * 90 });
         })
@@ -3520,7 +3571,7 @@ function toggleCenterModelTurn() {
         });
     } else {
       wrap.classList.add('flip-3d-active');
-      setTimeout(() => { setSmartImgEl(img, targetSrc); wrap.classList.remove('flip-3d-active'); }, 180);
+      setTimeout(() => { if (isShelfProduct(cur)) fig.classList.toggle('is-shelf-product', runwayShowingBack || !(cur.images && cur.images.runway)); setSmartImgEl(img, targetSrc); wrap.classList.remove('flip-3d-active'); }, 180);
     }
   } else if (HAS_GSAP) {
     wrap.classList.remove('rw-zoom-anim');
@@ -3724,8 +3775,8 @@ function renderRailScreen() {
   ).join('');
   const realPool = PRODUCTS.some(hasRealPhoto) ? PRODUCTS.filter(hasRealPhoto) : PRODUCTS;
   const filtered = railCat === 'All' ? realPool : realPool.filter(p => p.category === railCat);
-  const hangers = filtered.filter(p => p.displayZone !== 'shelf');
-  const shelf   = filtered.filter(p => p.displayZone === 'shelf');
+  const hangers = filtered.filter(p => !isShelfProduct(p));
+  const shelf   = filtered.filter(p => isShelfProduct(p));
   document.getElementById('railCount').textContent = hangers.length;
   document.getElementById('shelfCount').textContent = shelf.length;
   const hookSvg = `<svg class="rail-hook-svg" viewBox="0 0 36 12" fill="none" style="height:10px;margin-top:-7px;margin-bottom:-8px;"><path d="M18 1.5 C15.6 1.5 15 3.6 16.8 5.8 C17.6 6.8 18 7.8 18 10.5" stroke="#B6925A" stroke-width="2" stroke-linecap="round"/></svg>`;
@@ -3818,7 +3869,7 @@ function openProductDetail(p, preSize) {
   curDetailSize = preSize && sizes.includes(preSize) ? preSize : sizes[0];
   curDetailColor = (p.colors && p.colors[0]) ? p.colors[0].name : '';
 
-  const showRail = p.displayZone !== 'shelf';
+  const showRail = !isShelfProduct(p);
   const railEl = document.getElementById('stageWoodRail');
   const archEl = document.getElementById('stageArchGlow');
   const wrap = document.getElementById('stageGarmentWrap');
@@ -3932,6 +3983,7 @@ function openProductDetail(p, preSize) {
   if (dwb) dwb.style.display = STORE_CONTROLS.enableWaOrder ? 'flex' : 'none';
   recordRecentlyViewed(p.sku);
   renderProductReviews(p.sku);
+  const dsh = document.getElementById('detailSheet'); if (dsh) dsh.scrollTop = 0;
   openModalOverlay('detailOverlay');
 }
 
@@ -3943,7 +3995,7 @@ function syncStudioBackdrop(slot, animate) {
 
   const isModel  = (slot === 'runway' || slot === 'runwayBack');
   const isFolded = (slot === 'folded');
-  const isHanger = !!(curDetail && curDetail.displayZone !== 'shelf') && (slot === 'main' || slot === 'back');
+  const isHanger = !!(curDetail && !isShelfProduct(curDetail)) && (slot === 'main' || slot === 'back');
 
   wrap.classList.remove('mode-hanger', 'mode-model', 'mode-folded');
   if (isModel) wrap.classList.add('mode-model');
@@ -4084,7 +4136,14 @@ function getCategoryFocusPresets(p, isBackView) {
     ];
   }
   if (isBackView) {
-    list.push({ id: 'backDetail', label: isEn ? 'Back Detail Zoom' : 'পেছনের কাজ (ব্যাক জুম)', scale: 2.8, x: 0, y: 36, frontOnly: false });
+    const isAcc = isShelfProduct(p);
+    list.push({
+      id: 'backDetail',
+      label: isAcc
+        ? (isEn ? 'Side / Back Zoom' : 'সাইড / ব্যাক জুম')
+        : (isEn ? 'Back Detail Zoom' : 'পেছনের কাজ (ব্যাক জুম)'),
+      scale: 2.8, x: 0, y: isAcc ? 0 : 36, frontOnly: false
+    });
   }
   return list;
 }
@@ -4313,7 +4372,7 @@ function triggerOrigamiPack() {
   const img    = document.getElementById('detailImg');
   const bags   = [document.getElementById('stageBagBack'), document.getElementById('stageBagFront')];
   const im     = curDetail.images || {};
-  const isShelfItem = curDetail.displayZone === 'shelf';
+  const isShelfItem = isShelfProduct(curDetail);
   const hasRealFolded = !!(im.folded && String(im.folded).trim());
   const packSrc = hasRealFolded ? imgOf(curDetail, 'folded', 900) : imgOf(curDetail, 'main', 900);
 
@@ -4692,6 +4751,7 @@ function syncBadges(animate) {
 
 function openBagSheet() {
   renderBagSheet();
+  const bsh = document.getElementById('bagSheet'); if (bsh) bsh.scrollTop = 0;
   openModalOverlay('bagOverlay');
 }
 function adjustCart(idx, delta) {
@@ -5519,12 +5579,18 @@ async function submitSecretAdminPin() {
       body: JSON.stringify({ action: 'verifyPin', pin })
     })).json();
     if (res.ok) {
+      const roleInfo = {
+        role: res.role === 'manager' ? 'manager' : 'admin',
+        managerName: String(res.managerName || ''),
+        permissions: res.permissions || null
+      };
       safeStorageSet(sessionStorage, 'dbb_admin_pin_v62', pin);
+      safeStorageSet(sessionStorage, 'dbb_admin_role_v6312', JSON.stringify(roleInfo));
       closeSecretPinModal();
       openEmbeddedAdminStudio();
     } else {
       msgEl.style.color = '#B91C1C';
-      msgEl.textContent = res.error || 'ভুল অ্যাডমিন PIN!';
+      msgEl.textContent = res.error || 'ভুল PIN!';
       haptic([30, 40, 30]);
     }
   } catch (e) {
@@ -5551,10 +5617,19 @@ function openEmbeddedAdminStudio() {
 }
 
 function sendAuthToAdminFrame() {
-  const pin = sessionStorage.getItem('dbb_admin_pin_v62');
+  const pin = safeStorageGet(sessionStorage, 'dbb_admin_pin_v62', '');
+  const roleInfo = safeJsonParse(safeStorageGet(sessionStorage, 'dbb_admin_role_v6312', 'null'), null);
   const fr = document.getElementById('adminEmbedFrame');
   if (pin && fr && fr.contentWindow) {
-    try { fr.contentWindow.postMessage({ type: 'dbb-init-auth', pin }, getTrustedOrigin()); } catch (e) {}
+    try {
+      fr.contentWindow.postMessage({
+        type: 'dbb-init-auth',
+        pin,
+        role: roleInfo ? roleInfo.role : 'admin',
+        managerName: roleInfo ? roleInfo.managerName : '',
+        permissions: roleInfo ? roleInfo.permissions : null
+      }, getTrustedOrigin());
+    } catch (e) {}
   }
 }
 
@@ -5570,7 +5645,7 @@ async function refreshLiveCatalogFresh() {
     const wrap = res.ok ? await res.json() : null;
     if (isValidCatalogPayload(wrap)) {
       lastCatalogSyncAt = Date.now();
-      safeStorageSet(localStorage, 'dbb_drive_catalog_v6310', JSON.stringify(wrap.data));
+      safeStorageSet(localStorage, 'dbb_drive_catalog_v6312', JSON.stringify(wrap.data));
       applyCatalogData(wrap.data);
     }
   } catch (e) {
@@ -5612,7 +5687,7 @@ document.addEventListener('visibilitychange', () => {
 
 // Zero-cost instant cross-tab sync when catalog updates in another tab of the same browser
 window.addEventListener('storage', e => {
-  if (e.key !== 'dbb_drive_catalog_v6310' || !e.newValue) return;
+  if (e.key !== 'dbb_drive_catalog_v6312' || !e.newValue) return;
   try {
     const parsed = JSON.parse(e.newValue);
     if (parsed && Array.isArray(parsed.products)) {
@@ -6424,7 +6499,7 @@ let lbActiveFocus = 'full';
 
 function getLightboxSlots(p) {
   if (!p || !p.images) return [];
-  const showRail = p.displayZone !== 'shelf';
+  const showRail = !isShelfProduct(p);
   const isEn = SITE_LANG === 'en';
   return [
     { key: 'runway',     label: isEn ? 'Model Front' : 'মডেল সামনে' },
@@ -7628,8 +7703,9 @@ function openQuickView(sku) {
   qvProduct = p;
   const sizes = (p.sizes && p.sizes.length) ? p.sizes : ['Free Size'];
   qvSize = sizes[0];
-  qvShowingModel = shopViewMode === 'model' && !!(p.images && p.images.runway);
+  qvShowingModel = !isShelfProduct(p) && shopViewMode === 'model' && !!(p.images && p.images.runway);
   renderQuickViewBody();
+  const qsh = document.getElementById('quickViewSheet'); if (qsh) qsh.scrollTop = 0;
   openModalOverlay('quickViewOverlay');
   haptic(6);
   const priceEl = document.getElementById('qvPriceVal');
@@ -7674,7 +7750,7 @@ function renderQuickViewBody() {
   const out = p.status === 'Out of Stock' || p.stock <= 0;
   const disc = p.oldPrice > p.price ? Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100) : 0;
   const sizes = (p.sizes && p.sizes.length) ? p.sizes : ['Free Size'];
-  const hasModel = !!(p.images && p.images.runway);
+  const hasModel = !isShelfProduct(p) && !!(p.images && p.images.runway);
   const slot = (qvShowingModel && hasModel) ? 'runway' : 'main';
   const desc = cleanProductDesc(p);
 
