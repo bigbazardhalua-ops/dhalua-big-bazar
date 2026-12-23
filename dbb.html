@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Admin Studio V6.3.8 — DHALUA BIG BAZAR</title>
+  <title>Admin Studio V6.3.9 — DHALUA BIG BAZAR</title>
   <meta name="theme-color" content="#4A1221" />
   <link rel="icon" href="icon-192.png" />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -277,7 +277,7 @@
   </div>
   <header>
     <div>
-      <h1>DHALUA ADMIN V6.3.8</h1>
+      <h1>DHALUA ADMIN V6.3.9</h1>
       <div style="font-size:10px;color:var(--gold-soft);">Secure Portal • Batch ZIP • Voice • CRM • Profit</div>
     </div>
     <div class="hdr-actions">
@@ -437,7 +437,8 @@
             <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--burgundy);margin-top:2px;">
               <span>🧹 ফ্লোর-শ্যাডো ক্লিন:</span>
               <select id="shadowCleanLevel" class="field" style="width:auto;margin:0;padding:4px 8px;font-size:11.5px;">
-                <option value="normal" selected>স্বাভাবিক (সাদা/আইভরি ড্রেস নিরাপদ)</option>
+                <option value="soft">সাদা/ক্রিম ড্রেস (নরম ক্লিন — বর্ডার নিরাপদ)</option>
+                <option value="normal" selected>স্বাভাবিক (বেশিরভাগ ড্রেসের জন্য)</option>
                 <option value="strong">শক্তিশালী (মেঝের ধূসর দাগ পরিষ্কার)</option>
               </select>
             </div>
@@ -808,7 +809,11 @@ function escapeJsArg(str) {
 async function adminPost(action, extra) {
   const payload = Object.assign({ action, pin: ADMIN_PIN }, extra || {});
   const res = await fetch(CFG.APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
-  return await res.json();
+  if (!res.ok) return { ok: false, error: 'সার্ভার ত্রুটি (HTTP ' + res.status + ')' };
+  let data = null;
+  try { data = await res.json(); } catch (e) { return { ok: false, error: 'অবৈধ সার্ভার রেসপন্স (JSON)' }; }
+  if (!data || typeof data !== 'object') return { ok: false, error: 'খালি সার্ভার রেসপন্স' };
+  return data;
 }
 let ADMIN_COUPONS = [];
 let ADMIN_PIN = '';
@@ -1688,16 +1693,21 @@ function processCanvasRegion(img, sx, sy, sw, sh, cleanBg) {
       const dist = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
       const maxC = Math.max(r, g, b);
       const minC = Math.min(r, g, b);
-      const strongShadow = (document.getElementById('shadowCleanLevel')?.value === 'strong');
-      const isNeutralShadow = strongShadow
-        ? ((maxC - minC) < 24 && minC > 142 && (y > dh * 0.50 || x < dw * 0.28 || x > dw * 0.72))
-        : ((maxC - minC) < 16 && minC > 186 && (y > dh * 0.65 || x < dw * 0.18 || x > dw * 0.82));
+      const cleanLevel = document.getElementById('shadowCleanLevel')?.value || 'normal';
+      const strongShadow = cleanLevel === 'strong';
+      const softClean = cleanLevel === 'soft';
+      const isNeutralShadow = softClean
+        ? false
+        : (strongShadow
+          ? ((maxC - minC) < 24 && minC > 142 && (y > dh * 0.50 || x < dw * 0.28 || x > dw * 0.72))
+          : ((maxC - minC) < 16 && minC > 186 && (y > dh * 0.65 || x < dw * 0.18 || x > dw * 0.82)));
 
-      const isBg =
-        a < 25 ||
-        (dist < 68 && (maxC - minC) < 28 && minC > 185) ||
-        isNeutralShadow ||
-        (r > 232 && g > 232 && b > 232);
+      const isBg = softClean
+        ? (a < 25 || (dist < 24 && (maxC - minC) < 12 && minC > 242) || (r > 246 && g > 246 && b > 246 && (maxC - minC) < 12))
+        : (a < 25 ||
+          (dist < 68 && (maxC - minC) < 28 && minC > 185) ||
+          isNeutralShadow ||
+          (r > 232 && g > 232 && b > 232));
 
       if (!isBg) continue;
       vis[pos] = 1;

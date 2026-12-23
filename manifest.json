@@ -4,8 +4,8 @@
   "description": "Shopping Your Dream • Sulaiman Bhuiyan Shopping Complex, Dhalua Bi-pass, Nanglkot, Cumilla",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#F6F2EC",
-  "theme_color": "#6A1228",
+  "background_color": "#F5F1E8",
+  "theme_color": "#4A1221",
   "icons": [
     {
       "src": "icon-192.png",

@@ -2,10 +2,10 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>DHALUA BIG BAZAR — Shopping Your Dream</title>
   <meta name="description" content="DHALUA BIG BAZAR — Luxury Clothing & Fashion Boutique at Sulaiman Bhuiyan Shopping Complex, Dhalua Bi-pass, Nanglkot, Cumilla." />
-  <meta name="theme-color" content="#6A1228" />
+  <meta name="theme-color" content="#4A1221" />
   <meta property="og:title" content="DHALUA BIG BAZAR — Shopping Your Dream" />
   <meta property="og:description" content="প্রিমিয়াম ফ্যাশন ও আসল কাপড়ের নিশ্চয়তা • ৩ডি রানওয়ে, শার্ট, প্যান্ট, পাঞ্জাবি ও থ্রি-পিস • Sulaiman Bhuiyan Shopping Complex, Dhalua, Cumilla." />
   <meta property="og:image" content="https://bigbazardhalua-ops.github.io/dhalua-big-bazar/og-banner.jpg" />
@@ -23,6 +23,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600;1,700&family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script>
 window.DBB_CONFIG = {
   APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbyOlF5hmR9_w4OX9mAygFLjThBYi-GIczmpwDwkUJ0yaXiaIvIgDy3y4ay6fXiyAfpRTQ/exec",
@@ -1123,9 +1124,12 @@ window.DBB_CONFIG = {
       border-top: 1px solid rgba(200,162,74,0.22); flex-shrink: 0;
     }
     .lb-pill-row {
-      display: flex; align-items: center; justify-content: center; gap: 6px;
-      overflow-x: auto; scrollbar-width: none; padding: 3px 2px;
+      display: flex; align-items: center; justify-content: flex-start; gap: 6px;
+      overflow-x: auto; scrollbar-width: none; padding: 3px 12px;
+      -webkit-overflow-scrolling: touch;
     }
+    .lb-pill-row > :first-child { margin-left: auto; }
+    .lb-pill-row > :last-child  { margin-right: auto; }
     .lb-pill-row::-webkit-scrollbar { display: none; }
     .lb-pill {
       padding: 5px 11px; border-radius: 999px;
@@ -1732,6 +1736,128 @@ window.DBB_CONFIG = {
       box-shadow: 0 0 12px rgba(235, 198, 108, 0.95);
     }
 
+
+    /* ============================================================
+       V6.3.9: PREMIUM CINEMATIC ENGINE — SCROLL PROGRESS, GOLD CREST,
+               QUICK VIEW, ANIMATED PRICE/DISCOUNT, RUNWAY DEPTH & A11Y
+       ============================================================ */
+    /* Keyboard Focus Ring (Champagne Gold Accessibility) */
+    :focus-visible {
+      outline: 2px solid #C8A24A;
+      outline-offset: 2px;
+    }
+
+    /* Sticky Top Bar Elevation + Champagne-Gold Scroll Progress Bar */
+    .top-bar {
+      transition: box-shadow 0.25s ease, background-color 0.25s ease;
+    }
+    .top-bar.scrolled {
+      background: rgba(245, 241, 232, 0.97);
+      box-shadow: 0 8px 26px rgba(74, 18, 33, 0.08);
+    }
+    .scroll-progress-track {
+      position: absolute; left: 0; right: 0; bottom: -1px; height: 2.5px;
+      background: transparent; pointer-events: none; overflow: hidden;
+    }
+    .scroll-progress-bar {
+      width: 100%; height: 100%; transform-origin: 0% 50%; transform: scaleX(0);
+      background: linear-gradient(90deg, #4A1221 0%, #C8A24A 65%, #F2D785 100%);
+      will-change: transform;
+    }
+
+    /* Gold Foil Shimmer on Cinematic Curtain Monogram */
+    .curtain-mono {
+      background: linear-gradient(120deg, #FFFFFF 18%, #F8E5B0 42%, #C8A24A 52%, #FFF9E6 64%, #FFFFFF 84%);
+      background-size: 240% 100%;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: goldLogoShimmer 2.8s ease-in-out infinite;
+    }
+    @keyframes goldLogoShimmer {
+      0%   { background-position: 100% 50%; }
+      50%  { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+
+    /* Realistic Dual-Layer Ground Shadow on Fashion Runway */
+    .runway-shadow {
+      width: 54%; height: 16px; margin-top: -8px; border-radius: 50%;
+      background:
+        radial-gradient(ellipse 52% 48% at 50% 50%, rgba(30, 14, 18, 0.36) 0%, transparent 72%),
+        radial-gradient(ellipse 92% 78% at 50% 50%, rgba(74, 18, 33, 0.16) 0%, transparent 78%);
+      pointer-events: none;
+    }
+
+    /* Animated Shimmer Discount Badge */
+    .disc-badge {
+      position: relative; overflow: hidden;
+      background: linear-gradient(135deg, #4A1221 0%, #721A31 100%);
+      border: 1px solid rgba(200, 162, 74, 0.55);
+    }
+    .disc-badge::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(110deg, transparent 25%, rgba(255, 245, 210, 0.35) 50%, transparent 75%);
+      transform: translateX(-120%);
+      animation: discShimmer 3.6s ease-in-out infinite;
+    }
+    @keyframes discShimmer {
+      0%, 70% { transform: translateX(-120%); }
+      100%    { transform: translateX(130%); }
+    }
+
+    /* Quick View Button on Product Card & Quick View Sheet */
+    .q-btn.qv {
+      flex: 0 0 34px; width: 34px; padding: 0;
+      background: #FAF6EE; color: var(--burgundy);
+      border: 1px solid rgba(200, 162, 74, 0.45);
+      font-size: 13px;
+    }
+    .qv-sheet { max-width: 520px; }
+    .qv-eyebrow {
+      font-size: 11px; font-weight: 800; letter-spacing: 1.4px;
+      color: var(--burgundy); text-transform: uppercase;
+    }
+    .qv-grid {
+      display: grid; grid-template-columns: 148px 1fr; gap: 14px; align-items: start;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 400px) { .qv-grid { grid-template-columns: 122px 1fr; gap: 10px; } }
+    .qv-photo-box {
+      position: relative; height: 192px; border-radius: 14px;
+      background: radial-gradient(circle at 50% 42%, #FFFFFF 0%, #EFEAE2 88%);
+      border: 1px solid var(--hairline); overflow: hidden;
+      display: flex; align-items: center; justify-content: center; padding: 8px;
+    }
+    .qv-photo-box img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 8px 14px rgba(40,20,18,0.16)); }
+    .qv-angle-switch {
+      position: absolute; bottom: 6px; right: 6px;
+      background: rgba(74, 18, 33, 0.86); color: #F5F1E8;
+      border: 1px solid #C8A24A; border-radius: 999px;
+      font-size: 10px; font-weight: 700; padding: 3px 8px; cursor: pointer;
+    }
+    .qv-title {
+      font-family: 'Cormorant Garamond', 'Hind Siliguri', serif;
+      font-size: 20px; font-weight: 700; line-height: 1.2; color: var(--ink); margin: 0 0 6px;
+    }
+    .qv-price-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .qv-price { font-size: 19px; font-weight: 800; color: var(--burgundy); }
+    .qv-disc-tag {
+      background: #4A1221; color: #F5E6C4; font-size: 10px; font-weight: 700;
+      padding: 2px 7px; border-radius: 999px; border: 1px solid #C8A24A;
+    }
+    .qv-full-btn {
+      width: 100%; margin-top: 8px; padding: 9px 12px; border-radius: 11px;
+      border: 1px solid rgba(74, 18, 33, 0.24); background: #FAF7F0; color: var(--burgundy);
+      font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+
+    /* CLS-Safe Premium Loading Skeleton Aspect Ratio */
+    .skel-card { border-radius: 16px; border: 1px solid var(--hairline); background: #FFFDF9; padding-bottom: 12px; overflow: hidden; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .curtain-mono, .disc-badge::after { animation: none !important; }
+      .curtain-mono { color: #FFFFFF; -webkit-background-clip: initial; background-clip: initial; }
+    }
+
   </style>
 </head>
 <body>
@@ -1756,7 +1882,8 @@ window.DBB_CONFIG = {
   </div>
 
   <!-- MINIMAL LUXURY TOP BAR -->
-  <header class="top-bar">
+  <header class="top-bar" id="mainTopBar">
+    <div class="scroll-progress-track" aria-hidden="true"><div class="scroll-progress-bar" id="scrollProgressBar"></div></div>
     <button class="logo-script" id="brandLogoBtn" title="DHALUA BIG BAZAR" oncontextmenu="return false;">Dhalua.<span class="logo-hold-bar" id="logoHoldBar"><span class="logo-hold-fill" id="logoHoldFill"></span></span></button>
     <nav class="top-tabs" id="topTabsNav">
       <button class="top-tab active" id="navShop" onclick="switchTab('shop')">শপ</button>
@@ -2140,6 +2267,17 @@ window.DBB_CONFIG = {
 </div>
 
 <!-- ==================== SHOPPING BAG & CHECKOUT SHEET ==================== -->
+<!-- ==================== V6.3.9 LUXURY QUICK VIEW MODAL ==================== -->
+<div class="sheet-overlay" id="quickViewOverlay" onclick="if(event.target===this) closeOverlay('quickViewOverlay')">
+  <div class="atelier-sheet qv-sheet" id="quickViewSheet">
+    <div class="sheet-head">
+      <span class="qv-eyebrow" id="qvEyebrow">✨ QUICK VIEW</span>
+      <button class="circle-ghost" onclick="closeOverlay('quickViewOverlay')" aria-label="Close Quick View">✕</button>
+    </div>
+    <div id="quickViewBody"></div>
+  </div>
+</div>
+
 <!-- ==================== V6.3.1 FLOATING COMPARE BAR & SIDE-BY-SIDE COMPARE MODAL ==================== -->
 <div class="compare-float-bar" id="compareFloatBar">
   <span style="font-size:12px;font-weight:700;" id="cmpFloatText">⚖️ তুলনা: 1/2</span>
@@ -2321,6 +2459,9 @@ function safeJsonParse(raw, fallback) {
 }
 
 const HAS_GSAP = typeof window.gsap !== 'undefined';
+const HAS_ST = HAS_GSAP && typeof window.ScrollTrigger !== 'undefined';
+const PREFERS_REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+if (HAS_ST) { try { gsap.registerPlugin(ScrollTrigger); } catch (e) {} }
 
 let STORE_META = {
   freeDeliveryMin: CFG.FREE_DELIVERY_MIN || 3000,
@@ -2537,6 +2678,27 @@ function startCurtainCanvas() {
   curtainState.autoTimer = setTimeout(triggerCurtainOpen, 1100);
   if (curtainState.raf) cancelAnimationFrame(curtainState.raf);
 
+  // Respect prefers-reduced-motion cleanly even on manual replay
+  if (PREFERS_REDUCED) {
+    overlay.classList.add('done');
+    return;
+  }
+  // Subtle floating champagne-gold dust motes illuminated across the velvet stage
+  const cMotes = Array.from({ length: 24 }, () => ({
+    x: Math.random() * W, y: Math.random() * H,
+    r: 0.8 + Math.random() * 1.9,
+    vx: (Math.random() - 0.5) * 0.28, vy: -0.18 - Math.random() * 0.32,
+    ph: Math.random() * Math.PI * 2
+  }));
+  if (HAS_GSAP) {
+    const monoEl = crest.querySelector('.curtain-mono');
+    const brandEl = crest.querySelector('.curtain-brand');
+    const tagEl = crest.querySelector('.curtain-tag');
+    gsap.fromTo([monoEl, brandEl, tagEl].filter(Boolean),
+      { opacity: 0, y: 18, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1, duration: 0.72, stagger: 0.11, ease: 'power3.out', force3D: true }
+    );
+  }
   // Precompute organic uneven velvet pleat boundaries (tighter at wall edges, fuller near center)
   const folds = 16;
   const pleatEdges = [0];
@@ -2651,6 +2813,21 @@ function startCurtainCanvas() {
     }
     drawHalf(-1, curtainState.progress, curtainState.t);
     drawHalf(1, curtainState.progress, curtainState.t);
+    // Subtle floating gold particles softly fading as curtains part
+    const pAlpha = Math.max(0, 1 - curtainState.progress * 1.45);
+    if (pAlpha > 0.02) {
+      for (let i = 0; i < cMotes.length; i++) {
+        const m = cMotes[i];
+        m.x += m.vx; m.y += m.vy;
+        if (m.y < -8) { m.y = H + 8; m.x = Math.random() * W; }
+        if (m.x < -8) m.x = W + 8; if (m.x > W + 8) m.x = -8;
+        const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(curtainState.t * 3.2 + m.ph));
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(232, 198, 112, ${(pAlpha * tw * 0.68).toFixed(3)})`;
+        ctx.fill();
+      }
+    }
     if (curtainState.progress >= 1) {
       overlay.classList.add('done');
       curtainState.raf = null;
@@ -2676,7 +2853,7 @@ async function initStore() {
   }
 
   // 1. Instant 0ms load from browser cache, or show luxury shimmer skeleton on first visit
-  const cachedRaw = localStorage.getItem('dbb_drive_catalog_v638');
+  const cachedRaw = localStorage.getItem('dbb_drive_catalog_v639');
   if (cachedRaw) {
     try {
       const cJson = JSON.parse(cachedRaw);
@@ -2690,11 +2867,11 @@ async function initStore() {
   // 2. Live fetch directly from Google Sheet + Google Drive via Apps Script!
   try {
     const res = await fetch(CFG.APPS_SCRIPT_URL + '?action=getCatalog');
-    const wrap = await res.json();
+    const wrap = res.ok ? await res.json() : null;
     catalogLoaded = true;
-    if (wrap && wrap.ok && wrap.data) {
+    if (isValidCatalogPayload(wrap)) {
       lastCatalogSyncAt = Date.now();
-      safeStorageSet(localStorage, 'dbb_drive_catalog_v638', JSON.stringify(wrap.data));
+      safeStorageSet(localStorage, 'dbb_drive_catalog_v639', JSON.stringify(wrap.data));
       applyCatalogData(wrap.data);
     } else {
       renderShopGrid();
@@ -3012,8 +3189,9 @@ function renderShopGrid() {
             </div>
           </div>
           <div class="p-quick-row">
-            <button class="q-btn bag" onclick="event.stopPropagation(); openBySku('${escapeJsArg(p.sku)}')">${out ? 'দেখুন' : '🛍️ কিনুন'}</button>
-            <button class="q-btn wa" onclick="event.stopPropagation(); directWhatsAppSku('${escapeJsArg(p.sku)}')" title="Order in WhatsApp">💬</button>
+            <button class="q-btn bag" onclick="event.stopPropagation(); openBySku('${escapeJsArg(p.sku)}')">${out ? (SITE_LANG === 'en' ? 'View' : 'দেখুন') : (SITE_LANG === 'en' ? '🛍️ Buy' : '🛍️ কিনুন')}</button>
+            <button class="q-btn qv" onclick="event.stopPropagation(); openQuickView('${escapeJsArg(p.sku)}')" title="কুইক ভিউ (Quick View)" aria-label="Quick View">👁️</button>
+            <button class="q-btn wa" onclick="event.stopPropagation(); directWhatsAppSku('${escapeJsArg(p.sku)}')" title="Order in WhatsApp" aria-label="Order in WhatsApp">💬</button>
           </div>
         </div>
       </article>
@@ -3026,6 +3204,7 @@ function renderShopGrid() {
       <a href="https://wa.me/8801713607313" target="_blank" class="wa-cta" style="text-decoration:none;max-width:240px;margin:0 auto;">💬 WhatsApp-এ যোগাযোগ করুন</a>
     </div>
   ` : '<p style="grid-column:1/-1;text-align:center;color:var(--muted);padding:32px 0;">এই ফিল্টারে কোনো পণ্য পাওয়া যায়নি</p>'));
+  scheduleShopScrollReveals();
 }
 
 function startVoiceSearch() {
@@ -3716,7 +3895,7 @@ function openProductDetail(p, preSize) {
       : `✨ ${p.category} ৩ডি রানওয়েতে দেখুন →`;
   }
   document.getElementById('detailSku').textContent = p.sku;
-  document.getElementById('detailPrice').textContent = `${CFG.CURRENCY||'৳'}${p.price.toLocaleString()}`;
+  animatePriceValue(document.getElementById('detailPrice'), p.price);
   document.getElementById('detailOldPrice').textContent = p.oldPrice > p.price ? `${CFG.CURRENCY||'৳'}${p.oldPrice.toLocaleString()}` : '';
   const fabEl = document.getElementById('detailFabric');
   fabEl.style.display = p.fabric ? 'inline-block' : 'none';
@@ -4788,14 +4967,23 @@ function orderBagInWhatsApp(e) {
   showToast('💬 WhatsApp অর্ডার মেসেজ খোলা হয়েছে!');
 }
 
+let orderSubmitInFlight = false;
+let lastOrderSig = '';
+let lastOrderSubmitAt = 0;
+
 async function submitBoutiqueOrder(e) {
   e.preventDefault();
+  if (orderSubmitInFlight) return;
   if (!cart.length) return showToast('আপনার শপিং ব্যাগ খালি!');
   if (!verifyCartStockBeforeOrder()) return;
 
-  const rawName = (document.getElementById('oName').value || '').trim();
+  const rawName = (document.getElementById('oName').value || '').trim().replace(/[<>]/g, '').slice(0, 80);
   const rawPhone = (document.getElementById('oPhone').value || '').trim();
-  const rawAddr = (document.getElementById('oAddr').value || '').trim();
+  const rawAddr = (document.getElementById('oAddr').value || '').trim().replace(/[<>]/g, '').slice(0, 220);
+  if (rawName.length < 2 || rawAddr.length < 5) {
+    showToast('⚠️ অনুগ্রহ করে আপনার সঠিক নাম ও পূর্ণ ঠিকানা দিন');
+    return;
+  }
   let normPhone = rawPhone.replace(/[^0-9]/g, '');
   if (normPhone.startsWith('880') && normPhone.length >= 13) normPhone = '0' + normPhone.slice(3);
   else if (normPhone.startsWith('88') && normPhone.length >= 12) normPhone = normPhone.slice(2);
@@ -4804,8 +4992,14 @@ async function submitBoutiqueOrder(e) {
     return;
   }
 
+  const orderSig = `${normPhone}|${cart.map(x => `${x.sku}:${x.size}:${x.qty}`).join(',')}`;
+  if (orderSig === lastOrderSig && (Date.now() - lastOrderSubmitAt) < 12000) {
+    showToast('⏳ আপনার অর্ডারটি ইতোমধ্যে প্রক্রিয়াধীন/সম্পন্ন হয়েছে');
+    return;
+  }
+  orderSubmitInFlight = true;
   const btn = document.getElementById('oSubmitBtn');
-  btn.disabled = true; btn.textContent = 'অর্ডার যাচাই ও ক্যাশ মেমো তৈরি হচ্ছে...';
+  if (btn) { btn.disabled = true; btn.textContent = 'অর্ডার যাচাই ও ক্যাশ মেমো তৈরি হচ্ছে...'; }
 
   const calc = computeCartTotals();
   savedCustProfile = {
@@ -4826,31 +5020,42 @@ async function submitBoutiqueOrder(e) {
   let orderId = '';
   let nowDate = new Date().toLocaleString('en-GB', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
 
+  const resetOrderBtn = () => {
+    orderSubmitInFlight = false;
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = '💬 Order in WhatsApp ও ক্যাশ মেমো তৈরি করুন';
+    }
+  };
+
   if (CFG.APPS_SCRIPT_URL) {
     try {
       const r = await fetch(CFG.APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
       const j = await r.json();
-      if (!j || !j.ok) {
-        btn.disabled = false;
-        btn.textContent = '💬 Order in WhatsApp ও ক্যাশ মেমো তৈরি করুন';
+      if (!j || typeof j !== 'object' || !j.ok || !j.orderId) {
+        resetOrderBtn();
         showToast('❌ ' + ((j && j.error) || 'অর্ডার গ্রহণ করা যায়নি। অনুগ্রহ করে WhatsApp-এ অর্ডার করুন।'));
         return; // HALT cleanly — NEVER create fake memo or clear cart on rejection!
       }
-      orderId = j.orderId;
-      nowDate = j.date || nowDate;
-      if (j.total !== undefined) payload.total = j.total;
-      if (j.subtotal !== undefined) payload.subtotal = j.subtotal;
-      if (j.deliveryFee !== undefined) payload.deliveryFee = j.deliveryFee;
-      if (j.discount !== undefined) payload.discount = j.discount;
+      orderId = String(j.orderId).trim();
+      nowDate = String(j.date || nowDate);
+      if (typeof j.total === 'number' && !isNaN(j.total)) payload.total = j.total;
+      if (typeof j.subtotal === 'number' && !isNaN(j.subtotal)) payload.subtotal = j.subtotal;
+      if (typeof j.deliveryFee === 'number' && !isNaN(j.deliveryFee)) payload.deliveryFee = j.deliveryFee;
+      if (typeof j.discount === 'number' && !isNaN(j.discount)) payload.discount = j.discount;
     } catch (err) {
-      btn.disabled = false;
-      btn.textContent = '💬 Order in WhatsApp ও ক্যাশ মেমো তৈরি করুন';
+      resetOrderBtn();
       showToast('⚠️ নেটওয়ার্ক সমস্যা — অনুগ্রহ করে আবার চেষ্টা করুন বা WhatsApp-এ অর্ডার দিন।');
       return;
     }
   } else {
     orderId = 'DBB-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '-' + String(Math.floor(100 + Math.random()*899));
   }
+
+  lastOrderSig = orderSig;
+  lastOrderSubmitAt = Date.now();
+  resetOrderBtn();
 
   const savedOrder = { orderId, date: nowDate, status: 'Pending', ...payload };
   localOrders.unshift(savedOrder);
@@ -5066,8 +5271,8 @@ function renderTrackCards(orders) {
     return `
       <div style="background:#FFFFFF;border:1px solid var(--hairline);border-radius:14px;padding:12px;margin-bottom:10px;">
         <div style="display:flex;justify-content:space-between;font-size:12px;">
-          <strong style="color:var(--burgundy);">${o.orderId}</strong>
-          <span style="color:var(--muted);">${o.date}</span>
+          <strong style="color:var(--burgundy);">${escapeHtml(o.orderId)}</strong>
+          <span style="color:var(--muted);">${escapeHtml(o.date)}</span>
         </div>
         <div style="font-size:12px;color:var(--muted);margin:4px 0;">${escapeHtml(o.summary || (o.items ? o.items.map(i=>i.name).join(' + ') : ''))}</div>
         <div style="font-size:13px;font-weight:700;">সর্বমোট: ৳${(o.total || 0).toLocaleString()}</div>
@@ -5172,12 +5377,13 @@ window.addEventListener('popstate', () => {
 
 
 
-// Play velvet curtain once per session (and replayable anytime via logo!)
-if (!sessionStorage.getItem('dbb_curtain_seen')) {
+// Play velvet curtain once per browsing session & strictly respect prefers-reduced-motion
+if (!PREFERS_REDUCED && !safeStorageGet(sessionStorage, 'dbb_curtain_seen', '')) {
   safeStorageSet(sessionStorage, 'dbb_curtain_seen', '1');
   startCurtainCanvas();
 } else {
-  document.getElementById('curtainOverlay').classList.add('done');
+  safeStorageSet(sessionStorage, 'dbb_curtain_seen', '1');
+  document.getElementById('curtainOverlay')?.classList.add('done');
 }
 initStore();
 
@@ -5432,10 +5638,10 @@ async function refreshLiveCatalogFresh() {
   bgCatalogRefreshInFlight = true;
   try {
     const res = await fetch(CFG.APPS_SCRIPT_URL + '?action=getCatalog&fresh=1');
-    const wrap = await res.json();
-    if (wrap && wrap.ok && wrap.data) {
+    const wrap = res.ok ? await res.json() : null;
+    if (isValidCatalogPayload(wrap)) {
       lastCatalogSyncAt = Date.now();
-      safeStorageSet(localStorage, 'dbb_drive_catalog_v638', JSON.stringify(wrap.data));
+      safeStorageSet(localStorage, 'dbb_drive_catalog_v639', JSON.stringify(wrap.data));
       applyCatalogData(wrap.data);
     }
   } catch (e) {
@@ -5477,7 +5683,7 @@ document.addEventListener('visibilitychange', () => {
 
 // Zero-cost instant cross-tab sync when catalog updates in another tab of the same browser
 window.addEventListener('storage', e => {
-  if (e.key !== 'dbb_drive_catalog_v638' || !e.newValue) return;
+  if (e.key !== 'dbb_drive_catalog_v639' || !e.newValue) return;
   try {
     const parsed = JSON.parse(e.newValue);
     if (parsed && Array.isArray(parsed.products)) {
@@ -7434,6 +7640,241 @@ function hideProduct3DModel() {
   if (zoomBtn) zoomBtn.style.display = '';
   if (focusBar) focusBar.style.display = '';
 }
+
+
+/* ============================================================
+   V6.3.9: CINEMATIC ENGINE — SCROLL PROGRESS, SCROLLTRIGGER REVEALS,
+           QUICK VIEW MODAL, ANIMATED PRICE, KEYBOARD NAV & VALIDATION
+   ============================================================ */
+function isValidCatalogPayload(wrap) {
+  return !!(wrap && typeof wrap === 'object' && wrap.ok && wrap.data && typeof wrap.data === 'object' && Array.isArray(wrap.data.products));
+}
+
+/* ---- ANIMATED PRICE PRESENTATION ---- */
+function animatePriceValue(el, targetPrice) {
+  if (!el) return;
+  const cur = CFG.CURRENCY || '৳';
+  const finalVal = Math.max(0, Number(targetPrice) || 0);
+  if (PREFERS_REDUCED || !HAS_GSAP || finalVal <= 0) {
+    el.textContent = `${cur}${finalVal.toLocaleString()}`;
+    return;
+  }
+  const obj = { v: Math.round(finalVal * 0.72) };
+  gsap.killTweensOf(obj);
+  gsap.to(obj, {
+    v: finalVal,
+    duration: 0.36,
+    ease: 'power2.out',
+    onUpdate: () => { el.textContent = `${cur}${Math.round(obj.v).toLocaleString()}`; },
+    onComplete: () => { el.textContent = `${cur}${finalVal.toLocaleString()}`; }
+  });
+}
+
+/* ---- QUICK VIEW MODAL (ZERO SCROLL LOSS, INSTANT ADD TO BAG) ---- */
+let qvProduct = null;
+let qvSize = '';
+let qvShowingModel = false;
+
+function openQuickView(sku) {
+  const p = PRODUCTS.find(x => x.sku === sku);
+  if (!p) return;
+  qvProduct = p;
+  const sizes = (p.sizes && p.sizes.length) ? p.sizes : ['Free Size'];
+  qvSize = sizes[0];
+  qvShowingModel = shopViewMode === 'model' && !!(p.images && p.images.runway);
+  renderQuickViewBody();
+  openModalOverlay('quickViewOverlay');
+  haptic(6);
+  const priceEl = document.getElementById('qvPriceVal');
+  if (priceEl) animatePriceValue(priceEl, p.price);
+}
+
+function toggleQuickViewPhoto() {
+  if (!qvProduct || !qvProduct.images || !qvProduct.images.runway) return;
+  qvShowingModel = !qvShowingModel;
+  const imgEl = document.getElementById('qvMainImg');
+  const btn = document.getElementById('qvAngleBtn');
+  if (imgEl) setSmartImgEl(imgEl, imgOf(qvProduct, qvShowingModel ? 'runway' : 'main', 640));
+  if (btn) btn.textContent = qvShowingModel ? '🧥 হ্যাঙ্গার' : '✨ মডেল';
+  haptic(5);
+}
+
+function pickQuickViewSize(sz) {
+  qvSize = sz;
+  document.querySelectorAll('#qvSizeRow .mini-size').forEach(b => {
+    b.classList.toggle('active', b.dataset.qvsz === sz);
+  });
+  haptic(5);
+}
+
+function addQuickViewToBag() {
+  if (!qvProduct) return;
+  const clr = (qvProduct.colors && qvProduct.colors[0]) ? qvProduct.colors[0].name : '';
+  if (addItemToCart(qvProduct, qvSize || 'Free Size', clr)) {
+    playPaperBagRustle();
+    playBoutiqueChime();
+    haptic([12, 28, 10]);
+    showToast(`✓ ${qvProduct.name} (${qvSize}) ব্যাগে যোগ হয়েছে!`);
+    closeOverlay('quickViewOverlay');
+    setTimeout(() => syncBadges(true), 200);
+  }
+}
+
+function renderQuickViewBody() {
+  const body = document.getElementById('quickViewBody');
+  const p = qvProduct;
+  if (!body || !p) return;
+  const out = p.status === 'Out of Stock' || p.stock <= 0;
+  const disc = p.oldPrice > p.price ? Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100) : 0;
+  const sizes = (p.sizes && p.sizes.length) ? p.sizes : ['Free Size'];
+  const hasModel = !!(p.images && p.images.runway);
+  const slot = (qvShowingModel && hasModel) ? 'runway' : 'main';
+  const desc = cleanProductDesc(p);
+
+  body.innerHTML = `
+    <div class="qv-grid">
+      <div class="qv-photo-box">
+        <img id="qvMainImg" src="${escapeHtml(String(imgOf(p, slot, 640)).replace(/#q=(tl|tr|bl|br)$/i, ''))}" alt="${escapeHtml(p.name)}" decoding="async" />
+        ${hasModel ? `<button type="button" class="qv-angle-switch" id="qvAngleBtn" onclick="toggleQuickViewPhoto()">${qvShowingModel ? '🧥 হ্যাঙ্গার' : '✨ মডেল'}</button>` : ''}
+      </div>
+      <div style="min-width:0;">
+        <div class="crumb-line" style="margin-bottom:3px;">${escapeHtml([p.department, p.category, p.subCategory].filter(Boolean).join(' › '))}</div>
+        <h3 class="qv-title">${escapeHtml(p.name)}</h3>
+        <div class="qv-price-row">
+          <span class="qv-price" id="qvPriceVal">${CFG.CURRENCY || '৳'}${p.price.toLocaleString()}</span>
+          ${p.oldPrice > p.price ? `<span class="p-old">${CFG.CURRENCY || '৳'}${p.oldPrice.toLocaleString()}</span>` : ''}
+          ${disc ? `<span class="qv-disc-tag">-${disc}%</span>` : ''}
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">
+          <span class="micro-sku">${escapeHtml(p.sku)}</span>
+          ${p.fabric ? ` • ${escapeHtml(p.fabric)}` : ''}
+        </div>
+        <div class="inline-sizes" id="qvSizeRow" style="margin-bottom:6px;">
+          ${sizes.map(sz => `<button type="button" class="mini-size ${sz === qvSize ? 'active' : ''}" data-qvsz="${escapeHtml(sz)}" onclick="pickQuickViewSize('${escapeJsArg(sz)}')">${escapeHtml(sz)}</button>`).join('')}
+        </div>
+        <div class="care-badges-row" style="margin:4px 0 0;">
+          ${getAutoCareBadges(p).slice(0, 2).map(b => `<span class="care-badge">${escapeHtml(b)}</span>`).join('')}
+        </div>
+      </div>
+    </div>
+    ${desc ? `<p style="font-size:12px;color:var(--muted);line-height:1.45;margin:0 0 10px;">${escapeHtml(desc)}</p>` : ''}
+    <div class="cta-pair">
+      <button type="button" class="burgundy-cta" ${out ? 'disabled' : ''} onclick="addQuickViewToBag()">${out ? (SITE_LANG === 'en' ? 'Out of Stock' : 'স্টক শেষ') : (SITE_LANG === 'en' ? '🛍️ Quick Add to Bag' : '🛍️ দ্রুত ব্যাগে রাখুন')}</button>
+      ${STORE_CONTROLS.enableWaOrder ? `<button type="button" class="wa-cta" ${out ? 'disabled' : ''} onclick="directWhatsAppSku('${escapeJsArg(p.sku)}', qvSize)">${t('waOrder')}</button>` : ''}
+    </div>
+    <button type="button" class="qv-full-btn" onclick="closeOverlay('quickViewOverlay'); openBySku('${escapeJsArg(p.sku)}');">
+      ${SITE_LANG === 'en' ? '✨ Open Full Studio, 5x Zoom & 3D Packing →' : '✨ পূর্ণ স্টুডিও, ৫x জুম ও ৩ডি প্যাকিং দেখুন →'}
+    </button>
+  `;
+  const imgEl = document.getElementById('qvMainImg');
+  if (imgEl) setSmartImgEl(imgEl, imgOf(p, slot, 640));
+}
+
+/* ---- SCROLL PROGRESS BAR + STICKY HEADER ELEVATION (PASSIVE rAF) ---- */
+(function initScrollProgressAndHeader() {
+  const bar = document.getElementById('scrollProgressBar');
+  const hdr = document.getElementById('mainTopBar');
+  if (!bar && !hdr) return;
+  let ticking = false;
+  function updateScrollUI() {
+    ticking = false;
+    const y = window.scrollY || document.documentElement.scrollTop || 0;
+    const maxScroll = Math.max(1, (document.documentElement.scrollHeight || 1) - (window.innerHeight || 1));
+    const pct = Math.max(0, Math.min(1, y / maxScroll));
+    if (bar) bar.style.transform = `scaleX(${pct.toFixed(4)})`;
+    if (hdr) hdr.classList.toggle('scrolled', y > 18);
+  }
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(updateScrollUI);
+    }
+  }, { passive: true });
+  updateScrollUI();
+})();
+
+/* ---- GSAP SCROLLTRIGGER REVEALS & SUBTLE EDITORIAL PARALLAX (ZERO HIJACKING) ---- */
+let shopCardTriggers = [];
+let staticScrollTriggersReady = false;
+
+function scheduleShopScrollReveals() {
+  if (!HAS_ST || PREFERS_REDUCED) return;
+  if (shopCardTriggers.length) {
+    shopCardTriggers.forEach(t => { try { t.kill(); } catch (e) {} });
+    shopCardTriggers = [];
+  }
+  const cards = document.querySelectorAll('#shopGrid .p-card');
+  if (!cards.length) return;
+  requestAnimationFrame(() => {
+    try {
+      const created = ScrollTrigger.batch(cards, {
+        start: 'top 94%',
+        once: true,
+        onEnter: batch => {
+          gsap.fromTo(batch,
+            { y: 20, opacity: 0.08 },
+            { y: 0, opacity: 1, duration: 0.48, stagger: 0.055, ease: 'power3.out', force3D: true, clearProps: 'opacity' }
+          );
+        }
+      });
+      if (Array.isArray(created)) shopCardTriggers = created;
+      ScrollTrigger.refresh();
+    } catch (e) {}
+  });
+}
+
+function initEditorialScrollTriggers() {
+  if (staticScrollTriggersReady || !HAS_ST || PREFERS_REDUCED) return;
+  staticScrollTriggersReady = true;
+  try {
+    const heroStage = document.getElementById('heroRunwayStage');
+    const heroArch = document.getElementById('heroArchGlow');
+    if (heroStage && heroArch) {
+      gsap.to(heroArch, {
+        y: 26,
+        ease: 'none',
+        scrollTrigger: { trigger: heroStage, start: 'top top', end: 'bottom top', scrub: 0.4 }
+      });
+    }
+    document.querySelectorAll('.showroom-card, .recent-wrap').forEach(sec => {
+      gsap.fromTo(sec,
+        { y: 24, opacity: 0.15 },
+        {
+          y: 0, opacity: 1, duration: 0.56, ease: 'power3.out', force3D: true, clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: sec, start: 'top 92%', once: true }
+        }
+      );
+    });
+  } catch (e) {}
+}
+requestAnimationFrame(initEditorialScrollTriggers);
+
+/* ---- FULL KEYBOARD NAVIGATION (A11Y: ESCAPE CLOSES MODAL, ARROWS STEP RUNWAY) ---- */
+document.addEventListener('keydown', e => {
+  const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+  const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+
+  if (e.key === 'Escape') {
+    if (modalHistoryStack.length) {
+      const topId = modalHistoryStack[modalHistoryStack.length - 1];
+      closeOverlay(topId);
+      e.preventDefault();
+    } else if (document.getElementById('shopFilterDrawer')?.classList.contains('open')) {
+      toggleShopFilterDrawer(false);
+    }
+    return;
+  }
+  if (typing || modalHistoryStack.length) return;
+
+  if (document.getElementById('screenRunway')?.classList.contains('active')) {
+    if (e.key === 'ArrowRight') { moveRunway(1); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft') { moveRunway(-1); e.preventDefault(); }
+    else if (e.key === 'f' || e.key === 'F') { toggleCenterModelTurn(); e.preventDefault(); }
+  } else if (document.getElementById('screenShop')?.classList.contains('active')) {
+    if (e.key === 'ArrowRight' && document.activeElement === document.body) moveHeroRunway(1);
+    else if (e.key === 'ArrowLeft' && document.activeElement === document.body) moveHeroRunway(-1);
+  }
+});
 
 </script>
 </body>
