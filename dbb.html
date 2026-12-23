@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Admin Studio V6.3.6 — DHALUA BIG BAZAR</title>
+  <title>Admin Studio V6.3.8 — DHALUA BIG BAZAR</title>
   <meta name="theme-color" content="#4A1221" />
   <link rel="icon" href="icon-192.png" />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -277,7 +277,7 @@
   </div>
   <header>
     <div>
-      <h1>DHALUA ADMIN V6.3.6</h1>
+      <h1>DHALUA ADMIN V6.3.8</h1>
       <div style="font-size:10px;color:var(--gold-soft);">Secure Portal • Batch ZIP • Voice • CRM • Profit</div>
     </div>
     <div class="hdr-actions">
@@ -410,6 +410,10 @@
             <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="pFeatured" checked /> জনপ্রিয় (Featured)</label>
           </div>
           <textarea class="field" id="pDesc" rows="2" placeholder="সংক্ষিপ্ত বিবরণ (কাপড়, সেলাই, ফিটিং)"></textarea>
+          <div style="margin-bottom:8px;">
+            <span class="lbl">🧊 ৩৬০° ৩ডি মডেল লিংক (.glb — শোকেস / ঐচ্ছিক • ফ্রি)</span>
+            <input class="field" id="pModel3d" placeholder="https://raw.githubusercontent.com/.../sunglass.glb (ফ্রি TRELLIS/TripoSR)" />
+          </div>
 
           <div class="row2">
             <div>
@@ -772,6 +776,27 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+function normalize3dGlbUrl(url) {
+  let u = String(url || '').trim();
+  if (!u) return '';
+  // Auto-convert GitHub blob links to CORS-friendly raw.githubusercontent.com
+  const gh = u.match(/^https?:\/\/github\.com\/([^\/]+)\/([^\/]+)\/blob\/(.+)$/i);
+  if (gh) return `https://raw.githubusercontent.com/${gh[1]}/${gh[2]}/${gh[3]}`;
+  return u;
+}
+function splitDescAnd3d(desc) {
+  const raw = String(desc || '');
+  const m = raw.match(/\[3D:(https?:\/\/[^\]\s]+)\]/i);
+  const model3d = m ? m[1].trim() : '';
+  const cleanDesc = raw.replace(/\s*\[3D:https?:\/\/[^\]\s]+\]/gi, '').trim();
+  return { cleanDesc, model3d };
+}
+function packDescWith3d(desc, model3d) {
+  const base = String(desc || '').replace(/\s*\[3D:https?:\/\/[^\]\s]+\]/gi, '').trim();
+  const glb = normalize3dGlbUrl(model3d);
+  if (!glb || !/^https?:\/\//i.test(glb)) return base;
+  return base ? `${base}\n[3D:${glb}]` : `[3D:${glb}]`;
 }
 function escapeJsArg(str) {
   return String(str === undefined || str === null ? '' : str)
@@ -1398,7 +1423,10 @@ function openFullEdit(sku) {
   document.getElementById('pZone').value = p.displayZone || 'hanger';
   document.getElementById('pRunway').checked = !!p.runway;
   document.getElementById('pFeatured').checked = !!p.featured;
-  document.getElementById('pDesc').value = p.description || '';
+  const _d3 = splitDescAnd3d(p.description || '');
+  document.getElementById('pDesc').value = _d3.cleanDesc;
+  const m3el = document.getElementById('pModel3d');
+  if (m3el) m3el.value = _d3.model3d;
   document.getElementById('pLookItems').value = (p.lookItems || []).join(', ');
   document.getElementById('pBuyPrice').value = p.buyPrice || '';
   renderLookQuickChips();
@@ -1803,7 +1831,7 @@ function collectProductForm() {
     runway: document.getElementById('pRunway').checked,
     featured: document.getElementById('pFeatured').checked,
     status: document.getElementById('pStatus').value || 'Active',
-    description: document.getElementById('pDesc').value.trim(),
+    description: packDescWith3d(document.getElementById('pDesc').value.trim(), document.getElementById('pModel3d')?.value || ''),
     lookItems: (document.getElementById('pLookItems').value || '').split(',').map(s => s.trim().toUpperCase()).filter(Boolean),
     buyPrice: Number(document.getElementById('pBuyPrice').value) || 0,
     imagesBase64: { ...slotImages }
@@ -1811,7 +1839,7 @@ function collectProductForm() {
 }
 
 function resetProductForm() {
-  ['pName','pPrice','pOldPrice','pDesc','pSubCatCustom','pLookItems','pBuyPrice'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  ['pName','pPrice','pOldPrice','pDesc','pModel3d','pSubCatCustom','pLookItems','pBuyPrice'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
   document.getElementById('pStock').value = 12;
   document.getElementById('pStatus').value = 'Active';
   slotImages = { main: '', back: '', folded: '', runway: '', runway_back: '', detail: '' };

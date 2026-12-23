@@ -129,16 +129,20 @@ window.DBB_CONFIG = {
       user-select: none !important; -webkit-user-select: none !important;
       -webkit-touch-callout: none !important; touch-action: manipulation;
     }
-    .top-tabs { display: flex; align-items: center; justify-content: center; gap: 16px; }
+    .top-tabs { position: relative; display: flex; align-items: center; justify-content: center; gap: 16px; }
     .top-tab {
-      background: none; border: none; padding: 4px 2px 6px;
+      background: none; border: none; padding: 4px 2px 7px;
       font-family: inherit; font-size: 13.5px; font-weight: 500;
       color: var(--muted); cursor: pointer; position: relative; white-space: nowrap;
+      transition: color 0.2s ease, transform 0.14s ease;
     }
+    .top-tab:active { transform: scale(0.95); }
     .top-tab.active { color: var(--ink); font-weight: 700; }
-    .top-tab.active::after {
-      content: ''; position: absolute; left: 0; right: 0; bottom: 0;
-      height: 2px; background: var(--burgundy); border-radius: 2px;
+    .tab-slider-bar {
+      position: absolute; left: 0; bottom: 0; height: 2.2px; width: 0;
+      background: var(--burgundy); border-radius: 99px; pointer-events: none;
+      transition: transform 0.30s cubic-bezier(0.22, 1, 0.36, 1), width 0.30s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, width;
     }
     .top-right { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
     .icon-btn {
@@ -368,7 +372,7 @@ window.DBB_CONFIG = {
 
     /* ============ 4. TAB 2: SUNLIT ARCHWAY 3D RUNWAY ============ */
     .runway-studio {
-      position: relative; height: 63vh; min-height: 430px; max-height: 590px; overflow: hidden;
+      position: relative; height: 57vh; min-height: 380px; max-height: 520px; overflow: hidden;
       background: linear-gradient(180deg, #E8E1D7 0%, #EFEAE2 60%, #E5DDD2 100%);
       display: flex; align-items: flex-end; justify-content: center;
       touch-action: pan-y; user-select: none; cursor: grab;
@@ -502,15 +506,21 @@ window.DBB_CONFIG = {
     /* ============ 6. PRODUCT STUDIO SHEET (HD ZOOM + ORIGAMI + CROSS-SELL) ============ */
     .sheet-overlay {
       position: fixed; inset: 0; z-index: 400;
-      background: rgba(20, 12, 14, 0.56); backdrop-filter: blur(5px);
-      display: none; align-items: flex-end; justify-content: center;
+      background: rgba(20, 12, 14, 0.52); backdrop-filter: blur(5px);
+      display: flex; align-items: flex-end; justify-content: center;
+      visibility: hidden; opacity: 0; pointer-events: none;
+      transition: opacity 0.24s ease, visibility 0.24s ease;
     }
-    .sheet-overlay.open { display: flex; }
+    .sheet-overlay.open { visibility: visible; opacity: 1; pointer-events: auto; }
     @media (min-width: 720px) { .sheet-overlay { align-items: center; } }
     .atelier-sheet {
       width: 100%; max-width: 500px; max-height: 94vh; overflow-y: auto;
       background: var(--bg); border-radius: 26px 26px 0 0; padding: 12px 18px 24px; position: relative;
+      transform: translate3d(0, 44px, 0) scale(0.985);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
     }
+    .sheet-overlay.open .atelier-sheet { transform: translate3d(0, 0, 0) scale(1); }
     @media (min-width: 720px) { .atelier-sheet { border-radius: 24px; } }
     .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
     .circle-ghost {
@@ -640,15 +650,20 @@ window.DBB_CONFIG = {
     .receipt-overlay {
       position: fixed; inset: 0; z-index: 600;
       background: rgba(20, 8, 12, 0.78); backdrop-filter: blur(6px);
-      display: none; align-items: center; justify-content: center; padding: 16px;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+      visibility: hidden; opacity: 0; pointer-events: none;
+      transition: opacity 0.26s ease, visibility 0.26s ease;
     }
-    .receipt-overlay.open { display: flex; }
+    .receipt-overlay.open { visibility: visible; opacity: 1; pointer-events: auto; }
     .receipt-burgundy-frame {
       width: 100%; max-width: 410px; max-height: 92vh; overflow-y: auto;
       background: linear-gradient(180deg, #6E142A 0%, #480A19 100%);
       border-radius: 24px; padding: 16px 18px 20px; color: #FFFFFF;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      transform: translate3d(0, 32px, 0) scale(0.96);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    .receipt-overlay.open .receipt-burgundy-frame { transform: translate3d(0, 0, 0) scale(1); }
     .printer-slot {
       height: 14px; border-radius: 999px; background: linear-gradient(180deg, #1E040A 0%, #3A0815 100%);
       box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(255, 255, 255, 0.14);
@@ -1038,10 +1053,13 @@ window.DBB_CONFIG = {
     .lightbox-overlay {
       position: fixed; inset: 0; z-index: 650;
       background: #1A0A0F; color: #F5F1E8;
-      display: none; flex-direction: column;
+      display: flex; flex-direction: column;
       touch-action: none; overscroll-behavior: contain;
+      visibility: hidden; opacity: 0; pointer-events: none;
+      transform: scale(0.975);
+      transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.24s ease;
     }
-    .lightbox-overlay.open { display: flex; }
+    .lightbox-overlay.open { visibility: visible; opacity: 1; pointer-events: auto; transform: scale(1); }
     .lb-topbar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       padding: 10px 12px; background: rgba(26,10,15,0.92);
@@ -1583,13 +1601,144 @@ window.DBB_CONFIG = {
       .p-card::after { display: none; }
     }
 
+
+    /* ============================================================
+       V6.3.7: PLI ATELIER SILKY TRANSITIONS + 1-SCREEN RUNWAY DOCK
+       ============================================================ */
+    @keyframes dbbScreenFromRight {
+      from { opacity: 0; transform: translate3d(16px, 0, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes dbbScreenFromLeft {
+      from { opacity: 0; transform: translate3d(-16px, 0, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    .screen.active.enter-from-right { animation: dbbScreenFromRight 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .screen.active.enter-from-left  { animation: dbbScreenFromLeft  0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+    /* Minimal 1-screen mobile Runway dock (rich extras shown cleanly on Landscape Desktop side-panel) */
+    .rw-desktop-extras { display: none; }
+    .runway-dock { padding: 4px 16px 14px; }
+    .runway-nav-row { padding: 7px 20px 4px; }
+    .look-progress-wrap { padding-bottom: 4px; }
+    @media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+      .rw-desktop-extras { display: block; }
+      .runway-dock { padding: 10px 2px 4px; }
+    }
+
+    /* Smooth Hero Archway return without GSAP clearProps jump */
+    #heroArchGlow { transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+
+    /* Tactile native-app press feedback */
+    .burgundy-cta, .wa-cta, .q-btn, .stage-micro-btn, .circle-ghost, .cat-pill, .mini-size, .focus-pill {
+      transition: transform 0.14s ease, opacity 0.16s ease, background-color 0.18s ease, border-color 0.18s ease;
+    }
+    .burgundy-cta:active, .wa-cta:active, .q-btn:active, .stage-micro-btn:active, .circle-ghost:active, .mini-size:active {
+      transform: scale(0.96);
+    }
+
+    /* Clean centered rail item price (PLI Atelier style) */
+    .rail-item .item-sub, .shelf-item .item-sub { justify-content: center; font-weight: 700; color: var(--burgundy); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .screen.active.enter-from-right, .screen.active.enter-from-left { animation: none; }
+      .sheet-overlay, .atelier-sheet, .receipt-overlay, .receipt-burgundy-frame, .lightbox-overlay, .tab-slider-bar {
+        transition: none !important;
+      }
+    }
+
+
+    /* ============================================================
+       V6.3.8: REAL-TIME 3D ORIGAMI CLOTH FOLD + 360° .GLB VIEWER
+               + UPGRADED VELVET CURTAIN & THERMAL SLOT-PRINT
+       ============================================================ */
+    .origami-fold-rig {
+      position: absolute; z-index: 4; width: 78%; height: 84%;
+      display: none; align-items: center; justify-content: center;
+      perspective: 1100px; transform-style: preserve-3d; pointer-events: none;
+      will-change: transform, opacity;
+    }
+    .origami-fold-rig.active { display: flex; }
+    .origami-sheet {
+      position: relative; width: 100%; height: 100%;
+      transform-style: preserve-3d;
+    }
+    .origami-panel {
+      position: absolute; inset: 0;
+      transform-style: preserve-3d; backface-visibility: visible;
+      will-change: transform;
+    }
+    .origami-pic-layer {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    }
+    .origami-pic-layer img {
+      max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none;
+      filter: drop-shadow(0 10px 14px rgba(40, 24, 18, 0.14));
+    }
+    .origami-pic-layer .quad-frame { width: 100%; height: 100%; }
+    .origami-shade {
+      position: absolute; inset: 0; pointer-events: none; opacity: 0;
+      background: linear-gradient(90deg, rgba(42,10,18,0.45), rgba(42,10,18,0.12));
+    }
+    .origami-core   { clip-path: inset(0% 25% 38% 25%); z-index: 1; }
+    .origami-left   { clip-path: inset(0% 74.5% 0% 0%); transform-origin: 25.5% 50%; z-index: 3; }
+    .origami-right  { clip-path: inset(0% 0% 0% 74.5%); transform-origin: 74.5% 50%; z-index: 4; }
+    .origami-bottom { clip-path: inset(61.5% 24% 0% 24%); transform-origin: 50% 62%; z-index: 5; }
+    .origami-bottom .origami-shade {
+      background: linear-gradient(180deg, rgba(42,10,18,0.44), rgba(42,10,18,0.10));
+    }
+
+    /* Free Lazy-Loaded 360° Interactive .glb 3D Model Viewer Stage */
+    .stage-3d-wrap {
+      position: absolute; inset: 0; z-index: 5;
+      display: none; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 50% 45%, #FFFFFF 0%, #F4EFE7 70%, #E7DFD3 100%);
+    }
+    .stage-3d-wrap.active { display: flex; }
+    .stage-3d-wrap model-viewer {
+      width: 100%; height: 100%; background: transparent;
+      --poster-color: transparent;
+    }
+    .stage-3d-loader {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 6px;
+      font-size: 12px; font-weight: 600; color: var(--burgundy); pointer-events: none;
+    }
+    .angle-pill.is-3d-pill {
+      border-color: #C8A24A; background: #FAF3E3; color: #4A1221; font-weight: 700;
+    }
+    .angle-pill.is-3d-pill.active {
+      background: #4A1221; color: #F5F1E8; border-color: #C8A24A;
+    }
+    .badge-3d-pill {
+      background: linear-gradient(135deg, #4A1221, #6E1B32); color: #F5E6C4;
+      border: 1px solid #C8A24A; font-size: 9.5px; font-weight: 700;
+      padding: 2px 6px; border-radius: 6px; width: fit-content; letter-spacing: 0.2px;
+    }
+    .shelf-3d-tag {
+      position: absolute; top: 2px; right: 4px; z-index: 4;
+      background: #4A1221; color: #F5E6C4; border: 1px solid #C8A24A;
+      font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 999px;
+    }
+
+    /* Upgraded Thermal Printer Slot Active Glow */
+    .printer-slot::after {
+      content: ''; position: absolute; left: 10%; right: 10%; bottom: 2px; height: 2px;
+      border-radius: 99px; background: rgba(200, 162, 74, 0);
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+    .printer-slot.printing::after {
+      background: rgba(235, 198, 108, 0.92);
+      box-shadow: 0 0 12px rgba(235, 198, 108, 0.95);
+    }
+
   </style>
 </head>
 <body>
 
 <!-- 1. CANVAS 2D REAL VELVET CURTAIN -->
 <div id="curtainOverlay">
-  <canvas id="curtainCanvas"></canvas>
+  <canvas id="curtainCanvas" onclick="triggerCurtainOpen()" style="cursor:pointer;"></canvas>
   <div class="curtain-crest" id="curtainCrest">
     <div class="curtain-mono">D<span class="spark">✦</span></div>
     <div class="curtain-brand">DHALUA BIG BAZAR</div>
@@ -1609,10 +1758,11 @@ window.DBB_CONFIG = {
   <!-- MINIMAL LUXURY TOP BAR -->
   <header class="top-bar">
     <button class="logo-script" id="brandLogoBtn" title="DHALUA BIG BAZAR" oncontextmenu="return false;">Dhalua.<span class="logo-hold-bar" id="logoHoldBar"><span class="logo-hold-fill" id="logoHoldFill"></span></span></button>
-    <nav class="top-tabs">
+    <nav class="top-tabs" id="topTabsNav">
       <button class="top-tab active" id="navShop" onclick="switchTab('shop')">শপ</button>
       <button class="top-tab" id="navRunway" onclick="switchTab('runway')">রানওয়ে</button>
       <button class="top-tab" id="navRail" onclick="switchTab('rail')">রেইল</button>
+      <span class="tab-slider-bar" id="topTabIndicator" aria-hidden="true"></span>
     </nav>
     <div class="top-right">
       <button class="lang-pill" id="langToggleBtn" onclick="toggleSiteLang()" title="Switch Language">EN</button>
@@ -1887,6 +2037,8 @@ window.DBB_CONFIG = {
 
       <div class="stage-bag-layer" id="stageBagBack"><img id="bagBackImg" src="bag.webp" alt="Bag Back" /></div>
       <div class="stage-garment-wrap" id="stageGarmentWrap"><img id="detailImg" src="" alt="Product" /></div>
+      <div class="origami-fold-rig" id="origamiFoldRig" aria-hidden="true"></div>
+      <div class="stage-3d-wrap" id="stage3dWrap" aria-hidden="true"></div>
       <div class="stage-bag-layer" id="stageBagFront"><img id="bagFrontImg" src="bag_front.webp" alt="Bag Front Mask" /></div>
 
       <button class="stage-micro-btn tr" onclick="event.stopPropagation(); openCurrentDetailLightbox();" title="ফুল স্ক্রিন ভিউ ও পিঞ্চ-জুম">⛶</button>
@@ -1894,7 +2046,7 @@ window.DBB_CONFIG = {
       <button class="stage-micro-btn br" onclick="event.stopPropagation(); spinDetail360();" title="ঘোরান">↻</button>
     </div>
 
-    <div class="stage-instruction" id="stageHint">২ আঙুলে জুম বা ⛶ ফুল ভিউ চাপুন • বুক/বোতাম দেখতে নিচের ফোকাস ট্যাপ করুন</div>
+    <div class="stage-instruction" id="stageHint">পোশাকে ডাবল-ট্যাপে ব্যাগে প্যাক • ২ আঙুলে জুম বা ⛶ ফুল ভিউ</div>
     <div class="angle-pills" id="detailAngles"></div>
     <div class="focus-zoom-bar" id="detailFocusBar"></div>
     </div>
@@ -2370,70 +2522,140 @@ function startCurtainCanvas() {
   const canvas = document.getElementById('curtainCanvas');
   const crest = document.getElementById('curtainCrest');
   const skip = document.getElementById('curtainSkip');
+  if (!overlay || !canvas) return;
   overlay.classList.remove('done');
   crest.style.opacity = '1'; crest.style.transform = 'scale(1)'; skip.style.opacity = '1';
 
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const W = window.innerWidth, H = window.innerHeight;
-  canvas.width = W * dpr; canvas.height = H * dpr;
+  let W = window.innerWidth, H = window.innerHeight;
+  canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
   const ctx = canvas.getContext('2d');
-  ctx.scale(dpr, dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
   curtainState.progress = 0; curtainState.opening = false; curtainState.t = 0;
   clearTimeout(curtainState.autoTimer);
-  curtainState.autoTimer = setTimeout(triggerCurtainOpen, 1050);
+  curtainState.autoTimer = setTimeout(triggerCurtainOpen, 1100);
   if (curtainState.raf) cancelAnimationFrame(curtainState.raf);
 
+  // Precompute organic uneven velvet pleat boundaries (tighter at wall edges, fuller near center)
+  const folds = 16;
+  const pleatEdges = [0];
+  let sumW = 0;
+  const weights = [];
+  for (let i = 0; i < folds; i++) {
+    const u = i / (folds - 1);
+    const w = 0.72 + 0.56 * Math.sin(u * Math.PI * 0.88 + 0.2) + (i % 2 === 0 ? 0.08 : -0.05);
+    weights.push(w); sumW += w;
+  }
+  let acc = 0;
+  for (let i = 0; i < folds; i++) { acc += weights[i] / sumW; pleatEdges.push(acc); }
+
+  function easeInOutQuart(x) {
+    return x < 0.5 ? 8 * x * x * x * x : 1 - Math.pow(-2 * x + 2, 4) / 2;
+  }
+
   function drawHalf(side, openP, t) {
-    const eased = openP < 0.5 ? 4 * openP * openP * openP : 1 - Math.pow(-2 * openP + 2, 3) / 2;
-    const baseW = (W * 0.52) * (1 - eased * 1.06);
+    const eased = easeInOutQuart(openP);
+    const baseW = (W * 0.525) * (1 - eased * 1.07);
     if (baseW <= 1) return;
-    const folds = 11;
-    const swayAmp = (1 - eased) * 5 + Math.sin(eased * Math.PI) * 26;
+    const sweepSin = Math.sin(eased * Math.PI);
+    const idleSway = (1 - eased) * 4.5;
+    const activeInertia = sweepSin * 34;
+
     for (let i = 0; i < folds; i++) {
-      const f0 = i / folds, f1 = (i + 1) / folds;
+      const f0 = pleatEdges[i], f1 = pleatEdges[i + 1];
       const xTop0 = side === -1 ? f0 * baseW : W - f0 * baseW;
       const xTop1 = side === -1 ? f1 * baseW : W - f1 * baseW;
-      const lag = (side === -1 ? 1 : -1) * Math.sin(eased * Math.PI) * (32 + f0 * 38);
-      const ripple = Math.sin(t * 2.4 + i * 0.9) * swayAmp * (0.25 + f0 * 0.75);
-      const xBot0 = xTop0 + lag + ripple, xBot1 = xTop1 + lag + ripple;
-      const gx0 = Math.min(xTop0, xTop1), gx1 = Math.max(xTop0, xTop1);
+
+      // Weighted bottom-hem catenary lag + secondary velvet fabric wave
+      const depthFactor = 0.22 + f0 * 0.82;
+      const lag0 = (side === -1 ? 1 : -1) * sweepSin * (28 + f0 * 58);
+      const lag1 = (side === -1 ? 1 : -1) * sweepSin * (28 + f1 * 58);
+      const wave0 = (Math.sin(t * 2.1 + i * 0.85) * idleSway + Math.sin(t * 3.4 + i * 1.1) * activeInertia * 0.28) * depthFactor;
+      const wave1 = (Math.sin(t * 2.1 + (i + 1) * 0.85) * idleSway + Math.sin(t * 3.4 + (i + 1) * 1.1) * activeInertia * 0.28) * depthFactor;
+
+      const xMid0 = xTop0 + lag0 * 0.42 + wave0 * 0.55;
+      const xMid1 = xTop1 + lag1 * 0.42 + wave1 * 0.55;
+      const xBot0 = xTop0 + lag0 + wave0;
+      const xBot1 = xTop1 + lag1 + wave1;
+
+      const gx0 = Math.min(xTop0, xTop1, xBot0, xBot1);
+      const gx1 = Math.max(xTop0, xTop1, xBot0, xBot1);
       const grad = ctx.createLinearGradient(gx0, 0, gx1 + 1, 0);
-      const hiR = Math.min(195, Math.max(120, Math.round(156 + Math.sin(t * 1.8 + i * 1.3 + eased * 4) * 14)));
-      grad.addColorStop(0.0, '#2C040E'); grad.addColorStop(0.28, `rgb(${hiR}, 18, 52)`);
-      grad.addColorStop(0.55, '#680B23'); grad.addColorStop(0.85, '#3E0514'); grad.addColorStop(1.0, '#23020A');
+
+      // Luxurious Deep Royal Burgundy velvet sheen with subtle champagne-warm highlight
+      const shimmer = Math.sin(t * 1.6 + i * 1.15 + eased * 4.5);
+      const hiR = Math.round(134 + shimmer * 18 + sweepSin * 16);
+      const hiG = Math.round(24 + shimmer * 5 + sweepSin * 6);
+      const hiB = Math.round(48 + shimmer * 8);
+      const midR = Math.round(82 + shimmer * 9);
+
+      grad.addColorStop(0.00, '#1B0208');
+      grad.addColorStop(0.18, '#3B0715');
+      grad.addColorStop(0.40, `rgb(${hiR}, ${hiG}, ${hiB})`);
+      grad.addColorStop(0.62, `rgb(${midR}, 14, 34)`);
+      grad.addColorStop(0.86, '#2E0510');
+      grad.addColorStop(1.00, '#160106');
+
+      const pad = side === -1 ? 1.6 : -1.6;
       ctx.beginPath();
-      ctx.moveTo(xTop0, 0); ctx.lineTo(xTop1 + (side === -1 ? 1.5 : -1.5), 0);
-      ctx.quadraticCurveTo((xTop1 + xBot1) * 0.5 + ripple * 0.3, H * 0.52, xBot1 + (side === -1 ? 1.5 : -1.5), H + 10);
-      ctx.lineTo(xBot0, H + 10);
-      ctx.quadraticCurveTo((xTop0 + xBot0) * 0.5 + ripple * 0.3, H * 0.52, xTop0, 0);
-      ctx.closePath(); ctx.fillStyle = grad; ctx.fill();
+      ctx.moveTo(xTop0, -4);
+      ctx.lineTo(xTop1 + pad, -4);
+      ctx.bezierCurveTo(xTop1 + pad + (xMid1 - xTop1) * 0.5, H * 0.34, xMid1 + pad, H * 0.72, xBot1 + pad, H + 12);
+      ctx.lineTo(xBot0, H + 12);
+      ctx.bezierCurveTo(xMid0, H * 0.72, xTop0 + (xMid0 - xTop0) * 0.5, H * 0.34, xTop0, -4);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
     }
+
+    // Soft top valence & bottom weight vignette over velvet half
+    const vGrad = ctx.createLinearGradient(0, 0, 0, H);
+    vGrad.addColorStop(0.0, 'rgba(18, 2, 7, 0.52)');
+    vGrad.addColorStop(0.16, 'rgba(18, 2, 7, 0)');
+    vGrad.addColorStop(0.78, 'rgba(18, 2, 7, 0)');
+    vGrad.addColorStop(1.0, 'rgba(14, 1, 5, 0.44)');
+    ctx.fillStyle = vGrad;
+    ctx.fillRect(side === -1 ? 0 : W - baseW - 90, 0, baseW + 90, H);
+
+    // Champagne Gold (#C8A24A) braided center edge trim
     const seamTop = side === -1 ? baseW : W - baseW;
-    const seamLag = (side === -1 ? 1 : -1) * Math.sin(eased * Math.PI) * 66;
-    ctx.beginPath(); ctx.moveTo(seamTop, 0);
-    ctx.quadraticCurveTo(seamTop + seamLag * 0.45, H * 0.5, seamTop + seamLag, H);
-    ctx.strokeStyle = 'rgba(220, 182, 92, 0.72)'; ctx.lineWidth = 2.2; ctx.stroke();
+    const seamLag = (side === -1 ? 1 : -1) * sweepSin * 84;
+    const seamWave = Math.sin(t * 2.1 + folds * 0.85) * idleSway * 0.9;
+    ctx.beginPath();
+    ctx.moveTo(seamTop, 0);
+    ctx.bezierCurveTo(seamTop + seamLag * 0.25, H * 0.34, seamTop + seamLag * 0.68 + seamWave * 0.5, H * 0.72, seamTop + seamLag + seamWave, H + 6);
+    ctx.strokeStyle = 'rgba(208, 172, 84, 0.82)';
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
   }
 
   function frame() {
-    curtainState.t += 0.025;
+    curtainState.t += 0.024;
     if (curtainState.opening) {
-      curtainState.progress = Math.min(1, curtainState.progress + 0.024);
-      const fade = Math.max(0, 1 - curtainState.progress * 2.6);
-      crest.style.opacity = String(fade); crest.style.transform = `scale(${1 - curtainState.progress * 0.12})`;
+      curtainState.progress = Math.min(1, curtainState.progress + 0.021);
+      const fade = Math.max(0, 1 - curtainState.progress * 2.4);
+      crest.style.opacity = String(fade);
+      crest.style.transform = `scale(${(1 - curtainState.progress * 0.10).toFixed(3)})`;
       skip.style.opacity = String(fade);
     }
     ctx.clearRect(0, 0, W, H);
-    if (curtainState.progress > 0.02) {
-      const a = Math.sin(curtainState.progress * Math.PI) * 0.36;
-      const beam = ctx.createRadialGradient(W * 0.5, H * 0.15, 10, W * 0.5, H * 0.48, W * 0.65);
-      beam.addColorStop(0, `rgba(255, 248, 224, ${a})`); beam.addColorStop(1, 'rgba(255, 248, 224, 0)');
-      ctx.fillStyle = beam; ctx.fillRect(0, 0, W, H);
+    if (curtainState.progress > 0.01) {
+      const a = Math.sin(curtainState.progress * Math.PI) * 0.44;
+      const beam = ctx.createRadialGradient(W * 0.5, H * 0.18, 12, W * 0.5, H * 0.5, W * 0.72);
+      beam.addColorStop(0, `rgba(255, 249, 232, ${a})`);
+      beam.addColorStop(0.55, `rgba(245, 241, 232, ${(a * 0.45).toFixed(3)})`);
+      beam.addColorStop(1, 'rgba(245, 241, 232, 0)');
+      ctx.fillStyle = beam;
+      ctx.fillRect(0, 0, W, H);
     }
     drawHalf(-1, curtainState.progress, curtainState.t);
     drawHalf(1, curtainState.progress, curtainState.t);
-    if (curtainState.progress >= 1) { overlay.classList.add('done'); return; }
+    if (curtainState.progress >= 1) {
+      overlay.classList.add('done');
+      curtainState.raf = null;
+      return;
+    }
     curtainState.raf = requestAnimationFrame(frame);
   }
   curtainState.raf = requestAnimationFrame(frame);
@@ -2454,7 +2676,7 @@ async function initStore() {
   }
 
   // 1. Instant 0ms load from browser cache, or show luxury shimmer skeleton on first visit
-  const cachedRaw = localStorage.getItem('dbb_drive_catalog_v636');
+  const cachedRaw = localStorage.getItem('dbb_drive_catalog_v638');
   if (cachedRaw) {
     try {
       const cJson = JSON.parse(cachedRaw);
@@ -2472,7 +2694,7 @@ async function initStore() {
     catalogLoaded = true;
     if (wrap && wrap.ok && wrap.data) {
       lastCatalogSyncAt = Date.now();
-      safeStorageSet(localStorage, 'dbb_drive_catalog_v636', JSON.stringify(wrap.data));
+      safeStorageSet(localStorage, 'dbb_drive_catalog_v638', JSON.stringify(wrap.data));
       applyCatalogData(wrap.data);
     } else {
       renderShopGrid();
@@ -2628,14 +2850,48 @@ function renderShopSkeletons() {
   `).join('');
 }
 
+const TAB_ORDER = { shop: 0, runway: 1, rail: 2 };
+let activeTabName = 'shop';
+
+function syncTopTabIndicator(instant) {
+  const nav = document.getElementById('topTabsNav');
+  const bar = document.getElementById('topTabIndicator');
+  if (!nav || !bar) return;
+  const activeBtn = nav.querySelector('.top-tab.active');
+  if (!activeBtn) return;
+  const left = activeBtn.offsetLeft;
+  const width = activeBtn.offsetWidth;
+  if (instant) bar.style.transition = 'none';
+  bar.style.width = width + 'px';
+  bar.style.transform = `translate3d(${left}px, 0, 0)`;
+  if (instant) { void bar.offsetWidth; bar.style.transition = ''; }
+}
+
 function switchTab(tab, opts) {
+  const prevTab = activeTabName;
   const prevShopActive = document.getElementById('screenShop')?.classList.contains('active');
+  const dirClass = (TAB_ORDER[tab] ?? 0) >= (TAB_ORDER[prevTab] ?? 0) ? 'enter-from-right' : 'enter-from-left';
+  activeTabName = tab;
+
+  // Instant scroll reset prevents smooth-scroll jitter during tab slide-in
+  if (prevTab !== tab && window.scrollY > 2) window.scrollTo(0, 0);
+
   ['Shop', 'Runway', 'Rail'].forEach(name => {
     const lower = name.toLowerCase();
-    document.getElementById('nav' + name).classList.toggle('active', lower === tab);
-    document.getElementById('screen' + name).classList.toggle('active', lower === tab);
+    const navEl = document.getElementById('nav' + name);
+    const scrEl = document.getElementById('screen' + name);
+    if (navEl) navEl.classList.toggle('active', lower === tab);
+    if (scrEl) {
+      scrEl.classList.remove('enter-from-right', 'enter-from-left');
+      scrEl.classList.toggle('active', lower === tab);
+      if (lower === tab && prevTab !== tab) {
+        void scrEl.offsetWidth;
+        scrEl.classList.add(dirClass);
+      }
+    }
   });
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  syncTopTabIndicator(false);
+
   if (tab !== 'runway') stopRunwayAutoPlay(true);
   if (tab === 'rail') { wakeRailPendulum(); railPendulumImpulse(18); }
   if (tab === 'runway') {
@@ -2737,6 +2993,7 @@ function renderShopGrid() {
         <div class="p-media">
           <div class="badge-stack">
             ${disc ? `<span class="disc-badge">-${disc}%</span>` : ''}
+            ${extractProduct3DModel(p) ? `<span class="badge-3d-pill">🧊 360° 3D</span>` : ''}
             ${out ? `<span class="stock-badge out">স্টক শেষ</span>` : (low ? `<span class="stock-badge">মাত্র ${p.stock} পিস বাকি</span>` : '')}
           </div>
           <button class="wish-heart ${isSaved ? 'saved' : ''}" onclick="event.stopPropagation(); toggleWish('${escapeJsArg(p.sku)}')" aria-label="Wishlist">${isSaved ? '♥' : '♡'}</button>
@@ -2912,7 +3169,7 @@ function layoutRunway(animate, dragOffsetRatio) {
     if (HAS_GSAP && animate) {
       gsap.to(fig, {
         x: target.x, y: target.y, scale: target.scale, opacity: target.opacity,
-        duration: 0.56, ease: 'power3.out', force3D: true, overwrite: 'auto'
+        duration: 0.40, ease: 'power3.out', force3D: true, overwrite: 'auto'
       });
     } else if (HAS_GSAP) {
       gsap.set(fig, {
@@ -3020,22 +3277,26 @@ function renderRunwayDock() {
         </div>
       </div>
     </div>
-    <div class="care-badges-row" style="margin:6px 0 6px;">
-      ${getAutoCareBadges(cur).map(b => `<span class="care-badge">${escapeHtml(b)}</span>`).join('')}
+    <div class="rw-desktop-extras">
+      <div class="care-badges-row" style="margin:6px 0 6px;">
+        ${getAutoCareBadges(cur).map(b => `<span class="care-badge">${escapeHtml(b)}</span>`).join('')}
+      </div>
+      <div class="focus-zoom-bar" style="justify-content:flex-start;margin:4px 0 8px;">
+        ${getCategoryFocusPresets(cur, runwayShowingBack).map(pr =>
+          `<button class="focus-pill" onclick="applyRunwayQuickFocus('${pr.id}')">${escapeHtml(pr.label)}</button>`
+        ).join('')}
+      </div>
+      ${cleanProductDesc(cur) ? `<div class="rw-desc-snippet">${escapeHtml(cleanProductDesc(cur))}</div>` : ''}
     </div>
-    <div class="focus-zoom-bar" style="justify-content:flex-start;margin:4px 0 8px;">
-      ${getCategoryFocusPresets(cur, runwayShowingBack).map(pr =>
-        `<button class="focus-pill" onclick="applyRunwayQuickFocus('${pr.id}')">${escapeHtml(pr.label)}</button>`
-      ).join('')}
-    </div>
-    ${cur.description ? `<div class="rw-desc-snippet">${escapeHtml(cur.description)}</div>` : ''}
     <div class="cta-pair">
       <button class="burgundy-cta" ${getAvailableStock(cur.sku) <= 0 ? 'disabled' : ''} onclick="quickPackFromRunway()">${getAvailableStock(cur.sku) <= 0 ? (SITE_LANG === 'en' ? 'Out of Stock' : 'স্টক শেষ') : t('addBag')}</button>
       ${STORE_CONTROLS.enableWaOrder ? `<button class="wa-cta" ${getAvailableStock(cur.sku) <= 0 ? 'disabled' : ''} onclick="directWhatsAppSku('${escapeJsArg(cur.sku)}', '${escapeJsArg(runwayPickedSize)}')">${t('waOrder')}</button>` : ''}
     </div>
-    <div class="rw-extra-actions">
-      <button class="rw-sub-btn" ${getAvailableStock(cur.sku) <= 0 ? 'disabled style="opacity:0.5;"' : ''} onclick="reserveSkuInShowroom('${escapeJsArg(cur.sku)}', '${escapeJsArg(runwayPickedSize)}')">${SITE_LANG === 'en' ? '🏬 Reserve In-Store' : '🏬 শোরুমে রিজার্ভ'}</button>
-      <button class="rw-sub-btn" onclick="shareProductBySku('${escapeJsArg(cur.sku)}')">${SITE_LANG === 'en' ? '📸 Share Photo' : '📸 ফটো শেয়ার'}</button>
+    <div class="rw-desktop-extras">
+      <div class="rw-extra-actions">
+        <button class="rw-sub-btn" ${getAvailableStock(cur.sku) <= 0 ? 'disabled style="opacity:0.5;"' : ''} onclick="reserveSkuInShowroom('${escapeJsArg(cur.sku)}', '${escapeJsArg(runwayPickedSize)}')">${SITE_LANG === 'en' ? '🏬 Reserve In-Store' : '🏬 শোরুমে রিজার্ভ'}</button>
+        <button class="rw-sub-btn" onclick="shareProductBySku('${escapeJsArg(cur.sku)}')">${SITE_LANG === 'en' ? '📸 Share Photo' : '📸 ফটো শেয়ার'}</button>
+      </div>
     </div>
     ${lookHtml}
   `;
@@ -3179,7 +3440,7 @@ function resetRunwayZoom() {
 (function initRunwaySwipe() {
   const stage = document.getElementById('runwayStage');
   const pts = new Map();
-  let sx = 0, lx = 0, stTime = 0, drag = false, moved = false, capturedId = null;
+  let sx = 0, lx = 0, stTime = 0, drag = false, moved = false, capturedId = null, dragRaf = 0, pendingRatio = 0, pendingDx = 0;
   let lastTap = 0, pinchStartDist = 0, pinchStartScale = 1;
   let panStartX = 0, panStartY = 0, panOriginX = 0, panOriginY = 0;
 
@@ -3250,9 +3511,16 @@ function resetRunwayZoom() {
     }
     if (!moved) return;
     const stageW = stage.clientWidth || 380;
-    const ratio = Math.max(-0.95, Math.min(0.95, dx / (stageW * 0.48)));
-    stage.style.setProperty('--px', Math.max(-18, Math.min(18, -dx * 0.08)).toFixed(1) + 'px');
-    layoutRunway(false, ratio);
+    pendingRatio = Math.max(-0.95, Math.min(0.95, dx / (stageW * 0.46)));
+    pendingDx = dx;
+    if (!dragRaf) {
+      dragRaf = requestAnimationFrame(() => {
+        dragRaf = 0;
+        if (!drag) return;
+        stage.style.setProperty('--px', Math.max(-18, Math.min(18, -pendingDx * 0.08)).toFixed(1) + 'px');
+        layoutRunway(false, pendingRatio);
+      });
+    }
   });
 
   const end = (e) => {
@@ -3275,6 +3543,7 @@ function resetRunwayZoom() {
     }
     if (!drag) return;
     drag = false;
+    if (dragRaf) { cancelAnimationFrame(dragRaf); dragRaf = 0; }
     stage.style.setProperty('--px', '0px');
     const dx = lx - sx;
     const dt = Math.max(1, Date.now() - stTime);
@@ -3318,7 +3587,7 @@ function renderRailScreen() {
         </div>
         <div class="item-meta">
           <div class="item-name">${escapeHtml(p.name)}</div>
-          <div class="item-sub"><span>${CFG.CURRENCY||'৳'}${p.price.toLocaleString()}</span><span class="micro-sku">${escapeHtml(p.sku)}</span></div>
+          <div class="item-sub"><span>${CFG.CURRENCY||'৳'}${p.price.toLocaleString()}</span></div>
         </div>
       </div>
     `).join('') : '<div style="padding:36px 8px;color:var(--muted);font-size:13px;">এই ক্যাটাগরিতে পোশাক নেই</div>'}
@@ -3331,7 +3600,7 @@ function renderRailScreen() {
     <div class="shelf-ledge-line"></div>
     ${shelf.length ? shelf.map(p => `
       <div class="shelf-item" onclick="openBySku('${escapeJsArg(p.sku)}')">
-        <div class="shelf-item-box">${renderSmartImgHtml(imgOf(p, 'main', 450), p.name, true)}</div>
+        <div class="shelf-item-box">${extractProduct3DModel(p) ? '<span class="shelf-3d-tag">3D</span>' : ''}${renderSmartImgHtml(imgOf(p, 'main', 450), p.name, true)}</div>
         <div class="shelf-pedestal-cap"></div>
         <div class="item-meta"><div class="item-name">${escapeHtml(p.name)}</div><div class="item-sub"><span>${CFG.CURRENCY||'৳'}${p.price.toLocaleString()}</span></div></div>
       </div>
@@ -3414,6 +3683,9 @@ function openProductDetail(p, preSize) {
     });
   }
 
+  clearOrigamiFoldRig();
+  hideProduct3DModel();
+  const model3dUrl = extractProduct3DModel(p);
   const slots = [
     { key: 'main', label: showRail ? 'হ্যাঙ্গার' : 'মেইন' },
     { key: 'back', label: 'ব্যাক' },
@@ -3422,12 +3694,15 @@ function openProductDetail(p, preSize) {
     { key: 'folded', label: 'ভাঁজ করা' },
     { key: 'detail', label: '🔍 আসল ক্লোজ-আপ' }
   ].filter(s => p.images && p.images[s.key]);
+  if (model3dUrl) {
+    slots.push({ key: 'model3d', label: SITE_LANG === 'en' ? '🧊 360° 3D' : '🧊 ৩৬০° ৩ডি', is3d: true });
+  }
 
   curDetailAngle = slots[0] ? slots[0].key : 'main';
   setSmartImgEl(document.getElementById('detailImg'), imgOf(p, curDetailAngle));
   syncStudioBackdrop(curDetailAngle, false);
   document.getElementById('detailAngles').innerHTML = slots.length > 1 ? slots.map(s =>
-    `<button class="angle-pill ${s.key === curDetailAngle ? 'active' : ''}" data-slot="${s.key}" onclick="setDetailAngle('${s.key}')">${s.label}</button>`
+    `<button class="angle-pill ${s.is3d ? 'is-3d-pill ' : ''}${s.key === curDetailAngle ? 'active' : ''}" data-slot="${s.key}" onclick="setDetailAngle('${s.key}')">${s.label}</button>`
   ).join('') : '';
   renderDetailFocusBar(p);
 
@@ -3446,7 +3721,7 @@ function openProductDetail(p, preSize) {
   const fabEl = document.getElementById('detailFabric');
   fabEl.style.display = p.fabric ? 'inline-block' : 'none';
   fabEl.textContent = p.fabric || '';
-  document.getElementById('detailDesc').textContent = p.description || '';
+  document.getElementById('detailDesc').textContent = cleanProductDesc(p);
 
   // Colors
   const cBlock = document.getElementById('detailColorBlock');
@@ -3506,7 +3781,6 @@ function openProductDetail(p, preSize) {
   recordRecentlyViewed(p.sku);
   renderProductReviews(p.sku);
   openModalOverlay('detailOverlay');
-  if (HAS_GSAP) gsap.fromTo('#detailSheet', { y: 60, opacity: 0.45 }, { y: 0, opacity: 1, duration: 0.32, ease: 'power3.out' });
 }
 
 function syncStudioBackdrop(slot, animate) {
@@ -3541,6 +3815,17 @@ function setDetailAngle(slot) {
   resetFabricZoom();
   curDetailAngle = slot;
   document.querySelectorAll('.angle-pill').forEach(b => b.classList.toggle('active', b.dataset.slot === slot));
+
+  if (slot === 'model3d') {
+    const glb = extractProduct3DModel(curDetail);
+    if (glb) {
+      showProduct3DModel(glb, curDetail.name, imgOf(curDetail, 'main'));
+      return;
+    }
+  } else {
+    hideProduct3DModel();
+  }
+
   syncStudioBackdrop(slot, true);
   renderDetailFocusBar(curDetail);
 
@@ -3686,7 +3971,7 @@ function applyDetailZoomTransform(instant) {
   if (hint) {
     hint.textContent = isZoomed
       ? `🔍 ${detailZoomScale.toFixed(1)}x জুম চালু — আঙুল ঘুরিয়ে কাজ দেখুন বা ⛶ ফুল ভিউ চাপুন`
-      : '২ আঙুলে জুম বা ⛶ ফুল ভিউ চাপুন • বুক/বোতাম দেখতে নিচের ফোকাস ট্যাপ করুন';
+      : SITE_LANG === 'en' ? 'Double-tap garment to pack • Pinch to zoom or ⛶ Full View' : 'পোশাকে ডাবল-ট্যাপে ব্যাগে প্যাক • ২ আঙুলে জুম বা ⛶ ফুল ভিউ';
   }
 }
 
@@ -3756,15 +4041,16 @@ function initFabricZoomGestures() {
   let dragStartX = 0, dragStartY = 0, panOriginX = 0, panOriginY = 0;
 
   st.addEventListener('pointerdown', e => {
-    if (e.target.closest('button') || isPacking) return;
+    if (e.target.closest('button') || e.target.closest('model-viewer') || curDetailAngle === 'model3d' || isPacking) return;
     st.setPointerCapture && st.setPointerCapture(e.pointerId);
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
     if (pts.size === 1) {
       const now = Date.now();
       if (now - lastTap < 300) {
-        toggleFabricZoom();
         lastTap = 0;
+        if (detailZoomScale > 1.04) resetFabricZoom();
+        else triggerOrigamiPack();
         return;
       }
       lastTap = now;
@@ -3834,6 +4120,46 @@ function spinDetail360() {
 }
 
 /* ULTRA-SMOOTH 60/120FPS GPU BAG PACKING (NEVER STUFFS HUMAN MODEL INTO BAG!) */
+function clearOrigamiFoldRig() {
+  const rig = document.getElementById('origamiFoldRig');
+  if (!rig) return;
+  if (HAS_GSAP) {
+    gsap.killTweensOf(rig);
+    gsap.killTweensOf(rig.querySelectorAll('.origami-panel, .origami-shade, .origami-sheet'));
+  }
+  rig.classList.remove('active');
+  rig.innerHTML = '';
+  rig.style.transform = '';
+  rig.style.opacity = '';
+}
+
+function buildOrigamiFoldRig(src) {
+  const rig = document.getElementById('origamiFoldRig');
+  if (!rig) return null;
+  const imgHtml = renderSmartImgHtml(src, '', false);
+  rig.innerHTML = `
+    <div class="origami-sheet">
+      <div class="origami-panel origami-core">
+        <div class="origami-pic-layer">${imgHtml}</div>
+      </div>
+      <div class="origami-panel origami-left">
+        <div class="origami-pic-layer">${imgHtml}</div>
+        <div class="origami-shade"></div>
+      </div>
+      <div class="origami-panel origami-right">
+        <div class="origami-pic-layer">${imgHtml}</div>
+        <div class="origami-shade"></div>
+      </div>
+      <div class="origami-panel origami-bottom">
+        <div class="origami-pic-layer">${imgHtml}</div>
+        <div class="origami-shade"></div>
+      </div>
+    </div>
+  `;
+  rig.classList.add('active');
+  return rig;
+}
+
 function triggerOrigamiPack() {
   if (!curDetail || isPacking) return;
   const avail = getAvailableStock(curDetail.sku);
@@ -3847,17 +4173,20 @@ function triggerOrigamiPack() {
     return;
   }
   resetFabricZoom();
+  hideProduct3DModel();
   haptic(12);
   if (!HAS_GSAP) {
     if (addItemToCart(curDetail, curDetailSize, curDetailColor)) {
       playPaperBagRustle(); playBoutiqueChime();
       showToast(`✓ ${curDetail.name} (${curDetailSize}) ব্যাগে যোগ হয়েছে!`);
+      closeOverlay('detailOverlay');
     }
     return;
   }
+
   isPacking = true;
   const btn = document.getElementById('detailPackBtn');
-  btn.disabled = true; btn.textContent = '🛍️ প্যাকিং হচ্ছে...';
+  btn.disabled = true; btn.textContent = SITE_LANG === 'en' ? '🛍️ Folding & Packing...' : '🛍️ ভাঁজ করে প্যাক হচ্ছে...';
 
   const stage  = document.getElementById('studioStage');
   const railEl = document.getElementById('stageWoodRail');
@@ -3866,68 +4195,92 @@ function triggerOrigamiPack() {
   const img    = document.getElementById('detailImg');
   const bags   = [document.getElementById('stageBagBack'), document.getElementById('stageBagFront')];
   const im     = curDetail.images || {};
+  const isShelfItem = curDetail.displayZone === 'shelf';
+  const foldSrc = im.main || imgOf(curDetail, 'main');
 
-  // Pick the garment image to pack (folded first, else main garment — NEVER a human model!)
-  const packSrc = im.folded || im.main || imgOf(curDetail, 'main');
-  const wasModelView = (curDetailAngle === 'runway' || curDetailAngle === 'runwayBack');
-
-  const tl = gsap.timeline({
-    defaults: { force3D: true },
-    onComplete: () => {
-      isPacking = false;
-      setSmartImgEl(img, imgOf(curDetail, curDetailAngle));
-      syncStudioBackdrop(curDetailAngle, true);
-      gsap.set(bags, { y: 260, scaleX: 0.9, scaleY: 0.9, opacity: 0, rotation: 0 });
-      gsap.fromTo(wrap,
-        { x: 0, y: 6, scaleX: 0.98, scaleY: 0.98, rotation: 0, opacity: 0 },
-        { x: 0, y: 0, scaleX: 1, scaleY: 1, rotation: 0, opacity: 1, duration: 0.42, ease: 'power2.out' }
-      );
-      btn.disabled = false; btn.textContent = SITE_LANG === 'en' ? '🛍️ Add to Bag' : '🛍️ ব্যাগে রাখুন';
-      showToast(`✓ ${curDetail.name} (${curDetailSize}) ব্যাগে প্যাক হয়েছে!`);
+  const finishPack = () => {
+    const packedName = curDetail ? curDetail.name : '';
+    const packedSz = curDetailSize || '';
+    isPacking = false;
+    btn.disabled = false; btn.textContent = SITE_LANG === 'en' ? '🛍️ Add to Bag' : '🛍️ ব্যাগে রাখুন';
+    clearOrigamiFoldRig();
+    gsap.set(bags, { y: 260, scaleX: 0.9, scaleY: 0.9, opacity: 0, rotation: 0 });
+    gsap.set(wrap, { x: 0, y: 0, scaleX: 1, scaleY: 1, rotation: 0, rotateY: 0, rotateX: 0, opacity: 1 });
+    if (curDetail) {
+      const restoreSlot = curDetailAngle === 'model3d' ? 'main' : curDetailAngle;
+      setSmartImgEl(img, imgOf(curDetail, restoreSlot));
+      syncStudioBackdrop(restoreSlot, true);
     }
-  });
+    showToast(`✓ ${packedName} (${packedSz}) ব্যাগে প্যাক হয়েছে!`);
+    // PLI Atelier style: glide smoothly back to Shop/Runway/Rail & bounce top bag badge!
+    closeOverlay('detailOverlay');
+    setTimeout(() => syncBadges(true), 220);
+  };
+
+  const tl = gsap.timeline({ defaults: { force3D: true }, onComplete: finishPack });
 
   // 1. Gently glide away rail & archway backdrops
-  tl.to(railEl, { y: -20, opacity: 0, duration: 0.28, ease: 'power2.out' }, 0)
-    .to(archEl, { opacity: 0, scale: 0.92, duration: 0.28, ease: 'power2.out' }, 0);
+  tl.to(railEl, { y: -20, opacity: 0, duration: 0.24, ease: 'power2.out' }, 0)
+    .to(archEl, { opacity: 0, scale: 0.92, duration: 0.24, ease: 'power2.out' }, 0);
 
-  // 2. Smoothly morph current item into neat folded garment (zero clip-path stutter!)
-  if (wasModelView) {
-    tl.to(wrap, { opacity: 0, scaleX: 0.88, scaleY: 0.88, y: -10, duration: 0.22, ease: 'power2.in' }, 0.04)
-      .call(() => {
-        wrap.classList.remove('mode-hanger', 'mode-model');
-        wrap.classList.add('mode-folded');
-        setSmartImgEl(img, packSrc);
-      })
-      .to(wrap, { opacity: 1, scaleX: 0.62, scaleY: 0.56, y: -42, duration: 0.30, ease: 'power3.out' });
+  if (isShelfItem) {
+    // Luxury Showcase Boutique Drop (Perfume, Sunglass, Watch, Shoes, Bag — no cloth fold)
+    setSmartImgEl(img, foldSrc);
+    tl.to(wrap, { transformPerspective: 950, y: -34, scale: 0.76, rotateY: 22, duration: 0.34, ease: 'power2.out' }, 0.04)
+      .to(bags, { y: -6, scaleX: 1, scaleY: 1, opacity: 1, duration: 0.44, ease: 'expo.out' }, '-=0.18')
+      .to(wrap, { y: 74, scale: 0.40, rotateY: 0, rotation: 5, duration: 0.36, ease: 'power2.in' }, '-=0.10')
+      .to(wrap, { y: 112, opacity: 0, duration: 0.14, ease: 'power1.in' }, '-=0.05');
   } else {
-    tl.to(wrap, { y: -14, scaleX: 0.92, scaleY: 0.92, duration: 0.20, ease: 'power2.out' }, 0.02)
-      .to(wrap, { y: -44, scaleX: 0.56, scaleY: 0.48, opacity: 0.72, duration: 0.26, ease: 'sine.inOut' })
-      .call(() => {
-        wrap.classList.remove('mode-hanger', 'mode-model');
-        wrap.classList.add('mode-folded');
-        setSmartImgEl(img, packSrc);
-      })
-      .to(wrap, { scaleX: 0.60, scaleY: 0.54, opacity: 1, duration: 0.20, ease: 'power2.out' });
+    // Real-Time 3D Origami Cloth Fold: Left Sleeve -> Right Sleeve -> Bottom Hem Up -> Drop into Bag!
+    const rig = buildOrigamiFoldRig(foldSrc);
+    const leftP   = rig.querySelector('.origami-left');
+    const rightP  = rig.querySelector('.origami-right');
+    const bottomP = rig.querySelector('.origami-bottom');
+    const leftSh  = leftP.querySelector('.origami-shade');
+    const rightSh = rightP.querySelector('.origami-shade');
+    const botSh   = bottomP.querySelector('.origami-shade');
+
+    gsap.set(rig, { x: 0, y: 0, scale: 1, rotation: 0, opacity: 0 });
+    gsap.set([leftP, rightP, bottomP], { rotateX: 0, rotateY: 0 });
+
+    // Crossfade live garment into articulated 3D cloth rig
+    tl.to(wrap, { opacity: 0, scale: 0.96, duration: 0.14, ease: 'power2.in' }, 0.02)
+      .to(rig, { opacity: 1, duration: 0.14, ease: 'power2.out' }, 0.05)
+
+      // Fold Step 1: Left sleeve folds cleanly inward along left crease
+      .to(leftP, { rotateY: 170, duration: 0.25, ease: 'power2.inOut' }, '+=0.02')
+      .to(leftSh, { opacity: 0.38, duration: 0.12, ease: 'power1.in' }, '<')
+      .to(leftSh, { opacity: 0.14, duration: 0.13, ease: 'power1.out' }, '<0.12')
+
+      // Fold Step 2: Right sleeve folds cleanly inward along right crease
+      .to(rightP, { rotateY: -170, duration: 0.25, ease: 'power2.inOut' }, '-=0.07')
+      .to(rightSh, { opacity: 0.38, duration: 0.12, ease: 'power1.in' }, '<')
+      .to(rightSh, { opacity: 0.14, duration: 0.13, ease: 'power1.out' }, '<0.12')
+
+      // Fold Step 3: Bottom hem folds cleanly upward + gentle boutique lift
+      .to(bottomP, { rotateX: 168, duration: 0.28, ease: 'power2.inOut' }, '-=0.05')
+      .to(botSh, { opacity: 0.40, duration: 0.14, ease: 'power1.in' }, '<')
+      .to(botSh, { opacity: 0.16, duration: 0.14, ease: 'power1.out' }, '<0.14')
+      .to(rig, { y: -28, scale: 0.84, duration: 0.28, ease: 'power2.out' }, '<')
+
+      // 2-Layer DHALUA BIG BAZAR shopping bag glides up silky smooth
+      .to(bags, { y: -6, scaleX: 1, scaleY: 1, opacity: 1, duration: 0.44, ease: 'expo.out' }, '-=0.20')
+
+      // Folded 3D cloth bundle arcs cleanly INTO open bag mouth (between bagBack z:2 & bagFront z:6)
+      .to(rig, { y: 86, scale: 0.44, rotation: 5, duration: 0.36, ease: 'power2.in' }, '-=0.10')
+      .to(rig, { y: 122, opacity: 0, duration: 0.14, ease: 'power1.in' }, '-=0.05');
   }
 
-  // 3. Real 2-layer DHALUA BIG BAZAR shopping bag glides up silky smooth
-  tl.to(bags, { y: -6, scaleX: 1, scaleY: 1, opacity: 1, duration: 0.48, ease: 'expo.out' }, '-=0.22')
-
-  // 4. Folded garment arcs cleanly INTO the open bag mouth (behind bagFront z-index: 6)
-    .to(wrap, { y: 76, scaleX: 0.38, scaleY: 0.34, rotation: 4, duration: 0.40, ease: 'power2.in' }, '-=0.12')
-    .to(wrap, { y: 112, opacity: 0, duration: 0.16, ease: 'power1.in' }, '-=0.06')
-
-  // 5. Silky spring weight cushion + paper-bag foley + gold shimmer sparkles
-    .call(() => {
+  // Final Step: Silky spring weight cushion + paper-bag foley + gold shimmer sparkles
+  tl.call(() => {
       playPaperBagRustle(); playBoutiqueChime(); haptic([14, 34, 12]);
       spawnStageSparkles(stage);
       addItemToCart(curDetail, curDetailSize, curDetailColor);
-    }, null, '-=0.10')
-    .to(bags, { scaleX: 1.06, scaleY: 0.92, y: 2, rotation: -1.6, duration: 0.14, ease: 'power2.out' })
-    .to(bags, { scaleX: 0.98, scaleY: 1.03, y: -10, rotation: 1.0, duration: 0.18, ease: 'sine.out' })
-    .to(bags, { scaleX: 1, scaleY: 1, y: -6, rotation: 0, duration: 0.32, ease: 'elastic.out(1, 0.55)' })
-    .to(bags, { y: 260, opacity: 0, duration: 0.38, delay: 0.22, ease: 'power3.in' });
+    }, null, '-=0.08')
+    .to(bags, { scaleX: 1.06, scaleY: 0.92, y: 2, rotation: -1.6, duration: 0.13, ease: 'power2.out' })
+    .to(bags, { scaleX: 0.98, scaleY: 1.03, y: -10, rotation: 1.0, duration: 0.17, ease: 'sine.out' })
+    .to(bags, { scaleX: 1, scaleY: 1, y: -6, rotation: 0, duration: 0.28, ease: 'elastic.out(1, 0.55)' })
+    .to(bags, { y: 260, opacity: 0, duration: 0.34, delay: 0.18, ease: 'power3.in' });
 }
 
 function spawnStageSparkles(stage) {
@@ -4232,7 +4585,6 @@ function syncBadges(animate) {
 function openBagSheet() {
   renderBagSheet();
   openModalOverlay('bagOverlay');
-  if (HAS_GSAP) gsap.fromTo('#bagSheet', { y: 60, opacity: 0.5 }, { y: 0, opacity: 1, duration: 0.32, ease: 'power3.out' });
 }
 function adjustCart(idx, delta) {
   if (!cart[idx]) return;
@@ -4563,12 +4915,17 @@ function showThermalReceipt(rc) {
   openModalOverlay('receiptOverlay');
 
   if (HAS_GSAP) {
-    const paper = document.getElementById('paperReceiptWrap'), stamp = document.getElementById('inkStamp'), frame = document.getElementById('receiptFrame');
+    const paper = document.getElementById('paperReceiptWrap');
+    const stamp = document.getElementById('inkStamp');
+    const frame = document.getElementById('receiptFrame');
+    const slotEl = document.querySelector('#receiptOverlay .printer-slot');
     gsap.killTweensOf([paper, stamp, frame]);
-    playThermalClick(7);
-    gsap.timeline()
-      .fromTo(paper, { yPercent: -102 }, { yPercent: 0, duration: 0.9, ease: 'steps(9)' })
-      .to(stamp, { opacity: 0.9, scale: 1, rotate: -13, duration: 0.16, ease: 'power4.in' }, '+=0.08')
+    if (slotEl) slotEl.classList.add('printing');
+    playThermalClick(10);
+    gsap.timeline({ onComplete: () => { if (slotEl) slotEl.classList.remove('printing'); } })
+      .fromTo(paper, { yPercent: -104, rotateX: 6 }, { yPercent: 0, rotateX: 0, duration: 1.12, ease: 'steps(14)', force3D: true })
+      .call(() => { if (slotEl) slotEl.classList.remove('printing'); })
+      .fromTo(stamp, { opacity: 0, scale: 2.1, rotate: -22 }, { opacity: 0.92, scale: 1, rotate: -13, duration: 0.18, ease: 'power4.in' }, '+=0.10')
       .call(() => { playStampThud(); haptic(28); })
       .to(frame, { x: 2.5, y: 2, duration: 0.04, yoyo: true, repeat: 3, clearProps: 'x,y' });
   }
@@ -4784,7 +5141,7 @@ function closeOverlay(id, fromPopstate) {
   const el = document.getElementById(id);
   if (el) el.classList.remove('open');
   if (id === 'lightboxOverlay') resetLightboxTransform();
-  if (id === 'detailOverlay') resetFabricZoom();
+  if (id === 'detailOverlay') { resetFabricZoom(); hideProduct3DModel(); clearOrigamiFoldRig(); }
   if (id === 'adminEmbedOverlay') {
     const fr = document.getElementById('adminEmbedFrame');
     if (fr) fr.src = 'about:blank';
@@ -4847,6 +5204,7 @@ function applyLanguageUI() {
   setTxt('navShop', t('tabShop'));
   setTxt('navRunway', t('tabRunway'));
   setTxt('navRail', t('tabRail'));
+  requestAnimationFrame(() => syncTopTabIndicator(false));
   setTxt('heroGlassCta', SITE_LANG === 'en' ? 'Shop Look →' : 'রানওয়ে শপিং →');
   renderRunwayCats();
   syncVoiceBtnUI();
@@ -5077,7 +5435,7 @@ async function refreshLiveCatalogFresh() {
     const wrap = await res.json();
     if (wrap && wrap.ok && wrap.data) {
       lastCatalogSyncAt = Date.now();
-      safeStorageSet(localStorage, 'dbb_drive_catalog_v636', JSON.stringify(wrap.data));
+      safeStorageSet(localStorage, 'dbb_drive_catalog_v638', JSON.stringify(wrap.data));
       applyCatalogData(wrap.data);
     }
   } catch (e) {
@@ -5119,7 +5477,7 @@ document.addEventListener('visibilitychange', () => {
 
 // Zero-cost instant cross-tab sync when catalog updates in another tab of the same browser
 window.addEventListener('storage', e => {
-  if (e.key !== 'dbb_drive_catalog_v636' || !e.newValue) return;
+  if (e.key !== 'dbb_drive_catalog_v638' || !e.newValue) return;
   try {
     const parsed = JSON.parse(e.newValue);
     if (parsed && Array.isArray(parsed.products)) {
@@ -5582,6 +5940,7 @@ function buildHeroRunway() {
     fig.innerHTML = renderSmartImgHtml(imgOf(p, 'runway'), p.name, false);
     fig.onclick = (e) => {
       e.stopPropagation();
+      if (Date.now() - heroLastDragAt < 260) return;
       if (i === heroRunwayIdx) {
         openHeroLookInRunway();
       } else {
@@ -5646,7 +6005,7 @@ function layoutHeroRunway(animate, dragRatio) {
     if (HAS_GSAP && animate) {
       gsap.to(fig, {
         x: tPos.x, y: tPos.y, scale: tPos.scale, opacity: tPos.opacity,
-        duration: 0.54, ease: 'power3.out', force3D: true, overwrite: 'auto'
+        duration: 0.38, ease: 'power3.out', force3D: true, overwrite: 'auto'
       });
     } else if (HAS_GSAP) {
       gsap.set(fig, {
@@ -5697,31 +6056,56 @@ function restartHeroAutoGlide() {
   startHeroAutoGlide();
 }
 
+let heroLastDragAt = 0;
 (function initHeroRunwaySwipe() {
   const stage = document.getElementById('heroRunwayStage');
   const arch = document.getElementById('heroArchGlow');
   if (!stage) return;
-  let sx = 0, lx = 0, drag = false, moved = false;
+  let sx = 0, lx = 0, stTime = 0, drag = false, moved = false, capturedId = null;
+  let dragRaf = 0, pendingRatio = 0, pendingDx = 0;
+
   stage.addEventListener('pointerdown', e => {
     if (e.target.closest('button') || e.target.closest('.hero-glass-bar') || ALL_RUNWAY.length < 2) return;
-    drag = true; moved = false; sx = lx = e.clientX;
+    drag = true; moved = false; capturedId = null; sx = lx = e.clientX; stTime = Date.now();
     stopHeroAutoGlide();
   });
   stage.addEventListener('pointermove', e => {
     if (!drag) return;
     lx = e.clientX;
     const dx = lx - sx;
-    if (Math.abs(dx) > 7) moved = true;
-    const ratio = Math.max(-0.9, Math.min(0.9, dx / ((stage.clientWidth || 360) * 0.48)));
-    if (arch) arch.style.transform = `translateX(calc(-50% + ${dx * 0.08}px))`;
-    layoutHeroRunway(false, ratio);
+    if (Math.abs(dx) > 7) {
+      moved = true;
+      heroLastDragAt = Date.now();
+      if (capturedId === null && stage.setPointerCapture) {
+        try { stage.setPointerCapture(e.pointerId); capturedId = e.pointerId; } catch (err) {}
+      }
+    }
+    if (!moved) return;
+    pendingRatio = Math.max(-0.92, Math.min(0.92, dx / ((stage.clientWidth || 360) * 0.46)));
+    pendingDx = dx;
+    if (!dragRaf) {
+      dragRaf = requestAnimationFrame(() => {
+        dragRaf = 0;
+        if (!drag) return;
+        if (arch) arch.style.transform = `translate3d(calc(-50% + ${(pendingDx * 0.08).toFixed(1)}px), 0, 0)`;
+        layoutHeroRunway(false, pendingRatio);
+      });
+    }
   });
-  const end = () => {
+  const end = (e) => {
+    if (e && e.pointerId !== undefined && capturedId === e.pointerId && stage.releasePointerCapture) {
+      try { stage.releasePointerCapture(e.pointerId); } catch (err) {}
+      capturedId = null;
+    }
     if (!drag) return;
     drag = false;
+    if (dragRaf) { cancelAnimationFrame(dragRaf); dragRaf = 0; }
     const dx = lx - sx;
-    if (arch && HAS_GSAP) gsap.to(arch, { x: 0, duration: 0.42, ease: 'power3.out', clearProps: 'transform' });
-    if (moved && Math.abs(dx) > 34) {
+    const dt = Math.max(1, Date.now() - stTime);
+    const velocity = Math.abs(dx) / dt;
+    if (arch) arch.style.transform = 'translate3d(-50%, 0, 0)';
+    if (moved) heroLastDragAt = Date.now();
+    if (moved && (Math.abs(dx) > 32 || (Math.abs(dx) > 14 && velocity > 0.34))) {
       moveHeroRunway(dx < 0 ? 1 : -1);
     } else {
       if (moved) layoutHeroRunway(true, 0);
@@ -5730,7 +6114,6 @@ function restartHeroAutoGlide() {
   };
   stage.addEventListener('pointerup', end);
   stage.addEventListener('pointercancel', end);
-  stage.addEventListener('pointerleave', end);
 })();
 
 /* ---- CART-ONLY SMART VOICE SYSTEM (00:00–06:00 QUIET HOURS) ---- */
@@ -6131,6 +6514,7 @@ syncDeviceLayoutMode();
 let resizeLayoutTimer = null;
 window.addEventListener('resize', () => {
   syncDeviceLayoutMode();
+  syncTopTabIndicator(true);
   clearTimeout(resizeLayoutTimer);
   resizeLayoutTimer = setTimeout(() => {
     if (document.getElementById('screenRunway')?.classList.contains('active')) layoutRunway(false);
@@ -6936,6 +7320,120 @@ syncShopFilterBadge();
   grid.addEventListener('pointercancel', endTilt);
   grid.addEventListener('pointerleave', endTilt);
 })();
+
+
+// V6.3.7: Position sliding tab underline on initial load & font settle
+requestAnimationFrame(() => syncTopTabIndicator(true));
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => syncTopTabIndicator(true)).catch(() => {});
+}
+
+
+/* ============================================================
+   V6.3.8: FREE LAZY-LOADED 360° .GLB 3D MODEL VIEWER SUPPORT
+           (Zero KB downloaded unless a product actually has .glb!)
+   ============================================================ */
+let modelViewerLoadPromise = null;
+
+function extractProduct3DModel(p) {
+  if (!p) return '';
+  if (p.model3d && /^https?:\/\//i.test(p.model3d)) return normalizePublicGlbUrl(p.model3d);
+  const desc = String(p.description || '');
+  const m = desc.match(/\[3D:(https?:\/\/[^\]\s]+)\]/i);
+  return m ? normalizePublicGlbUrl(m[1].trim()) : '';
+}
+
+function normalizePublicGlbUrl(url) {
+  let u = String(url || '').trim();
+  if (!u) return '';
+  const gh = u.match(/^https?:\/\/github\.com\/([^\/]+)\/([^\/]+)\/blob\/(.+)$/i);
+  if (gh) return `https://raw.githubusercontent.com/${gh[1]}/${gh[2]}/${gh[3]}`;
+  return u;
+}
+
+function cleanProductDesc(p) {
+  return String((p && p.description) || '').replace(/\s*\[3D:https?:\/\/[^\]\s]+\]/gi, '').trim();
+}
+
+function ensureModelViewerLoaded() {
+  if (window.customElements && window.customElements.get('model-viewer')) {
+    return Promise.resolve();
+  }
+  if (!modelViewerLoadPromise) {
+    modelViewerLoadPromise = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.type = 'module';
+      s.src = 'https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js';
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error('3D viewer failed to load'));
+      document.head.appendChild(s);
+    });
+  }
+  return modelViewerLoadPromise;
+}
+
+function showProduct3DModel(glbUrl, title, posterUrl) {
+  const wrap3d = document.getElementById('stage3dWrap');
+  const garmentWrap = document.getElementById('stageGarmentWrap');
+  const railEl = document.getElementById('stageWoodRail');
+  const archEl = document.getElementById('stageArchGlow');
+  const zoomBtn = document.getElementById('zoomToggleBtn');
+  const focusBar = document.getElementById('detailFocusBar');
+  const hint = document.getElementById('stageHint');
+  if (!wrap3d) return;
+
+  if (garmentWrap) garmentWrap.style.visibility = 'hidden';
+  if (railEl) railEl.style.opacity = '0';
+  if (archEl) archEl.style.opacity = '0';
+  if (zoomBtn) zoomBtn.style.display = 'none';
+  if (focusBar) focusBar.style.display = 'none';
+  if (hint) hint.textContent = SITE_LANG === 'en' ? '🧊 Drag to rotate 360° • Pinch to zoom 3D model' : '🧊 আঙুল ঘুরিয়ে ৩৬০° দেখুন • ২ আঙুলে জুম করুন';
+
+  wrap3d.classList.add('active');
+  wrap3d.setAttribute('aria-hidden', 'false');
+  wrap3d.innerHTML = `<div class="stage-3d-loader"><span>🧊 ৩৬০° ৩ডি মডেল লোড হচ্ছে...</span></div>`;
+
+  ensureModelViewerLoaded().then(() => {
+    if (!wrap3d.classList.contains('active')) return;
+    const cleanPoster = String(posterUrl || '').replace(/#q=(tl|tr|bl|br)$/i, '');
+    wrap3d.innerHTML = `
+      <model-viewer
+        src="${escapeHtml(glbUrl)}"
+        poster="${escapeHtml(cleanPoster)}"
+        alt="${escapeHtml(title || '3D Product')}"
+        camera-controls
+        auto-rotate
+        auto-rotate-delay="600"
+        rotation-per-second="22deg"
+        shadow-intensity="1"
+        shadow-softness="0.85"
+        exposure="1.06"
+        environment-image="neutral"
+        interaction-prompt="auto"
+        touch-action="pan-y"
+        loading="eager"
+      ></model-viewer>
+    `;
+  }).catch(() => {
+    if (!wrap3d.classList.contains('active')) return;
+    wrap3d.innerHTML = `<div class="stage-3d-loader" style="color:#991B1B;">⚠️ ৩ডি মডেল লোড করা যায়নি — ইন্টারনেট বা .glb লিংক চেক করুন</div>`;
+  });
+}
+
+function hideProduct3DModel() {
+  const wrap3d = document.getElementById('stage3dWrap');
+  const garmentWrap = document.getElementById('stageGarmentWrap');
+  const zoomBtn = document.getElementById('zoomToggleBtn');
+  const focusBar = document.getElementById('detailFocusBar');
+  if (wrap3d) {
+    wrap3d.classList.remove('active');
+    wrap3d.setAttribute('aria-hidden', 'true');
+    wrap3d.innerHTML = '';
+  }
+  if (garmentWrap) garmentWrap.style.visibility = '';
+  if (zoomBtn) zoomBtn.style.display = '';
+  if (focusBar) focusBar.style.display = '';
+}
 
 </script>
 </body>
