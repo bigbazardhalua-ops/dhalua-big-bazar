@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Admin Studio V6.3.12 — DHALUA BIG BAZAR</title>
+  <title>Admin Studio V6.3.13 — DHALUA BIG BAZAR</title>
   <meta name="theme-color" content="#4A1221" />
   <link rel="icon" href="icon-192.png" />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -299,7 +299,7 @@
   <header>
     <div>
       <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
-        <h1>DHALUA ADMIN V6.3.12</h1>
+        <h1>DHALUA ADMIN V6.3.13</h1>
         <span id="roleBadge" class="role-badge" style="display:none;">👑 OWNER</span>
       </div>
       <div style="font-size:10px;color:var(--gold-soft);" id="hdrSubLine">Secure Portal • Batch ZIP • Prompts • CRM • Profit</div>
@@ -609,11 +609,11 @@
             </div>
           </div>
 
-          <!-- 4. Manager Login & Role Permissions (Owner-Only) -->
-          <div class="ctrl-group" style="border-color:rgba(200,162,74,0.65);background:#FFFBF2;">
-            <div class="ctrl-group-title"><span>👤 ম্যানেজার লগইন ও পারমিশন (শুধু মালিক)</span></div>
+          <!-- 4. Manager Login & Security Control (Strictly Owner-Only) -->
+          <div class="ctrl-group" id="ownerManagerCard" style="border-color:rgba(200,162,74,0.65);background:#FFFBF2;">
+            <div class="ctrl-group-title"><span>👤 ম্যানেজার লগইন সিকিউরিটি (শুধু মালিক)</span></div>
             <div style="font-size:11px;color:var(--muted);margin-bottom:8px;line-height:1.45;">
-              ম্যানেজারও একই <strong>Dhalua.</strong> লোগো ২.৫ সেকেন্ড চেপে ধরে নিজের PIN দিয়ে লগইন করবেন। ম্যানেজার কখনো <strong>লাভ-ক্ষতি, কেনা দাম (BuyPrice), ডিলিট, ব্যাকআপ বা এই কন্ট্রোল প্যানেল</strong> দেখতে পারবেন না।
+              ম্যানেজার একই <strong>Dhalua.</strong> লোগো ২.৫ সেকেন্ড চেপে ধরে নিজের PIN দিয়ে লগইন করে <strong>ওয়েবসাইট সিকিউরিটি ছাড়া বাকি সব কাজ</strong> (পণ্য, অফার, কুপন, অর্ডার, রিভিউ, প্রম্পট, Drive সিঙ্ক, লাভ-ক্ষতি) পরিচালনা করতে পারবেন। <strong>PIN কন্ট্রোল, ব্যাকআপ, শিট রিপেয়ার ও সরাসরি Sheet লিংক</strong> শুধু মালিকের জন্য লক থাকবে।
             </div>
             <div class="sw-row">
               <div class="sw-info">
@@ -628,21 +628,13 @@
                 <input class="field" id="ctl_managerName" placeholder="যেমন: Showroom Manager" />
               </div>
               <div>
-                <span class="lbl">ম্যানেজারের গোপন PIN (৪–১০ অক্ষর)</span>
+                <span class="lbl">ম্যানেজারের গোপন PIN (৪–২০ অক্ষর)</span>
                 <div style="display:flex;gap:4px;">
                   <input class="field" id="ctl_managerPin" type="password" autocomplete="new-password" placeholder="নতুন PIN দিন (বদলাতে চাইলে)" style="margin:0;flex:1;" />
                   <button type="button" class="btn secondary sm" style="padding:0 10px;" onclick="toggleMgrPinVis()" title="PIN দেখুন/লুকান">👁️</button>
                 </div>
-                <div id="mgrPinStatusHint" style="font-size:10px;color:var(--muted);margin-top:3px;">PIN সেট না করলে আগেরটিই থাকবে</div>
+                <div id="mgrPinStatusHint" style="font-size:10px;color:var(--muted);margin-top:3px;">PIN সেট করলে অটো ScriptProperties-এ এনক্রিপ্ট হয়ে সেভ হবে</div>
               </div>
-            </div>
-            <div style="font-size:11px;font-weight:700;color:var(--burgundy);margin:8px 0 4px;">ম্যানেজার যা যা করতে পারবেন:</div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;">
-              <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="ctl_mgrCanUpload" checked /> ➕ পণ্য যোগ ও এডিট</label>
-              <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="ctl_mgrCanEditPrice" checked /> 💾 দাম ও স্টক সেভ</label>
-              <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="ctl_mgrCanOrders" checked /> 📦 অর্ডার ম্যানেজ</label>
-              <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="ctl_mgrCanReviews" checked /> ⭐ রিভিউ অ্যাপ্রুভ</label>
-              <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="ctl_mgrCanSync" checked /> 🔄 Drive সিঙ্ক</label>
             </div>
           </div>
 
@@ -670,8 +662,8 @@
           <div id="adminCouponList"><p style="font-size:12px;color:var(--muted);">কুপন তালিকা লোড হচ্ছে...</p></div>
         </div>
 
-        <!-- Security & Weekly Auto-Backup -->
-        <div class="card">
+        <!-- Security & Weekly Auto-Backup (Strictly Owner-Only) -->
+        <div class="card" id="ownerBackupCard">
           <h3 style="margin:0 0 6px;color:var(--burgundy);">🔐 সিকিউরিটি ও Google Drive অটো-ব্যাকআপ</h3>
           <p style="font-size:12px;color:var(--muted);margin:0 0 10px;line-height:1.5;">
             ✓ ৫ বার ভুল PIN দিলে ১৫ মিনিট অটো-লক চালু আছে।<br/>
@@ -1481,30 +1473,26 @@ function applyRoleUI() {
   }
   if (sub) {
     sub.textContent = owner
-      ? 'Owner Full Access • Batch ZIP • Prompts • CRM • Profit'
-      : 'Manager Portal • Products • Orders • Prompts (Profit/Settings Locked)';
+      ? 'Owner Full Access • Security • Batch ZIP • Prompts • CRM • Profit'
+      : 'Manager Portal • Full Store Operations (Website Security Locked)';
   }
   if (banner) {
     if (!owner) {
       banner.style.display = 'flex';
-      banner.innerHTML = `<span>👤 <strong>ম্যানেজার মোড (${escapeHtml(MANAGER_NAME || 'Manager')}):</strong> পণ্য, অর্ডার, প্রম্পট ও রিভিউ অনুমোদিত। লাভ-ক্ষতি, কেনা দাম, ডিলিট ও সিস্টেম সেটিংস মালিকের জন্য সংরক্ষিত।</span>`;
+      banner.innerHTML = `<span>👤 <strong>ম্যানেজার মোড (${escapeHtml(MANAGER_NAME || 'Manager')}):</strong> ওয়েবসাইট সিকিউরিটি (PIN, ব্যাকআপ, শিট রিপেয়ার) ছাড়া স্টোরের সব কাজ অনুমোদিত।</span>`;
     } else {
       banner.style.display = 'none';
     }
   }
 
   const setVis = (id, show) => { const el = document.getElementById(id); if (el) el.style.display = show ? '' : 'none'; };
-  // Permanently Owner-only
-  setVis('tabBtn-controls', owner);
-  setVis('tabBtn-profit', owner);
-  setVis('buyPriceFieldWrap', owner);
+  // Strictly Owner-Only: Website Security controls (Manager PIN/Login, Auto-Backup, 1-Click Sheet Repair)
+  setVis('ownerManagerCard', owner);
+  setVis('ownerBackupCard', owner);
   setVis('repairSheetBtn', owner);
 
-  // Permission-controlled for Manager
-  setVis('tabBtn-upload', hasManagerPerm('canUpload'));
-  setVis('tabBtn-orders', hasManagerPerm('canOrders'));
-  setVis('tabBtn-reviews', hasManagerPerm('canReviews'));
-  setVis('tabBtn-sync', hasManagerPerm('canSync'));
+  // All Operational Tabs & Controls unlocked for both Owner & Manager
+  ['tabBtn-manage', 'tabBtn-upload', 'tabBtn-controls', 'tabBtn-prompts', 'tabBtn-sync', 'tabBtn-orders', 'tabBtn-profit', 'tabBtn-reviews', 'buyPriceFieldWrap'].forEach(id => setVis(id, true));
 }
 
 function unlockWorkspace() {
@@ -1519,25 +1507,18 @@ function unlockWorkspace() {
   initTaxonomySelectors();
   initPromptStudio();
   loadAdminProducts();
-  if (isOwnerRole()) loadAdminSettings();
+  loadAdminSettings();
   pingBackend();
 }
 
 function showTab(name, btn) {
-  if (!isOwnerRole()) {
-    if (name === 'controls' || name === 'profit') return showToast('🔒 এটি শুধুমাত্র মালিকের (Owner) জন্য সংরক্ষিত');
-    if (name === 'upload' && !hasManagerPerm('canUpload')) return showToast('🔒 নতুন পণ্য আপলোডের অনুমতি বন্ধ আছে');
-    if (name === 'orders' && !hasManagerPerm('canOrders')) return showToast('🔒 অর্ডার ট্যাবের অনুমতি বন্ধ আছে');
-    if (name === 'reviews' && !hasManagerPerm('canReviews')) return showToast('🔒 রিভিউ ট্যাবের অনুমতি বন্ধ আছে');
-    if (name === 'sync' && !hasManagerPerm('canSync')) return showToast('🔒 Drive সিঙ্কের অনুমতি বন্ধ আছে');
-  }
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
   (btn || document.getElementById('tabBtn-' + name)).classList.add('active');
   document.getElementById('panel-' + name).classList.add('active');
   if (name === 'orders') loadOrders();
-  if (name === 'controls' && isOwnerRole()) loadAdminSettings();
-  if (name === 'profit' && isOwnerRole()) loadProfitSummary();
+  if (name === 'controls') loadAdminSettings();
+  if (name === 'profit') loadProfitSummary();
   if (name === 'reviews') loadAdminReviews();
   if (name === 'manage' && !ADMIN_PRODUCTS.length) loadAdminProducts();
   if (name === 'upload') renderLookQuickChips();
@@ -1625,10 +1606,10 @@ function renderManageList() {
         </div>
 
         <div class="m-actions">
-          ${hasManagerPerm('canEditPrice') ? `<button class="btn green sm" style="flex:1;" id="qbtn-${safeSku}" onclick="saveQuickEdit('${escapeJsArg(p.sku)}','${safeSku}')">💾 সেভ</button>` : ''}
-          ${hasManagerPerm('canUpload') ? `<button class="btn secondary sm" style="flex:1;" onclick="openFullEdit('${escapeJsArg(p.sku)}')">✏️ এডিট</button>` : ''}
+          <button class="btn green sm" style="flex:1;" id="qbtn-${safeSku}" onclick="saveQuickEdit('${escapeJsArg(p.sku)}','${safeSku}')">💾 সেভ</button>
+          <button class="btn secondary sm" style="flex:1;" onclick="openFullEdit('${escapeJsArg(p.sku)}')">✏️ এডিট</button>
           <button class="btn sm" style="flex:1;" onclick="openPosterStudio('${escapeJsArg(p.sku)}')">📸 পোস্টার</button>
-          ${isOwnerRole() ? `<button class="btn danger sm" onclick="deleteProductConfirm('${escapeJsArg(p.sku)}')">🗑️</button>` : ''}
+          <button class="btn danger sm" onclick="deleteProductConfirm('${escapeJsArg(p.sku)}')">🗑️</button>
         </div>
       </div>
     `;
@@ -1757,7 +1738,6 @@ function cancelEditMode() {
 }
 
 async function deleteProductConfirm(sku) {
-  if (!isOwnerRole()) return showToast('🔒 পণ্য ডিলিট শুধুমাত্র মালিক করতে পারবেন');
   if (!confirm(`⚠️ আপনি কি নিশ্চিত "${sku}" পণ্যটি ওয়েবসাইট, Google Sheet এবং Drive ফোল্ডার থেকে ডিলিট করতে চান?`)) return;
   showToast(`⏳ ${sku} ডিলিট করা হচ্ছে...`);
   try {
@@ -2250,7 +2230,7 @@ function collectProductForm() {
     status: document.getElementById('pStatus').value || 'Active',
     description: packDescWith3d(document.getElementById('pDesc').value.trim(), document.getElementById('pModel3d')?.value || ''),
     lookItems: (document.getElementById('pLookItems').value || '').split(',').map(s => s.trim().toUpperCase()).filter(Boolean),
-    buyPrice: isOwnerRole() ? (Number(document.getElementById('pBuyPrice').value) || 0) : undefined,
+    buyPrice: Number(document.getElementById('pBuyPrice').value) || 0,
     imagesBase64: { ...slotImages }
   };
 }
@@ -2519,11 +2499,11 @@ async function pingBackend() {
     const res = await adminPost('adminPing');
     if (res.ok) {
       if (res.driveUrl) document.getElementById('openDriveLink').href = res.driveUrl;
-      log.textContent = `✅ কানেকশন সফল (${res.version || 'v6.3.0'})!
+      log.textContent = `✅ কানেকশন সফল (${res.version || 'v6.3.13'})!
+Role: ${res.role === 'manager' ? 'Manager (' + (res.managerName || 'Staff') + ')' : 'Owner (Admin)'}
 Mode: ${res.mode}
 Store: ${res.store}
-Drive: ${res.driveUrl}
-Sheet: ${res.sheetUrl}`;
+Drive: ${res.driveUrl}${res.sheetUrl ? '\nSheet: ' + res.sheetUrl : '\nSheet: 🔒 ওয়েবসাইট সিকিউরিটি (শুধু মালিক)'}`;
     } else log.textContent = '❌ ' + JSON.stringify(res);
   } catch (e) { log.textContent = '❌ ' + e.message; }
 }
@@ -2853,7 +2833,7 @@ async function loadAdminReviews() {
           <div style="display:flex;gap:6px;margin-top:8px;">
             ${r.status !== 'Approved' ? `<button class="btn green sm" style="flex:1;" onclick="moderateReview('${escapeJsArg(r.reviewId)}','Approved')">✅ অ্যাপ্রুভ করুন</button>` : ''}
             ${r.status !== 'Rejected' ? `<button class="btn secondary sm" style="flex:1;" onclick="moderateReview('${escapeJsArg(r.reviewId)}','Rejected')">✕ লুকিয়ে রাখুন</button>` : ''}
-            ${isOwnerRole() ? `<button class="btn danger sm" onclick="removeReview('${escapeJsArg(r.reviewId)}')">🗑️</button>` : ''}
+            <button class="btn danger sm" onclick="removeReview('${escapeJsArg(r.reviewId)}')">🗑️</button>
           </div>
         </div>
       `;
@@ -2869,7 +2849,6 @@ async function moderateReview(reviewId, status) {
 }
 
 async function removeReview(reviewId) {
-  if (!isOwnerRole()) return showToast('🔒 রিভিউ ডিলিট শুধুমাত্র মালিক করতে পারবেন');
   if (!confirm('এই রিভিউটি স্থায়ীভাবে ডিলিট করবেন?')) return;
   try {
     const res = await adminPost('deleteReview', { reviewId });
@@ -3159,22 +3138,18 @@ async function loadAdminSettings() {
     setChk('ctl_enableReviews', c.enableReviews);
     setChk('ctl_enableRecentReminder', c.enableRecentReminder);
 
-    // Manager Access Settings (Owner-Only)
-    setChk('ctl_enableManagerLogin', c.enableManagerLogin);
-    setVal('ctl_managerName', c.managerName || 'Showroom Manager');
-    setVal('ctl_managerPin', '');
-    const mHint = document.getElementById('mgrPinStatusHint');
-    if (mHint) mHint.textContent = c.managerPinSet ? '✅ ম্যানেজার PIN সেট করা আছে (বদলাতে নতুন PIN দিন)' : '⚠️ এখনো ম্যানেজার PIN সেট করা হয়নি';
-    const mp = c.managerPerms || {};
-    setChk('ctl_mgrCanUpload', mp.canUpload !== false);
-    setChk('ctl_mgrCanEditPrice', mp.canEditPrice !== false);
-    setChk('ctl_mgrCanOrders', mp.canOrders !== false);
-    setChk('ctl_mgrCanReviews', mp.canReviews !== false);
-    setChk('ctl_mgrCanSync', mp.canSync !== false);
+    // Website Security & Manager PIN Controls (Owner-Only)
+    if (isOwnerRole()) {
+      setChk('ctl_enableManagerLogin', c.enableManagerLogin);
+      setVal('ctl_managerName', c.managerName || 'Showroom Manager');
+      setVal('ctl_managerPin', '');
+      const mHint = document.getElementById('mgrPinStatusHint');
+      if (mHint) mHint.textContent = c.managerPinSet ? '✅ ম্যানেজার PIN সেট করা আছে (বদলাতে নতুন PIN দিন)' : '⚠️ এখনো ম্যানেজার PIN সেট করা হয়নি';
 
-    setChk('ctl_weeklyBackup', res.weeklyBackupEnabled);
-    const bst = document.getElementById('backupStatusTxt');
-    if (bst) bst.textContent = res.weeklyBackupEnabled ? '✅ চালু আছে (শেষ ৪ কপি সংরক্ষিত)' : '⏸️ বর্তমানে বন্ধ আছে';
+      setChk('ctl_weeklyBackup', res.weeklyBackupEnabled);
+      const bst = document.getElementById('backupStatusTxt');
+      if (bst) bst.textContent = res.weeklyBackupEnabled ? '✅ চালু আছে (শেষ ৪ কপি সংরক্ষিত)' : '⏸️ বর্তমানে বন্ধ আছে';
+    }
 
     ADMIN_COUPONS = res.coupons || [];
     renderAdminCoupons();
@@ -3206,26 +3181,24 @@ async function saveMasterControls() {
     ENABLE_CART_VOICE: chk('ctl_enableCartVoice'),
     ENABLE_SIZE_CALC: chk('ctl_enableSizeCalc'),
     ENABLE_REVIEWS: chk('ctl_enableReviews'),
-    ENABLE_RECENT_REMINDER: chk('ctl_enableRecentReminder'),
-    ENABLE_MANAGER_LOGIN: chk('ctl_enableManagerLogin'),
-    MANAGER_NAME: (val('ctl_managerName') || 'Showroom Manager').trim().slice(0, 40),
-    MANAGER_CAN_UPLOAD: chk('ctl_mgrCanUpload'),
-    MANAGER_CAN_EDIT_PRICE: chk('ctl_mgrCanEditPrice'),
-    MANAGER_CAN_ORDERS: chk('ctl_mgrCanOrders'),
-    MANAGER_CAN_REVIEWS: chk('ctl_mgrCanReviews'),
-    MANAGER_CAN_SYNC: chk('ctl_mgrCanSync')
+    ENABLE_RECENT_REMINDER: chk('ctl_enableRecentReminder')
   };
-  const newMgrPin = (val('ctl_managerPin') || '').trim();
-  if (newMgrPin) {
-    if (newMgrPin.length < 4) {
-      btn.disabled = false; btn.textContent = '💾 সব কন্ট্রোল ও অফার সেভ করুন (লাইভ আপডেট)';
-      return showToast('⚠️ ম্যানেজার PIN কমপক্ষে ৪ অক্ষরের হতে হবে');
+  let newMgrPin = '';
+  if (isOwnerRole()) {
+    settings.ENABLE_MANAGER_LOGIN = chk('ctl_enableManagerLogin');
+    settings.MANAGER_NAME = (val('ctl_managerName') || 'Showroom Manager').trim().slice(0, 40);
+    newMgrPin = (val('ctl_managerPin') || '').trim();
+    if (newMgrPin) {
+      if (newMgrPin.length < 4) {
+        btn.disabled = false; btn.textContent = '💾 সব কন্ট্রোল ও অফার সেভ করুন (লাইভ আপডেট)';
+        return showToast('⚠️ ম্যানেজার PIN কমপক্ষে ৪ অক্ষরের হতে হবে');
+      }
+      if (newMgrPin === ADMIN_PIN) {
+        btn.disabled = false; btn.textContent = '💾 সব কন্ট্রোল ও অফার সেভ করুন (লাইভ আপডেট)';
+        return showToast('⚠️ ম্যানেজার PIN এবং মালিকের PIN একই রাখা যাবে না!');
+      }
+      settings.MANAGER_PIN = newMgrPin;
     }
-    if (newMgrPin === ADMIN_PIN) {
-      btn.disabled = false; btn.textContent = '💾 সব কন্ট্রোল ও অফার সেভ করুন (লাইভ আপডেট)';
-      return showToast('⚠️ ম্যানেজার PIN এবং মালিকের PIN একই রাখা যাবে না!');
-    }
-    settings.MANAGER_PIN = newMgrPin;
   }
   try {
     const res = await adminPost('saveStoreSettings', { settings });
@@ -3301,6 +3274,7 @@ async function deleteAdminCoupon(code) {
 }
 
 async function runBackupNow() {
+  if (!isOwnerRole()) return showToast('🔒 ব্যাকআপ শুধুমাত্র মালিকের সিকিউরিটি অ্যাক্সেসে সংরক্ষিত');
   const btn = document.getElementById('backupNowBtn');
   btn.disabled = true; btn.textContent = '⏳ ব্যাকআপ তৈরি হচ্ছে...';
   try {
@@ -3312,6 +3286,7 @@ async function runBackupNow() {
 }
 
 async function toggleWeeklyBackup(enable) {
+  if (!isOwnerRole()) return showToast('🔒 সিকিউরিটি ব্যাকআপ শুধুমাত্র মালিক বদলাতে পারবেন');
   try {
     const res = await adminPost('toggleWeeklyBackup', { enable });
     if (res.ok) {

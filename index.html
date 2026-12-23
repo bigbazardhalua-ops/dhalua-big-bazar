@@ -2860,7 +2860,7 @@ async function initStore() {
   }
 
   // 1. Instant 0ms load from browser cache, or show luxury shimmer skeleton on first visit
-  const cachedRaw = localStorage.getItem('dbb_drive_catalog_v6312');
+  const cachedRaw = localStorage.getItem('dbb_drive_catalog_v6313');
   if (cachedRaw) {
     try {
       const cJson = JSON.parse(cachedRaw);
@@ -2878,7 +2878,7 @@ async function initStore() {
     catalogLoaded = true;
     if (isValidCatalogPayload(wrap)) {
       lastCatalogSyncAt = Date.now();
-      safeStorageSet(localStorage, 'dbb_drive_catalog_v6312', JSON.stringify(wrap.data));
+      safeStorageSet(localStorage, 'dbb_drive_catalog_v6313', JSON.stringify(wrap.data));
       applyCatalogData(wrap.data);
     } else {
       renderShopGrid();
@@ -5645,7 +5645,7 @@ async function refreshLiveCatalogFresh() {
     const wrap = res.ok ? await res.json() : null;
     if (isValidCatalogPayload(wrap)) {
       lastCatalogSyncAt = Date.now();
-      safeStorageSet(localStorage, 'dbb_drive_catalog_v6312', JSON.stringify(wrap.data));
+      safeStorageSet(localStorage, 'dbb_drive_catalog_v6313', JSON.stringify(wrap.data));
       applyCatalogData(wrap.data);
     }
   } catch (e) {
@@ -5687,7 +5687,7 @@ document.addEventListener('visibilitychange', () => {
 
 // Zero-cost instant cross-tab sync when catalog updates in another tab of the same browser
 window.addEventListener('storage', e => {
-  if (e.key !== 'dbb_drive_catalog_v6312' || !e.newValue) return;
+  if (e.key !== 'dbb_drive_catalog_v6313' || !e.newValue) return;
   try {
     const parsed = JSON.parse(e.newValue);
     if (parsed && Array.isArray(parsed.products)) {
